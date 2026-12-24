@@ -10,6 +10,7 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 - Atualização automática: o app procura versões novas, baixa em segundo plano e instala ao fechar ou pelo botão **Reiniciar e atualizar**.
 - Aba **Atualizações** nas Configurações, com o estado da atualização e as novidades de cada versão.
 - Aviso na bandeja quando uma atualização está pronta para instalar.
+- Ligar e desligar o overlay pelo menu da bandeja ou pelo botão **Overlay ativo** nas Configurações. Desligado, o log continua sendo lido e os relatórios seguem funcionando.
 
 ## 0.0.1 - 2026-12-23
 

@@ -52,6 +52,8 @@ links de arquivos de macOS que o Windows só cria com Modo de Desenvolvedor ativ
 2. No jogo: modo de tela **Janela (tela cheia)**, digite `/combatlog` e, de preferência, ative **Advanced Combat Logging**.
 3. `Ctrl+Shift+O` alterna o modo de edição para arrastar os widgets.
 4. Configurações e saída ficam no ícone da bandeja.
+5. **Mostrar overlay** (bandeja) ou o botão **Overlay ativo/oculto** (Configurações) liga e desliga o overlay.
+   Oculto, o app continua lendo o log, então o relatório de pulls segue atualizado.
 
 ## Estrutura
 

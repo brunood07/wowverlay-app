@@ -21,3 +21,15 @@ describe('config', () => {
     expect(c.wowPath).toBeNull()
   })
 })
+
+describe('overlayEnabled', () => {
+  it('vem ligado por padrão (configs antigas) e respeita o patch', () => {
+    const cfg = normalizeConfig({ wowPath: 'C:/WoW' })
+    expect(cfg.overlayEnabled).toBe(true)
+    const off = applyPatch(cfg, { overlayEnabled: false })
+    expect(off.overlayEnabled).toBe(false)
+    expect(off.wowPath).toBe('C:/WoW')
+    expect(applyPatch(off, { appearance: { scale: 1.2 } }).overlayEnabled).toBe(false)
+    expect(normalizeConfig({ overlayEnabled: 'x' }).overlayEnabled).toBe(true)
+  })
+})

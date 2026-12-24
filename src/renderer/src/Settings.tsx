@@ -128,9 +128,19 @@ export function Settings() {
         <div className="header-actions">
           <button onClick={() => void window.api.openReport()}>Relatório de pulls</button>
           {running && !pathChanged ? (
-            <span className="status-pill" title="Lendo o combat log e exibindo o overlay">
-              <span className="status-dot" /> Overlay ativo
-            </span>
+            <button
+              role="switch"
+              aria-checked={config.overlayEnabled}
+              className={`status-pill ${config.overlayEnabled ? '' : 'off'}`}
+              title={
+                config.overlayEnabled
+                  ? 'Clique para ocultar o overlay. O log continua sendo lido e os relatórios seguem funcionando.'
+                  : 'Clique para mostrar o overlay no jogo.'
+              }
+              onClick={() => void update({ overlayEnabled: !config.overlayEnabled })}
+            >
+              <span className="status-dot" /> {config.overlayEnabled ? 'Overlay ativo' : 'Overlay oculto'}
+            </button>
           ) : (
             <button className="primary" disabled={!validation?.ok || busy} onClick={start}>
               {startLabel}

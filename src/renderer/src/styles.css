@@ -671,6 +671,25 @@ input[type='checkbox'] {
   font-weight: 600;
   font-size: 13px;
 }
+button.status-pill {
+  cursor: pointer;
+  font-family: inherit;
+}
+button.status-pill:hover {
+  background: rgba(76, 203, 125, 0.18);
+}
+.status-pill.off {
+  border-color: var(--btn-border);
+  background: var(--btn);
+  color: var(--muted);
+}
+button.status-pill.off:hover {
+  background: var(--btn-hover);
+}
+.status-pill.off .status-dot {
+  background: var(--muted);
+  box-shadow: none;
+}
 .status-dot {
   width: 8px;
   height: 8px;

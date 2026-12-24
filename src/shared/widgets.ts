@@ -170,6 +170,7 @@ export function normalizeConfig(stored: any): AppConfig {
   }
   return {
     wowPath: typeof stored?.wowPath === 'string' ? stored.wowPath : null,
+    overlayEnabled: typeof stored?.overlayEnabled === 'boolean' ? stored.overlayEnabled : true,
     appearance: {
       scale: clamp(stored?.appearance?.scale, 0.7, 1.5, DEFAULT_APPEARANCE.scale),
       opacity: clamp(stored?.appearance?.opacity, 0.3, 1, DEFAULT_APPEARANCE.opacity),
@@ -193,6 +194,7 @@ export function applyPatch(cfg: AppConfig, patch: ConfigPatch): AppConfig {
   return normalizeConfig({
     ...cfg,
     ...('wowPath' in patch ? { wowPath: patch.wowPath } : {}),
+    ...(typeof patch.overlayEnabled === 'boolean' ? { overlayEnabled: patch.overlayEnabled } : {}),
     appearance: { ...cfg.appearance, ...patch.appearance },
     widgets
   })

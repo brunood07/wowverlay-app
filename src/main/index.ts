@@ -126,6 +126,23 @@ function createOverlayWindow(): void {
   loadRoute(overlayWin, 'overlay')
 }
 
+/** Mostra ou fecha a janela do overlay conforme a config (a leitura do log continua igual). */
+function syncOverlay(): void {
+  const show = watcher !== null && loadConfig().overlayEnabled
+  if (show) createOverlayWindow()
+  else if (overlayWin) {
+    if (editMode) setEditMode(false)
+    overlayWin.close()
+    overlayWin = null
+  }
+  refreshTrayMenu()
+}
+
+function setOverlayEnabled(enabled: boolean): void {
+  broadcast('config:changed', updateConfig({ overlayEnabled: enabled }))
+  syncOverlay()
+}
+
 function setEditMode(enabled: boolean): void {
   editMode = enabled
   if (overlayWin) {
@@ -210,6 +227,13 @@ function refreshTrayMenu(): void {
           ]
         : []),
       {
+        label: 'Mostrar overlay',
+        type: 'checkbox' as const,
+        checked: loadConfig().overlayEnabled,
+        enabled: watcher !== null,
+        click: (item) => setOverlayEnabled(item.checked)
+      },
+      {
         label: editMode ? 'Concluir edição (Ctrl+Shift+O)' : 'Mover widgets (Ctrl+Shift+O)',
         enabled: overlayWin !== null,
         click: () => setEditMode(!editMode)
@@ -237,10 +261,11 @@ function registerIpc(): void {
   ipcMain.handle('config:update', (_e, patch: ConfigPatch) => {
     const cfg = updateConfig(patch)
     broadcast('config:changed', cfg)
+    if ('overlayEnabled' in patch) syncOverlay()
     return cfg
   })
 
-  ipcMain.handle('app:state', () => ({ overlayRunning: overlayWin !== null }))
+  ipcMain.handle('app:state', () => ({ overlayRunning: watcher !== null }))
 
   ipcMain.handle('wow:choose-folder', async () => {
     const opts: Electron.OpenDialogOptions = {
@@ -267,8 +292,7 @@ function registerIpc(): void {
     if (!v.ok || !v.logsDir) return v
     broadcast('config:changed', updateConfig({ wowPath: path }))
     startTracking(v.logsDir)
-    createOverlayWindow()
-    refreshTrayMenu()
+    syncOverlay()
     return v
   })
 
@@ -331,16 +355,15 @@ if (!app.requestSingleInstanceLock()) {
     const v = wowPath ? await validateWowPath(wowPath) : null
     if (v?.ok && v.logsDir) {
       startTracking(v.logsDir)
-      createOverlayWindow()
-      refreshTrayMenu()
+      syncOverlay()
     } else {
       openSetupWindow()
     }
   })
 
-  // Fechar a janela de configuração não encerra o app se o overlay estiver ativo.
+  // Fechar as janelas não encerra o app enquanto ele lê o log (com o overlay visível ou oculto).
   app.on('window-all-closed', () => {
-    if (!overlayWin) app.quit()
+    if (!watcher) app.quit()
   })
 
   app.on('will-quit', () => {

@@ -48,12 +48,15 @@ export interface Appearance {
 
 export interface AppConfig {
   wowPath: string | null
+  /** Overlay visível. Desligado, o log continua sendo lido (relatórios seguem funcionando). */
+  overlayEnabled: boolean
   appearance: Appearance
   widgets: Record<WidgetId, WidgetConfig>
 }
 
 export interface ConfigPatch {
   wowPath?: string | null
+  overlayEnabled?: boolean
   appearance?: Partial<Appearance>
   widgets?: Partial<Record<WidgetId, WidgetPatch>>
 }
