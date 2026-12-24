@@ -18,12 +18,12 @@ npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa 
 
 ### Lançar uma versão
 
-1. Aumente `version` no `package.json` e faça commit.
-2. `git tag v<versão>` e `git push origin main v<versão>`.
-3. O workflow **Release** (`.github/workflows/release.yml`) compila no Windows, roda testes e typecheck,
-   confere se a tag bate com a versão e anexa `WoWverlay-Setup-<versão>.exe`, `.blockmap` e `latest.yml`
-   na release da tag. Para refazer uma versão existente: Actions › Release › Run workflow, informando a tag.
-4. No site (`../wowverlay-site`): `npm run release` e push.
+1. Aumente `version` no `package.json` (no PR ou commit).
+2. Faça o merge/push na `main`. O workflow **Release** (`.github/workflows/release.yml`) vê que a versão ainda
+   não tem tag, compila no Windows, roda testes e typecheck, cria a tag `v<versão>` e a release e anexa
+   `WoWverlay-Setup-<versão>.exe`, `.blockmap` e `latest.yml`. Merges sem mudar a versão não geram release.
+   Para refazer uma versão existente: Actions › Release › Run workflow, informando a tag.
+3. No site (`../wowverlay-site`): `npm run release` e push.
 
 ### Ícone
 

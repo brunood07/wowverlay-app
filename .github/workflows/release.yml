@@ -1,8 +1,9 @@
 # Compila o instalador Windows e publica na release do GitHub.
 #
-# Automático: ao enviar uma tag de versão
-#   1. aumente "version" no package.json (ex.: 0.0.2) e faça commit
-#   2. git tag v0.0.2 && git push origin main v0.0.2
+# Automático: a cada push/merge na main, se a "version" do package.json ainda não tiver release.
+#   1. aumente "version" no package.json (ex.: 0.0.2) no seu PR/commit
+#   2. faça o merge na main: a tag v0.0.2 e a release são criadas sozinhas
+#   Merges sem mudar a versão não geram release (o job "Instalador" aparece como ignorado).
 #
 # Manual (Actions › Release › Run workflow): recompila uma tag já existente e
 # anexa os arquivos na release dela (útil para refazer uma versão).
@@ -10,7 +11,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
@@ -18,32 +19,67 @@ on:
         required: true
 
 permissions:
-  contents: write # criar a release e anexar arquivos
+  contents: write # criar a tag/release e anexar arquivos
 
+# Uma execução por vez: dois merges seguidos com a mesma versão não geram duas releases
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  group: release
   cancel-in-progress: false
 
 jobs:
+  prepare:
+    name: Versão
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      tag: ${{ steps.check.outputs.tag }}
+      ref: ${{ steps.check.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Precisa de release?
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          tag_exists() { git ls-remote --exit-code --tags origin "refs/tags/$1" > /dev/null; }
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if ! tag_exists "$INPUT_TAG"; then
+              tags=$(git ls-remote --tags origin | sed -E 's#.*refs/tags/##; s#\^\{\}$##' | sort -u | paste -sd ', ')
+              echo "::error::A tag '$INPUT_TAG' não existe. Tags disponíveis: $tags"
+              exit 1
+            fi
+            echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            echo "ref=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          if tag_exists "$tag"; then
+            echo "A versão $tag já foi lançada; nada a fazer. Para lançar, aumente \"version\" no package.json." >> "$GITHUB_STEP_SUMMARY"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nova versão $tag: compilando e publicando." >> "$GITHUB_STEP_SUMMARY"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
   windows:
+    name: Instalador
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
     runs-on: windows-latest
     env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      TAG: ${{ needs.prepare.outputs.tag }}
     steps:
-      - name: Tag existe
-        shell: pwsh
-        run: |
-          $remote = "https://github.com/${{ github.repository }}"
-          if (-not (git ls-remote --tags $remote "refs/tags/$env:TAG")) {
-            $tags = (git ls-remote --tags $remote) -replace '.*refs/tags/', '' -replace '\^\{\}$', '' | Sort-Object -Unique
-            Write-Error "A tag '$env:TAG' não existe. Tags disponíveis: $($tags -join ', ')"
-            exit 1
-          }
-
-      - name: Código da tag
+      - name: Código
         uses: actions/checkout@v5
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ needs.prepare.outputs.ref }}
 
       - name: Node.js
         uses: actions/setup-node@v5
@@ -83,11 +119,14 @@ jobs:
             exit 1
           }
 
+      # Cria a tag (no commit do merge) e a release, ou anexa numa release existente
       - name: Publicar na release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
+          target_commitish: ${{ needs.prepare.outputs.ref }}
           name: WoWverlay ${{ env.VERSION }}
+          generate_release_notes: true
           fail_on_unmatched_files: false
           files: |
             dist/WoWverlay-Setup-${{ env.VERSION }}.exe
