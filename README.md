@@ -25,6 +25,13 @@ npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa 
    Para refazer uma versão existente: Actions › Release › Run workflow, informando a tag.
 3. No site (`../wowverlay-site`): `npm run release` e push.
 
+### Atualização automática
+
+O app instalado (a partir da 0.0.2) usa o `electron-updater` (`src/main/updater.ts`): 15 s depois de abrir e a
+cada 4 h ele lê o `latest.yml` da release mais recente. Se houver versão nova, baixa em segundo plano (conferindo o
+sha512), avisa na bandeja e instala ao fechar o app, ou na hora por **Reiniciar e atualizar** (bandeja ou
+Configurações › Geral). Não roda no `npm run dev`. Releases sem `latest.yml` (a 0.0.1) não são oferecidas.
+
 ### Ícone
 
 A fonte é `resources/icons/icon.svg` (app) e `tray.svg` (bandeja). `npm run icons` gera `build/icon.ico` e

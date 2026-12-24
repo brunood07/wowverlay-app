@@ -27,7 +27,11 @@ const api: OverlayApi = {
   onSnapshot: (cb) => subscribe('combat:update', cb),
   onLogStatus: (cb) => subscribe('log:status', cb),
   onEditMode: (cb) => subscribe('overlay:edit-mode', cb),
-  onConfigChanged: (cb) => subscribe('config:changed', cb)
+  onConfigChanged: (cb) => subscribe('config:changed', cb),
+  getUpdateStatus: () => ipcRenderer.invoke('update:status'),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdateStatus: (cb) => subscribe('update:status', cb)
 }
 
 contextBridge.exposeInMainWorld('api', api)

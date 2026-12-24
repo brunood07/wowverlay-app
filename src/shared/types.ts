@@ -62,6 +62,19 @@ export interface AppState {
   overlayRunning: boolean
 }
 
+/** Atualização automática (releases do GitHub). */
+export interface UpdateStatus {
+  /** disabled: rodando no dev (sem app instalado) */
+  state: 'disabled' | 'idle' | 'checking' | 'none' | 'downloading' | 'ready' | 'error'
+  currentVersion: string
+  /** Versão nova encontrada (downloading/ready) */
+  version?: string
+  /** Progresso do download, 0–100 */
+  percent?: number
+  message?: string
+  checkedAt?: number
+}
+
 export interface AddonStatus {
   installed: boolean
   upToDate: boolean
@@ -375,4 +388,8 @@ export interface OverlayApi {
   onLogStatus(cb: (status: LogStatus) => void): () => void
   onEditMode(cb: (enabled: boolean) => void): () => void
   onConfigChanged(cb: (config: AppConfig) => void): () => void
+  getUpdateStatus(): Promise<UpdateStatus>
+  checkForUpdates(): Promise<void>
+  installUpdate(): Promise<void>
+  onUpdateStatus(cb: (status: UpdateStatus) => void): () => void
 }

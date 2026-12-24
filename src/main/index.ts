@@ -8,6 +8,7 @@ import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
 import { loadConfig, updateConfig } from './config'
 import { loadPulls, loadRuns, savePulls, saveRuns } from './pullStore'
+import { checkForUpdates, installUpdate, startUpdater, updateStatus } from './updater'
 import { DEFAULT_WOW_PATH, validateWowPath } from './wow'
 
 // Nome exibido e pasta de dados fixos. A pasta continua sendo %APPDATA%/wow-overlay (nome antigo)
@@ -199,8 +200,15 @@ function createTrayIcon(): Electron.NativeImage {
 
 function refreshTrayMenu(): void {
   if (!tray) return
+  const update = updateStatus()
   tray.setContextMenu(
     Menu.buildFromTemplate([
+      ...(update.state === 'ready'
+        ? [
+            { label: `Reiniciar e atualizar para v${update.version}`, click: installUpdate },
+            { type: 'separator' as const }
+          ]
+        : []),
       {
         label: editMode ? 'Concluir edição (Ctrl+Shift+O)' : 'Mover widgets (Ctrl+Shift+O)',
         enabled: overlayWin !== null,
@@ -274,6 +282,25 @@ function registerIpc(): void {
   ipcMain.handle('runs:list', () => analyzer.listRuns())
   ipcMain.handle('runs:get', (_e, id: string) => analyzer.getRun(id))
   ipcMain.handle('app:open-report', () => openReportWindow())
+
+  ipcMain.handle('update:status', () => updateStatus())
+  ipcMain.handle('update:check', () => checkForUpdates())
+  ipcMain.handle('update:install', () => installUpdate())
+}
+
+let notifiedUpdate: string | null = null
+
+function onUpdateStatus(status: ReturnType<typeof updateStatus>): void {
+  broadcast('update:status', status)
+  if (status.state === 'ready' && status.version !== notifiedUpdate) {
+    notifiedUpdate = status.version ?? null
+    refreshTrayMenu()
+    tray?.displayBalloon({
+      iconType: 'info',
+      title: `WoWverlay ${status.version} pronto`,
+      content: 'A atualização será instalada ao fechar o app, ou agora pelo menu da bandeja.'
+    })
+  }
 }
 
 // ---------- Ciclo de vida ----------
@@ -293,6 +320,7 @@ if (!app.requestSingleInstanceLock()) {
     tray.setToolTip('WoWverlay')
     tray.on('double-click', openSetupWindow)
     refreshTrayMenu()
+    startUpdater(onUpdateStatus)
 
     if (!globalShortcut.register(EDIT_SHORTCUT, () => overlayWin && setEditMode(!editMode))) {
       // ASCII de propósito: o console do Windows (cp850) corrompe acentos

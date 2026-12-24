@@ -5,6 +5,7 @@ import type {
   Column,
   ConfigPatch,
   LogStatus,
+  UpdateStatus,
   WidgetConfig,
   WidgetId,
   WidgetPatch,
@@ -13,6 +14,7 @@ import type {
 import { FIGHT_EVENT_KINDS, WIDGET_IDS } from '../../shared/types'
 import { COLUMN_LABEL, DEFAULT_WIDGETS, FIGHT_EVENT_LABEL, ROW_OPTIONS, WIDGET_META } from '../../shared/widgets'
 import { Brand } from './Brand'
+import { formatAgo } from './format'
 import { Tabs } from './report/Report'
 
 type SettingsTab = 'general' | 'appearance' | 'widgets'
@@ -46,6 +48,7 @@ export function Settings() {
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<LogStatus | null>(null)
   const [tab, setTabState] = useState<SettingsTab>(loadTab)
+  const [appUpdate, setAppUpdate] = useState<UpdateStatus | null>(null)
 
   function setTab(t: SettingsTab) {
     setTabState(t)
@@ -69,7 +72,12 @@ export function Settings() {
       }
     })
     void window.api.getState().then((s) => setRunning(s.overlayRunning))
-    const offs = [window.api.onConfigChanged(setConfig), window.api.onLogStatus(setStatus)]
+    void window.api.getUpdateStatus().then(setAppUpdate)
+    const offs = [
+      window.api.onConfigChanged(setConfig),
+      window.api.onLogStatus(setStatus),
+      window.api.onUpdateStatus(setAppUpdate)
+    ]
     return () => offs.forEach((off) => off())
   }, [])
 
@@ -118,6 +126,11 @@ export function Settings() {
       <header className="settings-header">
         <Brand subtitle="Configurações · as alterações valem na hora" />
         <div className="header-actions">
+          {appUpdate?.state === 'ready' && (
+            <button className="primary" onClick={() => void window.api.installUpdate()}>
+              Atualizar para v{appUpdate.version}
+            </button>
+          )}
           <button onClick={() => void window.api.openReport()}>Relatório de pulls</button>
           {running && !pathChanged ? (
             <span className="status-pill" title="Lendo o combat log e exibindo o overlay">
@@ -178,6 +191,8 @@ export function Settings() {
       )}
 
       {running && <Diagnostics status={status} />}
+
+      {appUpdate && <UpdateCard status={appUpdate} />}
         </>
       )}
 
@@ -248,6 +263,45 @@ export function Settings() {
       </section>
       )}
     </main>
+  )
+}
+
+function UpdateCard({ status }: { status: UpdateStatus }) {
+  const s = status
+  const checked = s.checkedAt ? ` · verificado ${formatAgo(Date.now() - s.checkedAt)}` : ''
+  const text: Record<UpdateStatus['state'], string> = {
+    disabled: 'Atualização automática só funciona no app instalado.',
+    idle: 'Verificação automática ativa.',
+    checking: 'Procurando atualizações…',
+    none: `Você está na versão mais recente${checked}.`,
+    downloading: `Baixando a versão ${s.version} (${s.percent ?? 0}%)…`,
+    ready: `Versão ${s.version} baixada. Ela é instalada ao fechar o app, ou agora pelo botão.`,
+    error: `Não foi possível verificar${checked}: ${s.message ?? 'erro desconhecido'}`
+  }
+  const canCheck = s.state === 'idle' || s.state === 'none' || s.state === 'error'
+
+  return (
+    <section className="card">
+      <h2>
+        Atualizações <span className="muted small">versão atual {s.currentVersion}</span>
+      </h2>
+      <div className="addon-row">
+        <p className={s.state === 'error' ? 'error' : s.state === 'ready' ? 'ok' : 'muted small'} style={{ margin: 0 }}>
+          {text[s.state]}
+        </p>
+        {s.state === 'ready' ? (
+          <button className="primary" onClick={() => void window.api.installUpdate()}>
+            Reiniciar e atualizar
+          </button>
+        ) : (
+          s.state !== 'disabled' && (
+            <button disabled={!canCheck} onClick={() => void window.api.checkForUpdates()}>
+              {s.state === 'checking' ? 'Verificando…' : 'Verificar agora'}
+            </button>
+          )
+        )}
+      </div>
+    </section>
   )
 }
 
