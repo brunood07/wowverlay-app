@@ -1,9 +1,17 @@
+import { t } from '../../../shared/i18n'
 import type { CombatSnapshot, LogStatus, WidgetConfig } from '../../../shared/types'
 import { WIDGET_META } from '../../../shared/widgets'
 import { formatNumber, formatPercent } from '../format'
 import { EmptyState, Panel, panelWidth, StatTable } from './Panel'
 
-const HEADER = { total: 'Total', perSecond: 'DPS', percent: '%', crit: 'Crit' } as const
+const HEADER = {
+  get total() {
+    return t('columns.total')
+  },
+  perSecond: 'DPS',
+  percent: '%',
+  crit: 'Crit'
+}
 
 interface Props {
   cfg: WidgetConfig
@@ -40,7 +48,7 @@ export function SpellsWidget({ cfg, snapshot, status }: Props) {
   return (
     <Panel title={meta.label} snapshot={snapshot} width={panelWidth(cols.length) + 30}>
       {rows.length === 0 ? (
-        <EmptyState status={status} fallback="Aguardando seu dano…" />
+        <EmptyState status={status} fallback={t('overlay.waitingDamage')} />
       ) : (
         <StatTable
           headers={cols.map((c) => HEADER[c])}

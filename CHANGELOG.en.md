@@ -1,0 +1,49 @@
+# Changelog (English)
+
+Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
+
+## 0.0.4 - 2026-12-24
+
+### What's new
+- **Languages**: the app is now available in Portuguese (Brazil), English and Spanish. On first launch it uses the Windows language; you can switch it in Settings › Appearance. Ability, boss and player names stay as WoW writes them to the log.
+- **Share** button on every boss pull, raid night and dungeon run, to paste into Discord:
+  - **Copy image**: a card with the result, the verdict, the timeline and the deaths (or the boss sequence for the night/run).
+  - **Copy text**: a summary in Discord Markdown, within the 2000-character limit.
+  - **Save PNG** to keep it or send it elsewhere.
+- **Hide names** option, which replaces players with role and number (Tank 1, Healer 2, DPS 3), and an option to include the preparation (no flask/food) or not.
+- Preview of the text and image before copying. Nothing is sent over the internet: everything goes to the clipboard or to a file.
+
+### Visual
+- Custom title bar on the Settings and Report windows, in the theme color (the Windows buttons keep Snap Layouts).
+- The **Pull summary** widget highlights the boss health and shows "why did we wipe?" in up to 3 sentences; the comparison with the best attempt no longer counts the kill (it used to show "best 0%").
+- Overlay widgets with more contrast over the game (more opaque background, shadow and lighter secondary text).
+- Report: header with the title and the Share button on the same line and the numbers in a single row; tabs scroll in narrow windows instead of wrapping; bosses with a single attempt use the same layout as the others.
+- Settings: buttons in the same size and the log diagnostics collapsed when everything is fine.
+
+## 0.0.3 - 2026-12-24
+
+### What's new
+- **Why did we wipe?**: at the top of every pull, a summary of what decided the attempt (when the pull fell apart, the first death, the deadliest mechanic, deaths with no defensive, missed kicks and a comparison with the best attempt).
+- **Pull timeline**: boss health over the fight, with deaths, lust, raid cooldowns and battle resurrections marked, and the best attempt's curve underneath for comparison.
+- **Preparation** tab on every pull: each player's specialization, item level, flask, food and rune, who changed talents and which raid buffs were missing.
+- **Ctrl+Shift+H** shortcut to show or hide the overlay.
+- **Start with Windows** option, opening straight to the tray.
+- The report always opens on the most recent pull (or run) and jumps to the next one when it ends; the "Follow the most recent" option is gone.
+- Cleanup of old combat logs: shows the size of the Logs folder and moves files older than 7, 14, 30 or 90 days to the Recycle Bin, right away or when the app starts.
+
+## 0.0.2 - 2026-12-24
+
+### What's new
+- Automatic updates: the app looks for new versions, downloads them in the background and installs them when you close it or with the **Restart and update** button.
+- **Updates** tab in Settings, with the update status and what's new in each version.
+- Tray notification when an update is ready to install.
+- Turn the overlay on and off from the tray menu or with the **Overlay on** button in Settings. When it's off, the log keeps being read and the reports keep working.
+
+## 0.0.1 - 2026-12-23
+
+### First version
+- Boss pull report: deaths with recap, mechanics, enemy casts, attempts and a per-player view.
+- Analysis of whole dungeons and raids, with the boss sequence, trash, damage and healing per player.
+- Overlay with the pull summary and the fight events (pull, lust, raid cooldowns, battle resurrections).
+- **WoWverlay Logger** addon, which turns `/combatlog` back on when entering instances.
+- Class colors and settings split into tabs.

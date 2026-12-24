@@ -1,8 +1,7 @@
 // "Ocultar nomes" ao compartilhar: troca o nome de cada jogador do grupo por função + número
 // ("Tanque 1", "Cura 2", "DPS 3"), ou "Jogador N" sem a especialização. Inimigos não mudam.
-import { ROLE_ORDER, SPECS, type Role } from '../specs'
-
-const ROLE_ALIAS: Record<Role, string> = { tank: 'Tanque', healer: 'Cura', dps: 'DPS' }
+import { t } from '../i18n'
+import { ROLE_ORDER, SPECS } from '../specs'
 /** Campos que guardam nome de jogador nos relatórios (nome do chefe e da instância só mudam se coincidirem). */
 const NAME_KEYS = new Set(['name', 'target', 'source'])
 
@@ -15,7 +14,7 @@ export function aliasMap(players: { guid: string; name: string }[], specOf: (gui
   const counters: Record<string, number> = {}
   const map = new Map<string, string>()
   for (const p of sorted) {
-    const label = known && p.role ? ROLE_ALIAS[p.role] : 'Jogador'
+    const label = t(`roles.alias.${known && p.role ? p.role : 'player'}`)
     counters[label] = (counters[label] ?? 0) + 1
     if (!map.has(p.name)) map.set(p.name, `${label} ${counters[label]}`)
   }

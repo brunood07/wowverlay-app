@@ -1,3 +1,4 @@
+import { display, t } from '../../../shared/i18n'
 import type { PlayerPerformance, StatsBlock } from '../../../shared/types'
 import { formatNumber, formatPercent } from '../format'
 
@@ -12,23 +13,20 @@ export function PerformanceTab({ block, durationMs, rateNote }: Props) {
   const perf = block.performance
   if (!perf) {
     return (
-      <p className="muted">
-        Este registro foi salvo por uma versão anterior do app, sem dano e cura. Ele é recalculado quando o log
-        correspondente é relido (ao abrir o app, se ainda for o log atual).
-      </p>
+      <p className="muted">{t('performance.legacy')}</p>
     )
   }
-  if (perf.length === 0) return <p className="muted">Nenhum dado de dano ou cura registrado.</p>
+  if (perf.length === 0) return <p className="muted">{t('performance.none')}</p>
 
   const secs = Math.max(1, durationMs / 1000)
   return (
     <>
       <p className="muted small">
-        {rateNote} Pets e guardiões contam para o dono; cura = efetiva (sem overheal) + escudos absorvidos.
+        {rateNote} {t('performance.note')}
       </p>
       <div className="perf-grid">
         <Ranking
-          title="Dano causado"
+          title={t('widgets.damage.label')}
           rateLabel="DPS"
           color="var(--perf-dmg)"
           rows={perf}
@@ -36,19 +34,19 @@ export function PerformanceTab({ block, durationMs, rateNote }: Props) {
           secs={secs}
         />
         <Ranking
-          title="Cura"
+          title={t('widgets.healing.label')}
           rateLabel="HPS"
           color="var(--perf-heal)"
           rows={perf}
           value={(p) => p.healing}
           secs={secs}
           extra={{
-            label: 'Overheal',
+            label: t('performance.overheal'),
             cell: (p) => (p.healing + p.overhealing > 0 ? formatPercent(p.overhealing / (p.healing + p.overhealing)) : '—')
           }}
         />
         <Ranking
-          title="Dano recebido"
+          title={t('widgets.damageTaken.label')}
           rateLabel="DTPS"
           color="var(--perf-taken)"
           rows={perf}
@@ -86,18 +84,18 @@ function Ranking({
       <header className="perf-head">
         <h3>{title}</h3>
         <span className="muted small">
-          Grupo: {formatNumber(total)} · {formatNumber(total / secs)} {rateLabel}
+          {t('performance.group', { total: formatNumber(total), rate: formatNumber(total / secs), label: rateLabel })}
         </span>
       </header>
       {sorted.length === 0 ? (
-        <p className="muted small">Nada registrado.</p>
+        <p className="muted small">{t('performance.nothing')}</p>
       ) : (
         <table className="rtable perf-table">
           <thead>
             <tr>
               <th>#</th>
-              <th>Jogador</th>
-              <th className="num">Total</th>
+              <th>{t('deaths.col.player')}</th>
+              <th className="num">{t('columns.total')}</th>
               <th className="num">{rateLabel}</th>
               <th className="num">%</th>
               {extra && <th className="num">{extra.label}</th>}
@@ -109,7 +107,7 @@ function Ranking({
                 <td className="muted">{i + 1}</td>
                 <td className="perf-name">
                   <span className="perf-bar" style={{ width: `${(value(p) / top) * 100}%`, background: color }} />
-                  <b>{p.name}</b>
+                  <b>{display(p.name)}</b>
                 </td>
                 <td className="num">{formatNumber(value(p))}</td>
                 <td className="num">

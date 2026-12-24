@@ -1,12 +1,23 @@
-import changelogMd from '../../../CHANGELOG.md?raw'
-import { inlineParts, parseChangelog, type NoteBlock } from '../../shared/changelog'
+import changelogEn from '../../../CHANGELOG.en.md?raw'
+import changelogEs from '../../../CHANGELOG.es.md?raw'
+import changelogPt from '../../../CHANGELOG.md?raw'
+import { inlineParts, parseChangelog, type ChangelogEntry, type NoteBlock } from '../../shared/changelog'
+import { getLocale, intlTag, LOCALES, t, type Locale } from '../../shared/i18n'
 import type { UpdateStatus } from '../../shared/types'
 import { formatAgo } from './format'
 
-/** Changelog embutido no app (versão instalada e anteriores). */
-const CHANGELOG = parseChangelog(changelogMd)
+/**
+ * Changelog embutido no app (versão instalada e anteriores). O pt-BR é a referência: uma versão sem
+ * tradução no idioma atual aparece em português.
+ */
+const SOURCES: Record<Locale, string> = { 'pt-BR': changelogPt, en: changelogEn, es: changelogEs }
+function localizedChangelog(): ChangelogEntry[] {
+  const local = new Map(parseChangelog(SOURCES[getLocale()]).map((e) => [e.version, e]))
+  return parseChangelog(changelogPt).map((e) => local.get(e.version) ?? e)
+}
 
 export function UpdatesTab({ status }: { status: UpdateStatus | null }) {
+  const CHANGELOG = localizedChangelog()
   const current = status?.currentVersion
   const installed = CHANGELOG.find((e) => e.version === current) ?? CHANGELOG[0]
   const older = CHANGELOG.filter((e) => e !== installed && compareVersions(e.version, installed?.version ?? '0') < 0)
@@ -19,28 +30,28 @@ export function UpdatesTab({ status }: { status: UpdateStatus | null }) {
       {incoming && (
         <section className="card changelog-card incoming">
           <ReleaseHeader
-            title={`Novidades da ${incoming.version}`}
+            title={t('updates.whatsNew', { v: incoming.version ?? '' })}
             date={incoming.releaseDate?.slice(0, 10) ?? null}
-            badge={incoming.state === 'ready' ? 'pronta para instalar' : 'baixando'}
+            badge={incoming.state === 'ready' ? t('updates.badgeReady') : t('updates.badgeDownloading')}
           />
           {incoming.releaseNotes ? (
             <NoteList blocks={htmlToBlocks(incoming.releaseNotes)} />
           ) : (
-            <p className="muted small">Esta versão não trouxe notas.</p>
+            <p className="muted small">{t('updates.noNotes')}</p>
           )}
         </section>
       )}
 
       {installed && (
         <section className="card changelog-card">
-          <ReleaseHeader title={`Novidades da ${installed.version}`} date={installed.date} badge="instalada" />
+          <ReleaseHeader title={t('updates.whatsNew', { v: installed.version })} date={installed.date} badge={t('updates.badgeInstalled')} />
           <NoteList blocks={installed.blocks} />
         </section>
       )}
 
       {older.length > 0 && (
         <section className="card changelog-card">
-          <h2>Versões anteriores</h2>
+          <h2>{t('updates.older')}</h2>
           {older.map((e) => (
             <details key={e.version} className="changelog-older">
               <summary>
@@ -56,22 +67,22 @@ export function UpdatesTab({ status }: { status: UpdateStatus | null }) {
 }
 
 function UpdateCard({ status: s }: { status: UpdateStatus }) {
-  const checked = s.checkedAt ? ` · verificado ${formatAgo(Date.now() - s.checkedAt)}` : ''
+  const checked = s.checkedAt ? t('updates.checked', { ago: formatAgo(Date.now() - s.checkedAt) }) : ''
   const text: Record<UpdateStatus['state'], string> = {
-    disabled: 'A atualização automática só funciona no app instalado.',
-    idle: 'Verificação automática ativa: ao abrir o app e a cada 4 horas.',
-    checking: 'Procurando atualizações…',
-    none: `Você está na versão mais recente${checked}.`,
-    downloading: `Baixando a versão ${s.version} (${s.percent ?? 0}%)…`,
-    ready: `Versão ${s.version} baixada. Ela é instalada ao fechar o app, ou agora pelo botão.`,
-    error: `Não foi possível verificar${checked}: ${s.message ?? 'erro desconhecido'}`
+    disabled: t('updates.state.disabled'),
+    idle: t('updates.state.idle'),
+    checking: t('updates.state.checking'),
+    none: t('updates.state.none', { checked }),
+    downloading: t('updates.state.downloading', { v: s.version ?? '', pct: s.percent ?? 0 }),
+    ready: t('updates.state.ready', { v: s.version ?? '' }),
+    error: t('updates.state.error', { checked, message: s.message ?? t('updates.unknownError') })
   }
   const canCheck = s.state === 'idle' || s.state === 'none' || s.state === 'error'
 
   return (
     <section className="card">
       <h2>
-        Atualizações <span className="muted small">versão instalada {s.currentVersion}</span>
+        {t('updates.title')} <span className="muted small">{t('updates.installedVersion', { v: s.currentVersion })}</span>
       </h2>
       <div className="addon-row">
         <p className={s.state === 'error' ? 'error' : s.state === 'ready' ? 'ok' : 'muted small'} style={{ margin: 0 }}>
@@ -79,12 +90,12 @@ function UpdateCard({ status: s }: { status: UpdateStatus }) {
         </p>
         {s.state === 'ready' ? (
           <button className="primary" onClick={() => void window.api.installUpdate()}>
-            Reiniciar e atualizar
+            {t('updates.restart')}
           </button>
         ) : (
           s.state !== 'disabled' && (
             <button disabled={!canCheck} onClick={() => void window.api.checkForUpdates()}>
-              {s.state === 'checking' ? 'Verificando…' : 'Verificar agora'}
+              {s.state === 'checking' ? t('updates.checking') : t('updates.checkNow')}
             </button>
           )
         )}
@@ -154,6 +165,27 @@ function Inline({ text }: { text: string }) {
  * nada do HTML é inserido na página. Negrito e código voltam como **x** e `x`.
  */
 function htmlToBlocks(html: string): NoteBlock[] {
+  return pickLanguage(htmlToAllBlocks(html))
+}
+
+/**
+ * A descrição da release traz as três línguas, cada uma sob um título "## Português" / "## English" / "## Español".
+ * Fica só a parte do idioma atual (ou tudo, se a release não tiver essas seções).
+ */
+function pickLanguage(blocks: NoteBlock[]): NoteBlock[] {
+  const key = (l: { label: string }) => l.label.split(' ')[0].toLowerCase()
+  const isLang = (b: NoteBlock) => b.kind === 'heading' && LOCALES.some((l) => key(l) === b.text.toLowerCase())
+  if (!blocks.some(isLang)) return blocks
+  const section = (label: string) => {
+    const start = blocks.findIndex((b) => isLang(b) && b.text.toLowerCase() === label)
+    if (start < 0) return null
+    const end = blocks.findIndex((b, i) => i > start && isLang(b))
+    return blocks.slice(start + 1, end < 0 ? undefined : end)
+  }
+  return section(key(LOCALES.find((l) => l.id === getLocale())!)) ?? section(key(LOCALES[0])) ?? blocks
+}
+
+function htmlToAllBlocks(html: string): NoteBlock[] {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const text = (el: Element): string => {
     let out = ''
@@ -189,5 +221,5 @@ function compareVersions(a: string, b: string): number {
 
 function formatDate(iso: string): string {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00`)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(intlTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 }

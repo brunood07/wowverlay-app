@@ -1,3 +1,4 @@
+import { display, t, tn } from '../../../shared/i18n'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { PlayerBreakdown, PullReport, PullSummary } from '../../../shared/types'
 import { formatDuration } from '../format'
@@ -95,8 +96,7 @@ export function BossView({
         <div className="side-list">
           {pulls.length === 0 && (
             <p className="muted small side-empty">
-              Nenhum pull de chefe registrado ainda. Os pulls aparecem aqui quando o encontro termina (o WoW grava o log
-              ao fim do combate).
+              {t('boss.empty')}
             </p>
           )}
           {days.map((d) => (
@@ -106,7 +106,7 @@ export function BossView({
                 <div key={g.key} className="side-group">
                   <div className="side-group-title">
                     <span className="sg-name" title={g.name}>
-                      {g.name}
+                      {display(g.name)}
                     </span>
                     <span className="sg-meta">{difficultyName(g.difficultyId)}</span>
                   </div>
@@ -128,7 +128,7 @@ export function BossView({
                           {p.deathCount > 0 && (
                             <span className="sr-deaths">
                               {' '}
-                              · {p.deathCount} {p.deathCount === 1 ? 'morte' : 'mortes'}
+                              · {tn('discord.deathsCount', p.deathCount)}
                             </span>
                           )}
                         </span>
@@ -144,7 +144,7 @@ export function BossView({
 
       <main className="report-main">
         {!report ? (
-          <div className="report-empty muted">Selecione um pull à esquerda.</div>
+          <div className="report-empty muted">{t('boss.select')}</div>
         ) : (
           <>
             <PullHeader report={report} />
@@ -153,19 +153,19 @@ export function BossView({
               active={tab}
               onChange={setTab}
               tabs={[
-                { id: 'deaths', label: 'Mortes', count: report.deathCount },
-                { id: 'performance', label: 'Dano e cura' },
-                { id: 'mechanics', label: 'Mecânicas' },
-                { id: 'casts', label: 'Casts', count: report.missedInterrupts, bad: true },
-                { id: 'prep', label: 'Preparação', count: prepIssues(report.combatants), bad: true },
-                { id: 'players', label: 'Jogadores' },
-                { id: 'attempts', label: 'Tentativas' }
+                { id: 'deaths', label: t('report.tabs.deaths'), count: report.deathCount },
+                { id: 'performance', label: t('report.tabs.performance') },
+                { id: 'mechanics', label: t('report.tabs.mechanics') },
+                { id: 'casts', label: t('report.tabs.casts'), count: report.missedInterrupts, bad: true },
+                { id: 'prep', label: t('report.tabs.prep'), count: prepIssues(report.combatants), bad: true },
+                { id: 'players', label: t('report.tabs.players') },
+                { id: 'attempts', label: t('report.tabs.attempts') }
               ]}
             />
             <div className="tab-body">
               {tab === 'deaths' && <DeathsTab block={report} />}
               {tab === 'performance' && (
-                <PerformanceTab block={report} durationMs={report.durationMs} rateNote="DPS/HPS pela duração do pull." />
+                <PerformanceTab block={report} durationMs={report.durationMs} rateNote={t('boss.rateNote')} />
               )}
               {tab === 'mechanics' && <MechanicsTab block={report} />}
               {tab === 'casts' && <CastsTab block={report} />}
@@ -193,22 +193,22 @@ function PullHeader({ report }: { report: PullReport }) {
       <div className="ph-top">
         <div className="ph-title">
           <h2>
-            {report.encounterName} <span className="muted">#{report.attempt}</span>
+            {display(report.encounterName)} <span className="muted">#{report.attempt}</span>
           </h2>
           <p className="muted small">
-            {difficultyName(report.difficultyId)} · {report.players.length} jogadores · {logTime(report.startedAt)}
+            {difficultyName(report.difficultyId)} · {tn('report.players', report.players.length)} · {logTime(report.startedAt)}
           </p>
         </div>
         {report.result !== 'inProgress' && <ShareButton target={{ kind: 'pull', id: report.id }} />}
       </div>
       <div className="stat-tiles">
-        <Tile label="Resultado" value={<span className={`badge big ${res.cls}`}>{res.text}</span>} />
-        <Tile label="Duração" value={formatDuration(report.durationMs)} />
+        <Tile label={t('report.col.result')} value={<span className={`badge big ${res.cls}`}>{res.text}</span>} />
+        <Tile label={t('report.col.duration')} value={formatDuration(report.durationMs)} />
         {report.result !== 'kill' && (
-          <Tile label="Vida do chefe" value={formatHp(report.bossHpPct)} hint={report.bossName ?? undefined} />
+          <Tile label={t('report.col.bossHp')} value={formatHp(report.bossHpPct)} hint={report.bossName ?? undefined} />
         )}
-        <Tile label="Mortes" value={String(report.deathCount)} />
-        <Tile label="Kicks perdidos" value={String(report.missedInterrupts)} bad={report.missedInterrupts > 0} />
+        <Tile label={t('report.col.deaths')} value={String(report.deathCount)} />
+        <Tile label={t('report.col.missedKicks')} value={String(report.missedInterrupts)} bad={report.missedInterrupts > 0} />
       </div>
     </header>
   )

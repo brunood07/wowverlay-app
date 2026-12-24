@@ -2,6 +2,7 @@
 // O COMBATANT_INFO só traz o ID das auras; o nome vem de outros eventos do log (SPELL_AURA_APPLIED),
 // no idioma do cliente. Consumíveis são reconhecidos pelo nome (inglês e português) ou por IDs conhecidos;
 // buffs de raide, pelo ID.
+import { t } from './i18n'
 import { SPECS } from './specs'
 import type { Combatant } from './types'
 
@@ -9,7 +10,7 @@ export type PrepCheck = { ok: true; name: string } | { ok: false }
 
 export interface RaidBuff {
   key: string
-  label: string
+  readonly label: string
   /** Classe que aplica (o buff só é cobrado se ela estiver no grupo) */
   classId: string
   ids: number[]
@@ -18,12 +19,12 @@ export interface RaidBuff {
 }
 
 export const RAID_BUFFS: RaidBuff[] = [
-  { key: 'int', label: 'Intelecto Arcano', classId: 'mage', ids: [1459] },
-  { key: 'stam', label: 'Palavra de Poder: Fortitude', classId: 'priest', ids: [21562] },
-  { key: 'ap', label: 'Grito de Batalha', classId: 'warrior', ids: [6673] },
-  { key: 'vers', label: 'Marca do Selvagem', classId: 'druid', ids: [1126] },
-  { key: 'skyfury', label: 'Fúria Celeste', classId: 'shaman', ids: [462854] },
-  { key: 'bronze', label: 'Bênção do Bronze', classId: 'evoker', ids: [381748], name: /Blessing of the Bronze|B[êe]n[çc][ãa]o do Bronze/i }
+  { key: 'int', get label() { return t('buffs.int') }, classId: 'mage', ids: [1459] },
+  { key: 'stam', get label() { return t('buffs.stam') }, classId: 'priest', ids: [21562] },
+  { key: 'ap', get label() { return t('buffs.ap') }, classId: 'warrior', ids: [6673] },
+  { key: 'vers', get label() { return t('buffs.vers') }, classId: 'druid', ids: [1126] },
+  { key: 'skyfury', get label() { return t('buffs.skyfury') }, classId: 'shaman', ids: [462854] },
+  { key: 'bronze', get label() { return t('buffs.bronze') }, classId: 'evoker', ids: [381748], name: /Blessing of the Bronze|B[êe]n[çc][ãa]o do Bronze/i }
 ]
 
 const FLASK = { ids: [431974], name: /^(Flask|Phial|Frasco|Fiala)\b/i }

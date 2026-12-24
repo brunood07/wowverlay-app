@@ -1,37 +1,43 @@
-const nf = (digits: number) =>
-  new Intl.NumberFormat('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
-const NF0 = nf(0)
-const NF1 = nf(1)
-const NF2 = nf(2)
+import { intlTag, t } from '../../shared/i18n'
 
-/** 4.450.000 → "4,45M"; 183.300 → "183,3K" (formato pt-BR). */
+/** Formatadores no idioma atual (o idioma só muda recarregando a janela). */
+const nf = (digits: number) =>
+  new Intl.NumberFormat(intlTag(), { minimumFractionDigits: digits, maximumFractionDigits: digits })
+let cache: { tag: string; nf0: Intl.NumberFormat; nf1: Intl.NumberFormat; nf2: Intl.NumberFormat } | null = null
+function fmt() {
+  if (!cache || cache.tag !== intlTag()) cache = { tag: intlTag(), nf0: nf(0), nf1: nf(1), nf2: nf(2) }
+  return cache
+}
+
+/** 4.450.000 → "4,45M"; 183.300 → "183,3K" (separador decimal do idioma). */
 export function formatNumber(n: number): string {
+  const { nf0, nf1, nf2 } = fmt()
   const a = Math.abs(n)
-  if (a >= 1e9) return `${NF2.format(n / 1e9)}B`
-  if (a >= 1e6) return `${NF2.format(n / 1e6)}M`
-  if (a >= 1e3) return `${NF1.format(n / 1e3)}K`
-  return NF0.format(Math.round(n))
+  if (a >= 1e9) return `${nf2.format(n / 1e9)}B`
+  if (a >= 1e6) return `${nf2.format(n / 1e6)}M`
+  if (a >= 1e3) return `${nf1.format(n / 1e3)}K`
+  return nf0.format(Math.round(n))
 }
 
 export function formatPercent(ratio: number): string {
   if (!Number.isFinite(ratio)) return '0%'
-  return `${NF0.format(Math.round(ratio * 100))}%`
+  return `${fmt().nf0.format(Math.round(ratio * 100))}%`
 }
 
 /** Segundos relativos com uma casa: −6,0 s (sem "−0,0"). */
 export function formatSeconds(ms: number): string {
   const s = Math.round(ms / 100) / 10
-  if (s === 0) return '0,0 s'
-  return `${s < 0 ? '−' : ''}${NF1.format(Math.abs(s))} s`
+  if (s === 0) return `${fmt().nf1.format(0)} s`
+  return `${s < 0 ? '−' : ''}${fmt().nf1.format(Math.abs(s))} s`
 }
 
 export function formatAgo(ms: number): string {
   const s = Math.floor(ms / 1000)
-  if (s < 10) return 'agora'
-  if (s < 60) return `há ${s}s`
+  if (s < 10) return t('time.now')
+  if (s < 60) return t('time.secondsAgo', { n: s })
   const m = Math.floor(s / 60)
-  if (m < 60) return `há ${m} min`
-  return `há ${Math.floor(m / 60)} h`
+  if (m < 60) return t('time.minutesAgo', { n: m })
+  return t('time.hoursAgo', { n: Math.floor(m / 60) })
 }
 
 export function formatDuration(ms: number): string {

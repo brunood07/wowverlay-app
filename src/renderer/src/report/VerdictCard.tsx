@@ -1,8 +1,9 @@
+import { display, formatPct, t } from '../../../shared/i18n'
 import { useMemo, useRef, useState } from 'react'
 import type { PullReport, PullSummary, TimelineMark } from '../../../shared/types'
 import { buildVerdict, clock } from '../../../shared/verdict'
 
-const MARK_LABEL: Record<TimelineMark['kind'], string> = { lust: 'Lust', raidcd: 'CD de raide', bres: 'B-res' }
+const markLabel = (k: TimelineMark['kind']) => t(`timeline.${k}`)
 
 /** "Por que wipou?": o que decidiu o pull, em poucas frases, mais a linha do tempo. */
 export function VerdictCard({
@@ -21,7 +22,7 @@ export function VerdictCard({
 }) {
   const verdict = useMemo(() => {
     const v = buildVerdict(report, attempts)
-    return includePrep ? v : { ...v, points: v.points.filter((p) => !p.text.startsWith('Preparação:')) }
+    return includePrep ? v : { ...v, points: v.points.filter((p) => !p.prep) }
   }, [report, attempts, includePrep])
   return (
     <section className={`verdict ${report.result}`}>
@@ -80,19 +81,20 @@ function Timeline({ report, best }: { report: PullReport; best: PullReport | nul
   return (
     <div className="timeline">
       <div className="timeline-legend small muted">
-        <span className="lg lg-line">Vida do chefe</span>
+        <span className="lg lg-line">{t('timeline.bossHp')}</span>
         {bestTl && (
           <span className="lg lg-dashed">
-            Melhor tentativa (#{best!.attempt}
-            {best!.bossHpPct !== null ? `, ${String(best!.bossHpPct).replace('.', ',')}%` : ''})
+            {best!.bossHpPct !== null
+              ? t('timeline.bestHp', { n: best!.attempt, hp: formatPct(best!.bossHpPct) })
+              : t('timeline.best', { n: best!.attempt })}
           </span>
         )}
-        {report.deaths.length > 0 && <span className="lg lg-dot death">Morte</span>}
+        {report.deaths.length > 0 && <span className="lg lg-dot death">{t('timeline.death')}</span>}
         {(['lust', 'raidcd', 'bres'] as const)
           .filter((k) => tl.marks.some((m) => m.kind === k))
           .map((k) => (
             <span key={k} className={`lg lg-bar ${k}`}>
-              {MARK_LABEL[k]}
+              {markLabel(k)}
             </span>
           ))}
       </div>
@@ -109,7 +111,7 @@ function Timeline({ report, best }: { report: PullReport; best: PullReport | nul
             key={i}
             className={`tl-mark ${m.kind}`}
             style={{ left: pos(m.offsetMs) }}
-            title={`${clock(m.offsetMs)} · ${MARK_LABEL[m.kind]}: ${m.ability} (${m.name}${m.target ? ` → ${m.target}` : ''})`}
+            title={`${clock(m.offsetMs)} · ${markLabel(m.kind)}: ${display(m.ability)} (${display(m.name)}${m.target ? ` → ${display(m.target)}` : ''})`}
           />
         ))}
         {report.deaths.map((d) => (
@@ -117,7 +119,7 @@ function Timeline({ report, best }: { report: PullReport; best: PullReport | nul
             key={d.order}
             className="tl-death"
             style={{ left: pos(d.offsetMs) }}
-            title={`${clock(d.offsetMs)} · ${d.order}ª morte: ${d.name} (${d.ability})`}
+            title={`${clock(d.offsetMs)} · ${t('timeline.nthDeath', { n: d.order, name: display(d.name), ability: display(d.ability) })}`}
           />
         ))}
         {hover && (
@@ -125,8 +127,8 @@ function Timeline({ report, best }: { report: PullReport; best: PullReport | nul
             <span className="tl-cursor" style={{ left: hover.x }} />
             <span className={`tl-readout ${hover.x > 160 ? 'left' : ''}`} style={{ left: hover.x }}>
               {clock(hover.t)}
-              {hoverHp !== null && ` · ${String(hoverHp).replace('.', ',')}%`}
-              {hoverBest !== null && <span className="muted"> (melhor: {String(hoverBest).replace('.', ',')}%)</span>}
+              {hoverHp !== null && ` · ${formatPct(hoverHp)}`}
+              {hoverBest !== null && <span className="muted"> {t('timeline.hoverBest', { hp: formatPct(hoverBest) })}</span>}
             </span>
           </>
         )}

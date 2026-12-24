@@ -1,5 +1,6 @@
 // Imagem do cartão de compartilhamento: uma janela fora da tela (renderização offscreen) abre a
 // rota #/card, que desenha o pull/run e avisa o tamanho final; aí a página é capturada em PNG.
+import { t } from '../shared/i18n'
 import { BrowserWindow, ipcMain, type NativeImage } from 'electron'
 
 /** Largura do cartão em px CSS; a imagem sai em 2x para ficar nítida no Discord. */
@@ -12,7 +13,7 @@ export async function renderCard(win: BrowserWindow): Promise<NativeImage> {
     const size = await new Promise<{ width: number; height: number }>((resolve, reject) => {
       const timer = setTimeout(() => {
         ipcMain.removeListener('card:ready', onReady)
-        reject(new Error('O cartão demorou demais para ficar pronto.'))
+        reject(new Error(t('main.cardTimeout')))
       }, TIMEOUT_MS)
       function onReady(e: Electron.IpcMainEvent, s: { width: number; height: number }) {
         if (e.sender !== win.webContents) return

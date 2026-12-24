@@ -1,14 +1,11 @@
+import { intlTag, t } from '../../../shared/i18n'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BossView } from './BossView'
 import { RunView } from './RunView'
 
 export type Mode = 'bosses' | 'dungeons' | 'raids'
 
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'bosses', label: 'Chefes' },
-  { id: 'dungeons', label: 'Dungeons' },
-  { id: 'raids', label: 'Raides' }
-]
+const MODES: Mode[] = ['bosses', 'dungeons', 'raids']
 
 /** Janela de relatório: pulls de chefe, runs de dungeon e noites de raide. */
 export function Report() {
@@ -30,8 +27,8 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
   return (
     <div className="mode-switch" role="tablist">
       {MODES.map((m) => (
-        <button key={m.id} className={mode === m.id ? 'active' : ''} onClick={() => onChange(m.id)}>
-          {m.label}
+        <button key={m} className={mode === m ? 'active' : ''} onClick={() => onChange(m)}>
+          {t(`report.modes.${m}`)}
         </button>
       ))}
     </div>
@@ -69,8 +66,8 @@ export function Tabs<T extends string>({
 }
 
 /** Hora do log (hora local gravada como UTC) para exibição. */
-export function logTime(t: number): string {
-  return new Date(t).toLocaleString('pt-BR', { timeZone: 'UTC', dateStyle: 'short', timeStyle: 'short' })
+export function logTime(time: number): string {
+  return new Date(time).toLocaleString(intlTag(), { timeZone: 'UTC', dateStyle: 'short', timeStyle: 'short' })
 }
 
 /** Topo da barra lateral: marca e seletor Chefes/Dungeons/Raides. */
@@ -100,13 +97,13 @@ export function useLatestSelection(ids: string[], hold = false): [string | null,
 }
 
 /** "Hoje", "Ontem" ou "ter., 23/12" a partir do tempo do log. */
-export function dayLabel(t: number): string {
+export function dayLabel(time: number): string {
   const now = new Date()
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
-  const day = Math.floor(t / 86400000) * 86400000
-  if (day === today) return 'Hoje'
-  if (day === today - 86400000) return 'Ontem'
-  return new Date(t).toLocaleDateString('pt-BR', { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' })
+  const day = Math.floor(time / 86400000) * 86400000
+  if (day === today) return t('report.today')
+  if (day === today - 86400000) return t('report.yesterday')
+  return new Date(time).toLocaleDateString(intlTag(), { timeZone: 'UTC', weekday: 'short', day: '2-digit', month: '2-digit' })
 }
 
 /** Agrupa itens (já em ordem, mais recentes primeiro) por dia. */

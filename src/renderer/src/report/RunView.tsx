@@ -1,3 +1,4 @@
+import { display, t, tn } from '../../../shared/i18n'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { aggregatePlayers } from '../../../shared/aggregate'
 import type { PlayerBreakdown, PullReport, RunKind, RunReport, RunResult, RunSummary } from '../../../shared/types'
@@ -14,26 +15,18 @@ import { ShareButton } from '../share/ShareDialog'
 
 type Tab = 'sequence' | 'players' | 'performance' | 'deaths' | 'mechanics' | 'casts'
 
-const RESULT: Record<RunResult, { text: string; cls: string }> = {
-  inProgress: { text: 'Em andamento', cls: 'live' },
-  finished: { text: 'Concluída', cls: 'neutral' },
-  completed: { text: 'Key concluída', cls: 'kill' },
-  failed: { text: 'Key não concluída', cls: 'wipe' }
-}
-const resultOf = (r: RunSummary) => (r.outside ? { text: 'Fora da instância', cls: 'neutral' } : RESULT[r.result])
+const RESULT_CLS: Record<RunResult, string> = { inProgress: 'live', finished: 'neutral', completed: 'kill', failed: 'wipe' }
+const resultOf = (r: RunSummary) =>
+  r.outside
+    ? { text: t('run.result.outside'), cls: 'neutral' }
+    : { text: t(`run.result.${r.result}`), cls: RESULT_CLS[r.result] }
 const kindOf = (r: RunSummary): RunKind => r.kind ?? 'dungeon'
 
-const TEXT: Record<RunKind, { empty: string; select: string; tabs: Tab[] }> = {
+const TEXT: Record<RunKind, { tabs: Tab[] }> = {
   dungeon: {
-    empty:
-      'Nenhuma run registrada ainda. Uma run começa ao entrar numa dungeon (ou no início da key) e termina ao sair dela ou ao concluir a key.',
-    select: 'Selecione uma run à esquerda.',
     tabs: ['players', 'performance', 'deaths', 'mechanics', 'casts', 'sequence']
   },
   raid: {
-    empty:
-      'Nenhuma raide registrada ainda. Uma noite de raide começa ao entrar na instância e termina ao sair dela (voltar em até 15 min continua a mesma).',
-    select: 'Selecione uma raide à esquerda.',
     tabs: ['sequence', 'players', 'performance', 'deaths', 'mechanics', 'casts']
   }
 }
@@ -92,12 +85,12 @@ export function RunView({
 
 
   const labels: Record<Tab, string> = {
-    sequence: kind === 'raid' ? 'Sequência de chefes' : 'Chefes',
-    players: 'Jogadores',
-    performance: 'Dano e cura',
-    deaths: 'Mortes',
-    mechanics: 'Mecânicas',
-    casts: 'Casts'
+    sequence: kind === 'raid' ? t('run.tabs.sequenceRaid') : t('run.tabs.sequenceDungeon'),
+    players: t('report.tabs.players'),
+    performance: t('report.tabs.performance'),
+    deaths: t('report.tabs.deaths'),
+    mechanics: t('report.tabs.mechanics'),
+    casts: t('report.tabs.casts')
   }
 
   return (
@@ -105,7 +98,7 @@ export function RunView({
       <aside className="report-side">
         <SideHeader switcher={switcher} />
         <div className="side-list">
-          {runs.length === 0 && <p className="muted small side-empty">{TEXT[kind].empty}</p>}
+          {runs.length === 0 && <p className="muted small side-empty">{t(`run.empty.${kind}`)}</p>}
           {byDay(runs).map((d) => (
             <section key={d.label} className="side-day">
               <h2 className="side-day-title">{d.label}</h2>
@@ -114,16 +107,16 @@ export function RunView({
                 return (
                   <button key={r.id} className={`side-run ${r.id === selectedId ? 'active' : ''}`} onClick={() => select(r.id)}>
                     <span className="srun-name" title={r.name}>
-                      {r.name}
+                      {display(r.name)}
                       {r.keyLevel ? <span className="srun-key"> +{r.keyLevel}</span> : null}
                     </span>
                     <span className={`sr-res ${res.cls}`}>{res.text}</span>
                     <span className="srun-meta">
                       {difficultyName(r.difficultyId)} · {formatDuration(r.durationMs)} ·{' '}
                       {kind === 'raid'
-                        ? `${r.bossesKilled} ${r.bossesKilled === 1 ? 'kill' : 'kills'} em ${r.bossPulls} pulls`
-                        : `${r.bossesKilled}/${r.bossPulls} chefes`}
-                      {r.deathCount > 0 && ` · ${r.deathCount} ${r.deathCount === 1 ? 'morte' : 'mortes'}`}
+                        ? t('run.killsInPulls', { kills: tn('discord.kills', r.bossesKilled), pulls: r.bossPulls })
+                        : t('run.bossesShort', { k: r.bossesKilled, n: r.bossPulls })}
+                      {r.deathCount > 0 && ` · ${tn('discord.deathsCount', r.deathCount)}`}
                     </span>
                   </button>
                 )
@@ -135,7 +128,7 @@ export function RunView({
 
       <main className="report-main">
         {!run ? (
-          <div className="report-empty muted">{TEXT[kind].select}</div>
+          <div className="report-empty muted">{t(`run.select.${kind}`)}</div>
         ) : (
           <>
             <RunHeader run={run} kind={kind} />
@@ -157,7 +150,7 @@ export function RunView({
                 <PerformanceTab
                   block={run}
                   durationMs={run.combatMs || run.durationMs}
-                  rateNote={`DPS/HPS pelo tempo em combate ${kind === 'raid' ? 'da noite' : 'da run'} (sem contar deslocamento e pausas).`}
+                  rateNote={t(`run.rateNote.${kind}`)}
                 />
               )}
               {tab === 'deaths' && <DeathsTab block={run} showContext />}
@@ -184,33 +177,33 @@ function RunHeader({ run, kind }: { run: RunReport; kind: RunKind }) {
       <div className="ph-top">
         <div className="ph-title">
           <h2>
-            {run.name}
+            {display(run.name)}
             {run.keyLevel ? <span className="muted"> +{run.keyLevel}</span> : null}
           </h2>
           <p className="muted small">
-            {difficultyName(run.difficultyId)} · {run.players.length} jogadores · {logTime(run.startedAt)}
+            {difficultyName(run.difficultyId)} · {tn('report.players', run.players.length)} · {logTime(run.startedAt)}
           </p>
         </div>
         <ShareButton target={{ kind: 'run', id: run.id }} />
       </div>
       <div className="stat-tiles">
-        <Tile label="Resultado" value={<span className={`badge big ${res.cls}`}>{res.text}</span>} />
-        <Tile label="Duração" value={formatDuration(run.durationMs)} />
-        <Tile label="Em combate" value={formatDuration(run.combatMs)} hint={`${combatPct}% do tempo; o resto é deslocamento/pausa`} />
+        <Tile label={t('report.col.result')} value={<span className={`badge big ${res.cls}`}>{res.text}</span>} />
+        <Tile label={t('report.col.duration')} value={formatDuration(run.durationMs)} />
+        <Tile label={t('run.tiles.inCombat')} value={formatDuration(run.combatMs)} hint={t('run.tiles.inCombatHint', { pct: combatPct })} />
         {kind === 'raid' ? (
           <>
-            <Tile label="Chefes mortos" value={`${bossesKilled}/${bossesPulled}`} hint="chefes diferentes mortos / puxados" />
-            <Tile label="Pulls" value={String(run.bossPulls)} />
-            <Tile label="Wipes" value={String(wipes)} bad={wipes > 0} />
+            <Tile label={t('run.tiles.bossesKilled')} value={`${bossesKilled}/${bossesPulled}`} hint={t('run.tiles.bossesKilledHint')} />
+            <Tile label={t('run.tiles.pulls')} value={String(run.bossPulls)} />
+            <Tile label={t('run.tiles.wipes')} value={String(wipes)} bad={wipes > 0} />
           </>
         ) : (
           <>
-            <Tile label="Pulls de trash" value={String(run.trashPulls)} />
-            <Tile label="Chefes" value={`${run.bossesKilled}/${run.bossPulls}`} hint="mortos / pulls de chefe" />
+            <Tile label={t('run.tiles.trashPulls')} value={String(run.trashPulls)} />
+            <Tile label={t('run.tiles.bosses')} value={`${run.bossesKilled}/${run.bossPulls}`} hint={t('run.tiles.bossesHint')} />
           </>
         )}
-        <Tile label="Mortes" value={String(run.deathCount)} />
-        <Tile label="Kicks perdidos" value={String(missed)} bad={missed > 0} />
+        <Tile label={t('report.col.deaths')} value={String(run.deathCount)} />
+        <Tile label={t('report.col.missedKicks')} value={String(missed)} bad={missed > 0} />
       </div>
     </header>
   )

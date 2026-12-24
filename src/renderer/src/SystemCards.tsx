@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { AppConfig, ConfigPatch, LaunchAtLogin, LogsInfo } from '../../shared/types'
+import { formatInt, intlTag, t, tn } from '../../shared/i18n'
 import { LOG_CLEANUP_DAYS } from '../../shared/widgets'
+import { Rich } from './Rich'
 
 export function formatBytes(n: number): string {
-  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toFixed(1).replace('.', ',')} GB`
-  if (n >= 1024 ** 2) return `${Math.round(n / 1024 ** 2)} MB`
+  if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toLocaleString(intlTag(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} GB`
+  if (n >= 1024 ** 2) return `${formatInt(Math.round(n / 1024 ** 2))} MB`
   return `${Math.max(1, Math.round(n / 1024))} KB`
 }
 
@@ -18,7 +20,7 @@ export function SystemCard() {
 
   return (
     <section className="card">
-      <h2>Sistema</h2>
+      <h2>{t('system.title')}</h2>
       <label className={`check-row ${login?.available ? '' : 'disabled'}`}>
         <input
           type="checkbox"
@@ -27,20 +29,16 @@ export function SystemCard() {
           onChange={async (e) => setLogin(await window.api.setLaunchAtLogin(e.target.checked))}
         />
         <span>
-          Iniciar com o Windows
-          <span className="muted small">
-            {login?.available
-              ? ' abre direto na bandeja, já lendo o log'
-              : ' disponível só no app instalado'}
-          </span>
+          {t('system.launchAtLogin')}
+          <span className="muted small"> {login?.available ? t('system.launchHint') : t('system.launchUnavailable')}</span>
         </span>
       </label>
       <ul className="shortcut-list muted small">
         <li>
-          <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> mostra ou oculta o overlay
+          <Rich text={t('system.shortcutOverlay')} />
         </li>
         <li>
-          <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> liga o modo de edição para mover os widgets
+          <Rich text={t('system.shortcutEdit')} />
         </li>
       </ul>
     </section>
@@ -69,8 +67,8 @@ export function LogsCard({ config, update }: { config: AppConfig; update: (p: Co
     if (!r) return
     setMessage(
       r.failed > 0
-        ? { ok: false, text: `${r.removed} arquivos foram para a Lixeira; ${r.failed} não puderam ser movidos (em uso ou sem permissão).` }
-        : { ok: true, text: `${r.removed} ${r.removed === 1 ? 'arquivo foi' : 'arquivos foram'} para a Lixeira (${formatBytes(r.bytes)}).` }
+        ? { ok: false, text: t('logs.partial', { removed: r.removed, failed: r.failed }) }
+        : { ok: true, text: tn('logs.moved', r.removed, { size: formatBytes(r.bytes) }) }
     )
     void refresh()
   }
@@ -80,18 +78,17 @@ export function LogsCard({ config, update }: { config: AppConfig; update: (p: Co
   return (
     <section className="card">
       <h2>
-        Logs do combate{' '}
+        {t('logs.title')}{' '}
         <span className="muted small">
-          {info.files} {info.files === 1 ? 'arquivo' : 'arquivos'} · {formatBytes(info.totalBytes)}
+          {tn('logs.files', info.files)} · {formatBytes(info.totalBytes)}
         </span>
       </h2>
       <p className="muted small" style={{ marginTop: 0 }}>
-        O WoW cria um arquivo por sessão e nunca apaga nenhum. O histórico do app não depende deles: os pulls e runs
-        ficam salvos à parte. O log atual e os das últimas 24 horas nunca são mexidos.
+        {t('logs.text')}
       </p>
       <div className="logs-row">
         <label className="select">
-          Mais antigos que
+          {t('logs.olderThan')}
           <select
             value={days}
             onChange={(e) => {
@@ -101,22 +98,22 @@ export function LogsCard({ config, update }: { config: AppConfig; update: (p: Co
           >
             {LOG_CLEANUP_DAYS.map((d) => (
               <option key={d} value={d}>
-                {d} dias
+                {t('logs.days', { n: d })}
               </option>
             ))}
           </select>
         </label>
         <button disabled={busy || info.oldFiles === 0} onClick={clean}>
           {busy
-            ? 'Movendo…'
+            ? t('logs.moving')
             : info.oldFiles === 0
-              ? 'Nada para limpar'
-              : `Mover ${info.oldFiles} para a Lixeira (${formatBytes(info.oldBytes)})`}
+              ? t('logs.nothing')
+              : t('logs.move', { n: info.oldFiles, size: formatBytes(info.oldBytes) })}
         </button>
       </div>
       <label className="check-row">
         <input type="checkbox" checked={auto} onChange={(e) => void update({ logCleanup: { auto: e.target.checked } })} />
-        <span>Limpar automaticamente ao abrir o app</span>
+        <span>{t('logs.auto')}</span>
       </label>
       {message && <p className={message.ok ? 'ok' : 'error'}>{message.text}</p>}
     </section>

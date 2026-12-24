@@ -1,3 +1,4 @@
+import { display, t, tn } from '../../../shared/i18n'
 import { Fragment } from 'react'
 import type { RunBoss, RunReport } from '../../../shared/types'
 import { formatDuration } from '../format'
@@ -9,24 +10,21 @@ import { logTime } from './Report'
  * agrupados, com um resumo (tentativas, melhor %, kill). Clicar abre o pull em "Chefes".
  */
 export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (pullId: string) => void }) {
-  if (run.bosses.length === 0) return <p className="muted">Nenhum chefe puxado.</p>
+  if (run.bosses.length === 0) return <p className="muted">{t('sequence.none')}</p>
   const groups = consecutive(run.bosses)
 
   return (
     <>
-      <p className="muted small">
-        Na ordem em que foram puxados. Pulls seguidos do mesmo chefe aparecem juntos. Clique num pull para abrir o
-        detalhe em Chefes.
-      </p>
+      <p className="muted small">{t('sequence.intro')}</p>
       <table className="rtable seq">
         <thead>
           <tr>
-            <th>Hora</th>
-            <th>Tentativa</th>
-            <th>Resultado</th>
-            <th className="num">Vida do chefe</th>
-            <th className="num">Duração</th>
-            <th className="num">Mortes</th>
+            <th>{t('sequence.col.time')}</th>
+            <th>{t('sequence.col.attempt')}</th>
+            <th>{t('report.col.result')}</th>
+            <th className="num">{t('report.col.bossHp')}</th>
+            <th className="num">{t('report.col.duration')}</th>
+            <th className="num">{t('report.col.deaths')}</th>
           </tr>
         </thead>
         <tbody>
@@ -42,14 +40,14 @@ export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (
                 <tr className="seq-group">
                   <td colSpan={6}>
                     <span className="seq-idx">{gi + 1}</span>
-                    <b>{g.name}</b>
+                    <b>{display(g.name)}</b>
                     <span className="muted">
                       {' '}
-                      · {g.pulls.length} {g.pulls.length === 1 ? 'pull' : 'pulls'}
-                      {wipes.length > 0 && ` · ${wipes.length} ${wipes.length === 1 ? 'wipe' : 'wipes'}`}
-                      {best !== null && !kill && ` · melhor ${formatHp(best)}`}
+                      · {tn('sequence.pulls', g.pulls.length)}
+                      {wipes.length > 0 && ` · ${tn('discord.wipes', wipes.length)}`}
+                      {best !== null && !kill && ` · ${t('discord.best', { hp: formatHp(best) })}`}
                     </span>
-                    {kill && <span className="tag ok seq-kill">kill na {g.pulls.indexOf(kill) + 1}ª</span>}
+                    {kill && <span className="tag ok seq-kill">{t('sequence.killAt', { n: g.pulls.indexOf(kill) + 1 })}</span>}
                   </td>
                 </tr>
                 {g.pulls.map((p) => {

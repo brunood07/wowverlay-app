@@ -1,19 +1,29 @@
+import { t, type Key } from './i18n'
+
+const theme = <I extends string>(id: I, color: string) => ({
+  id,
+  color,
+  get label() {
+    return id === 'default' ? 'WoWverlay' : t(`classes.${id}` as Key)
+  }
+})
+
 /** Temas de cor: o padrão do app ou a cor da classe do jogador (cores oficiais das classes). */
 export const THEMES = [
-  { id: 'default', label: 'WoWverlay', color: '#f58c1f' },
-  { id: 'deathknight', label: 'Cavaleiro da Morte', color: '#c41e3a' },
-  { id: 'demonhunter', label: 'Caçador de Demônios', color: '#a330c9' },
-  { id: 'druid', label: 'Druida', color: '#ff7c0a' },
-  { id: 'evoker', label: 'Evocador', color: '#33937f' },
-  { id: 'hunter', label: 'Caçador', color: '#aad372' },
-  { id: 'mage', label: 'Mago', color: '#3fc7eb' },
-  { id: 'monk', label: 'Monge', color: '#00ff98' },
-  { id: 'paladin', label: 'Paladino', color: '#f48cba' },
-  { id: 'priest', label: 'Sacerdote', color: '#ffffff' },
-  { id: 'rogue', label: 'Ladino', color: '#fff468' },
-  { id: 'shaman', label: 'Xamã', color: '#0070dd' },
-  { id: 'warlock', label: 'Bruxo', color: '#8788ee' },
-  { id: 'warrior', label: 'Guerreiro', color: '#c69b6d' }
+  theme('default', '#f58c1f'),
+  theme('deathknight', '#c41e3a'),
+  theme('demonhunter', '#a330c9'),
+  theme('druid', '#ff7c0a'),
+  theme('evoker', '#33937f'),
+  theme('hunter', '#aad372'),
+  theme('mage', '#3fc7eb'),
+  theme('monk', '#00ff98'),
+  theme('paladin', '#f48cba'),
+  theme('priest', '#ffffff'),
+  theme('rogue', '#fff468'),
+  theme('shaman', '#0070dd'),
+  theme('warlock', '#8788ee'),
+  theme('warrior', '#c69b6d')
 ] as const
 
 export type ThemeId = (typeof THEMES)[number]['id']

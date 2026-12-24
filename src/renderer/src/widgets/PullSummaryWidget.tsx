@@ -1,3 +1,4 @@
+import { display, t, tn } from '../../../shared/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import type { PullReport, PullSummary } from '../../../shared/types'
 import { buildVerdict } from '../../../shared/verdict'
@@ -34,9 +35,9 @@ export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
     return (
       <div className="panel pull-summary">
         <div className="panel-header">
-          <span className="panel-title">Resumo do pull</span>
+          <span className="panel-title">{t('widgets.pullSummary.label')}</span>
         </div>
-        <div className="panel-empty">Aguardando um pull de chefe…</div>
+        <div className="panel-empty">{t('overlay.waitingPull')}</div>
       </div>
     )
   }
@@ -50,7 +51,7 @@ export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
     <div className={`panel pull-summary ${p.result}`}>
       <div className="panel-header">
         <span className="panel-title" title={p.encounterName}>
-          {p.encounterName}
+          {display(p.encounterName)}
         </span>
         <span className="panel-seg">
           #{p.attempt} · {difficultyName(p.difficultyId)}
@@ -59,7 +60,7 @@ export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
         <span className="panel-time">{formatDuration(p.durationMs)}</span>
       </div>
       {p.result === 'inProgress' ? (
-        <div className="panel-empty">O WoW grava o log ao fim do combate: o resumo aparece quando o pull acabar.</div>
+        <div className="panel-empty">{t('overlay.pullInProgress')}</div>
       ) : (
         <>
           <div className="ps-hero">
@@ -67,11 +68,15 @@ export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
               <>
                 <span className="ps-hp">{formatHp(p.bossHpPct)}</span>
                 <span className="muted">
-                  {best === null ? 'de vida no chefe' : p.bossHpPct !== null && p.bossHpPct <= best ? 'melhor tentativa até agora' : `melhor: ${formatHp(best)}`}
+                  {best === null
+                    ? t('overlay.bossHpLeft')
+                    : p.bossHpPct !== null && p.bossHpPct <= best
+                      ? t('overlay.bestSoFar')
+                      : t('overlay.best', { hp: formatHp(best) })}
                 </span>
               </>
             ) : (
-              <span className="ps-kill">Chefe derrotado</span>
+              <span className="ps-kill">{t('overlay.bossDefeated')}</span>
             )}
           </div>
           {points.length > 0 && (
@@ -85,10 +90,10 @@ export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
           )}
           <div className="panel-footer ps-footer">
             <span>
-              {p.deathCount} {p.deathCount === 1 ? 'morte' : 'mortes'}
+              {tn('discord.deathsCount', p.deathCount)}
             </span>
             <span className={p.missedInterrupts > 0 ? 'ps-bad' : ''}>
-              {p.missedInterrupts} {p.missedInterrupts === 1 ? 'kick perdido' : 'kicks perdidos'}
+              {tn('overlay.missedKicks', p.missedInterrupts)}
             </span>
           </div>
         </>

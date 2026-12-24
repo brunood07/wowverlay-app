@@ -1,3 +1,5 @@
+import { display, t } from '../../../shared/i18n'
+import { Rich } from '../Rich'
 import type { PullSummary } from '../../../shared/types'
 import { formatDuration } from '../format'
 import { formatHp, resultLabel } from '../pulls'
@@ -29,37 +31,37 @@ export function AttemptsTab({
     <>
       <div className="stat-tiles left">
         <div className="tile">
-          <span className="tile-label">Tentativas</span>
+          <span className="tile-label">{t('attempts.attempts')}</span>
           <span className="tile-value">{done.length}</span>
         </div>
         <div className="tile">
-          <span className="tile-label">Kills</span>
+          <span className="tile-label">{t('attempts.kills')}</span>
           <span className="tile-value">{kills}</span>
         </div>
         <div className="tile">
-          <span className="tile-label">Melhor wipe</span>
+          <span className="tile-label">{t('attempts.bestWipe')}</span>
           <span className="tile-value">{best ? formatHp(best.bossHpPct) : '—'}</span>
         </div>
         <div className="tile">
-          <span className="tile-label">Duração média</span>
+          <span className="tile-label">{t('attempts.avgDuration')}</span>
           <span className="tile-value">{formatDuration(avgDuration)}</span>
         </div>
       </div>
       {recurring && recurring[1] > 1 && (
         <p className="callout">
-          Em <b>{recurring[1]}</b> de {wipes.length} wipes a primeira morte foi por <b>{recurring[0]}</b>.
+          <Rich text={t('attempts.recurring', { n: recurring[1], total: wipes.length, ability: display(recurring[0]) })} />
         </p>
       )}
       <table className="rtable">
         <thead>
           <tr>
             <th>#</th>
-            <th>Resultado</th>
-            <th className="num">Vida do chefe</th>
-            <th className="num">Duração</th>
-            <th className="num">Mortes</th>
-            <th>1ª morte</th>
-            <th className="num">Kicks perdidos</th>
+            <th>{t('report.col.result')}</th>
+            <th className="num">{t('report.col.bossHp')}</th>
+            <th className="num">{t('report.col.duration')}</th>
+            <th className="num">{t('report.col.deaths')}</th>
+            <th>{t('report.col.firstDeath')}</th>
+            <th className="num">{t('report.col.missedKicks')}</th>
           </tr>
         </thead>
         <tbody>
@@ -69,7 +71,7 @@ export function AttemptsTab({
               <tr key={p.id} className={`clickable ${p.id === selectedId ? 'selected' : ''}`} onClick={() => onSelect(p.id)}>
                 <td>
                   {p.attempt}
-                  {best?.id === p.id && <span className="tag ok">melhor</span>}
+                  {best?.id === p.id && <span className="tag ok">{t('attempts.best')}</span>}
                 </td>
                 <td>
                   <span className={`badge ${res.cls}`}>{res.text}</span>
@@ -80,7 +82,7 @@ export function AttemptsTab({
                 <td>
                   {p.firstDeath ? (
                     <>
-                      {p.firstDeath.name} <span className="muted">· {p.firstDeath.ability} ({formatDuration(p.firstDeath.offsetMs)})</span>
+                      {display(p.firstDeath.name)} <span className="muted">· {display(p.firstDeath.ability)} ({formatDuration(p.firstDeath.offsetMs)})</span>
                     </>
                   ) : (
                     <span className="muted">—</span>

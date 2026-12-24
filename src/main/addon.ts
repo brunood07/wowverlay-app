@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { app } from 'electron'
 import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -39,13 +40,13 @@ export function installAddon(retailDir: string): { ok: boolean; message: string;
     cpSync(bundledAddonDir(), installedAddonDir(retailDir), { recursive: true, force: true })
     return {
       ok: true,
-      message: 'Addon instalado. No jogo, dê /reload (ou relogue) para carregá-lo.',
+      message: t('main.addonInstalled'),
       status: addonStatus(retailDir)
     }
   } catch (e) {
     return {
       ok: false,
-      message: `Não foi possível instalar: ${e instanceof Error ? e.message : String(e)}`,
+      message: t('main.addonFailed', { error: e instanceof Error ? e.message : String(e) }),
       status: addonStatus(retailDir)
     }
   }

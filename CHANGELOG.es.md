@@ -1,0 +1,49 @@
+# Changelog (Español)
+
+Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
+
+## 0.0.4 - 2026-12-24
+
+### Novedades
+- **Idiomas**: la app ahora está en portugués (Brasil), inglés y español. En el primer inicio usa el idioma de Windows; puedes cambiarlo en Configuración › Apariencia. Los nombres de habilidades, jefes y jugadores siguen como WoW los escribe en el log.
+- Botón **Compartir** en cada pull de jefe, noche de banda y run de mazmorra, para pegar en Discord:
+  - **Copiar imagen**: una tarjeta con el resultado, el veredicto, la línea de tiempo y las muertes (o la secuencia de jefes de la noche/run).
+  - **Copiar texto**: un resumen en Markdown de Discord, dentro del límite de 2000 caracteres.
+  - **Guardar PNG** para conservarlo o enviarlo por otro medio.
+- Opción **Ocultar nombres**, que cambia a los jugadores por rol y número (Tanque 1, Sanador 2, DPS 3), y opción de incluir o no la preparación (sin frasco/comida).
+- Vista previa del texto y la imagen antes de copiar. No se envía nada por internet: todo va al portapapeles o a un archivo.
+
+### Visual
+- Barra de título propia en las ventanas de Configuración e Informe, en el color del tema (los botones de Windows mantienen Snap Layouts).
+- El widget **Resumen del pull** destaca la vida del jefe y muestra el "¿por qué hicimos wipe?" en hasta 3 frases; la comparación con el mejor intento ya no cuenta el kill (antes aparecía "mejor 0%").
+- Widgets del overlay con más contraste sobre el juego (fondo más opaco, sombra y texto secundario más claro).
+- Informe: encabezado con el título y el botón Compartir en la misma línea y los números en una sola fila; pestañas que se desplazan en ventanas estrechas en lugar de partir el texto; jefes con un solo intento con el mismo formato que los demás.
+- Configuración: botones del mismo tamaño y el diagnóstico del log plegado cuando todo está bien.
+
+## 0.0.3 - 2026-12-24
+
+### Novedades
+- **¿Por qué hicimos wipe?**: arriba de cada pull, un resumen de lo que decidió el intento (cuándo se vino abajo el pull, la 1.ª muerte, la mecánica más letal, muertes sin defensivo, kicks perdidos y comparación con el mejor intento).
+- **Línea de tiempo del pull**: vida del jefe durante el combate, con muertes, lust, CDs de banda y resurrecciones en combate marcadas, y la curva del mejor intento debajo para comparar.
+- Pestaña **Preparación** en cada pull: especialización, nivel de objeto, frasco, comida y runa de cada jugador, quién cambió talentos y qué beneficios de banda faltaban.
+- Atajo **Ctrl+Shift+H** para mostrar u ocultar el overlay.
+- Opción **Iniciar con Windows**, que abre directamente en la bandeja.
+- El informe siempre abre en el pull (o run) más reciente y salta solo al siguiente cuando termina; la opción "Seguir el más reciente" desapareció.
+- Limpieza de combat logs antiguos: muestra el tamaño de la carpeta Logs y mueve a la Papelera los archivos con más de 7, 14, 30 o 90 días, al momento o al abrir la app.
+
+## 0.0.2 - 2026-12-24
+
+### Novedades
+- Actualización automática: la app busca versiones nuevas, las descarga en segundo plano y las instala al cerrarla o con el botón **Reiniciar y actualizar**.
+- Pestaña **Actualizaciones** en la Configuración, con el estado de la actualización y las novedades de cada versión.
+- Aviso en la bandeja cuando una actualización está lista para instalar.
+- Activar y desactivar el overlay desde el menú de la bandeja o con el botón **Overlay activo** en la Configuración. Desactivado, el log se sigue leyendo y los informes siguen funcionando.
+
+## 0.0.1 - 2026-12-23
+
+### Primera versión
+- Informe de pulls de jefe: muertes con resumen, mecánicas, lanzamientos enemigos, intentos y vista por jugador.
+- Análisis de mazmorras y bandas enteras, con la secuencia de jefes, el trash, el daño y la sanación por jugador.
+- Overlay con el resumen del pull y los eventos del combate (pull, lust, CDs de banda, resurrecciones en combate).
+- Addon **WoWverlay Logger**, que vuelve a activar `/combatlog` al entrar en instancias.
+- Colores de clase y configuración separada en pestañas.

@@ -1921,3 +1921,19 @@ button {
 .changelog-notes {
   font-size: 13.5px;
 }
+
+/* Seleção de idioma */
+.language-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.language-option {
+  padding: 8px 16px;
+  border-radius: 999px;
+}
+.language-option.active {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 20%, var(--btn));
+  color: var(--text);
+}

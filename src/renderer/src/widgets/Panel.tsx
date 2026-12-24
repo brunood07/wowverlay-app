@@ -1,3 +1,4 @@
+import { display, t } from '../../../shared/i18n'
 import type { CSSProperties, ReactNode } from 'react'
 import type { CombatSnapshot, LogStatus } from '../../../shared/types'
 import { formatDuration } from '../format'
@@ -14,16 +15,16 @@ interface PanelProps {
 export function Panel({ title, snapshot, width, footer, children }: PanelProps) {
   const seg = snapshot?.segment
   let badge: { text: string; cls: string } | null = null
-  if (seg?.active) badge = { text: 'ao vivo', cls: 'live' }
-  else if (seg?.result === 'kill') badge = { text: 'vitória', cls: 'kill' }
-  else if (seg?.result === 'wipe') badge = { text: 'wipe', cls: 'wipe' }
+  if (seg?.active) badge = { text: t('overlay.live'), cls: 'live' }
+  else if (seg?.result === 'kill') badge = { text: t('overlay.victory'), cls: 'kill' }
+  else if (seg?.result === 'wipe') badge = { text: t('overlay.wipe'), cls: 'wipe' }
 
   return (
     <div className="panel" style={{ width }}>
       <div className="panel-header">
         <span className="panel-title">{title}</span>
         <span className="panel-seg" title={seg?.name}>
-          {seg?.name}
+          {seg?.name && display(seg.name)}
         </span>
         {badge && <span className={`badge ${badge.cls}`}>{badge.text}</span>}
         {seg && <span className="panel-time">{formatDuration(seg.durationMs)}</span>}
@@ -36,9 +37,9 @@ export function Panel({ title, snapshot, width, footer, children }: PanelProps) 
 
 export function EmptyState({ status, fallback }: { status: LogStatus | null; fallback: string }) {
   let msg = fallback
-  if (!status) msg = 'Iniciando…'
-  else if (status.error) msg = `Erro ao ler o log: ${status.error}`
-  else if (!status.file) msg = 'Nenhum combat log encontrado. Digite /combatlog no jogo.'
+  if (!status) msg = t('overlay.starting')
+  else if (status.error) msg = t('overlay.readError', { error: status.error })
+  else if (!status.file) msg = t('overlay.noLog')
   return <div className="panel-empty">{msg}</div>
 }
 

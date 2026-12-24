@@ -1,3 +1,5 @@
+import { display, t } from '../../../shared/i18n'
+import { Rich } from '../Rich'
 import { Fragment, useState } from 'react'
 import type { StatsBlock } from '../../../shared/types'
 import { formatNumber } from '../format'
@@ -12,26 +14,25 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
     <>
       <div className="tab-toolbar">
         <p className="muted small">
-          Dano que a raide recebeu, por habilidade. Mecânicas que acertam <b>muitos jogadores</b> ou que{' '}
-          <b>mataram alguém</b> costumam ser as evitáveis. Clique para ver quem foi atingido.
+          <Rich text={t('mechanics.intro')} />
         </p>
         <label className="chip">
           <input type="checkbox" checked={hideMelee} onChange={(e) => setHideMelee(e.target.checked)} />
-          Ocultar corpo a corpo
+          {t('mechanics.hideMelee')}
         </label>
       </div>
       {mechanics.length === 0 ? (
-        <p className="muted">Nenhum dano recebido registrado.</p>
+        <p className="muted">{t('mechanics.none')}</p>
       ) : (
         <table className="rtable">
           <thead>
             <tr>
-              <th>Habilidade</th>
-              <th>Origem</th>
-              <th className="num">Jogadores</th>
-              <th className="num">Acertos</th>
-              <th className="num">Dano</th>
-              <th className="num">Mortes</th>
+              <th>{t('mechanics.col.ability')}</th>
+              <th>{t('mechanics.col.source')}</th>
+              <th className="num">{t('mechanics.col.players')}</th>
+              <th className="num">{t('mechanics.col.hits')}</th>
+              <th className="num">{t('mechanics.col.damage')}</th>
+              <th className="num">{t('mechanics.col.deaths')}</th>
             </tr>
           </thead>
           <tbody>
@@ -39,9 +40,9 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
               <Fragment key={m.spellId}>
                 <tr className="clickable" onClick={() => setOpen(open === m.spellId ? null : m.spellId)}>
                   <td>
-                    <b>{m.ability}</b>
+                    <b>{display(m.ability)}</b>
                   </td>
-                  <td className="muted">{m.source}</td>
+                  <td className="muted">{display(m.source)}</td>
                   <td className="num">
                     {m.players.length}
                     <span className="muted">/{total}</span>
@@ -56,7 +57,7 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
                       <div className="player-chips">
                         {m.players.map((p) => (
                           <span key={p.guid} className="pchip">
-                            <b>{p.name}</b> {p.hits}× <span className="muted">{formatNumber(p.damage)}</span>
+                            <b>{display(p.name)}</b> {p.hits}× <span className="muted">{formatNumber(p.damage)}</span>
                           </span>
                         ))}
                       </div>
@@ -71,31 +72,31 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
 
       {report.debuffs.length > 0 && (
         <>
-          <h3 className="section-h">Debuffs aplicados por inimigos</h3>
-          <p className="muted small">Marcações e efeitos que os inimigos colocaram na raide (ex.: alvos de mecânica).</p>
+          <h3 className="section-h">{t('mechanics.debuffs')}</h3>
+          <p className="muted small">{t('mechanics.debuffsHint')}</p>
           <table className="rtable">
             <thead>
               <tr>
-                <th>Debuff</th>
-                <th>Origem</th>
-                <th className="num">Jogadores</th>
-                <th className="num">Aplicações</th>
-                <th>Quem</th>
+                <th>{t('mechanics.col.debuff')}</th>
+                <th>{t('mechanics.col.source')}</th>
+                <th className="num">{t('mechanics.col.players')}</th>
+                <th className="num">{t('mechanics.col.applications')}</th>
+                <th>{t('mechanics.col.who')}</th>
               </tr>
             </thead>
             <tbody>
               {report.debuffs.map((d) => (
                 <tr key={d.spellId}>
                   <td>
-                    <b>{d.ability}</b>
+                    <b>{display(d.ability)}</b>
                   </td>
-                  <td className="muted">{d.source}</td>
+                  <td className="muted">{display(d.source)}</td>
                   <td className="num">{d.players.length}</td>
                   <td className="num">{d.applications}</td>
                   <td className="small">
                     {d.players
                       .slice(0, 8)
-                      .map((p) => `${p.name}${p.count > 1 ? ` ×${p.count}` : ''}`)
+                      .map((p) => `${display(p.name)}${p.count > 1 ? ` ×${p.count}` : ''}`)
                       .join(', ')}
                     {d.players.length > 8 && <span className="muted"> +{d.players.length - 8}</span>}
                   </td>

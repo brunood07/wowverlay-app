@@ -1,3 +1,4 @@
+import { display, t } from '../../../shared/i18n'
 import type { CombatSnapshot, LogStatus, WidgetConfig } from '../../../shared/types'
 import { FIGHT_EVENT_LABEL, WIDGET_META } from '../../../shared/widgets'
 import { formatDuration } from '../format'
@@ -21,17 +22,17 @@ export function EventsWidget({ cfg, snapshot, status }: Props) {
   return (
     <Panel title={WIDGET_META.fightEvents.label} snapshot={snapshot} width={300}>
       {shown.length === 0 ? (
-        <EmptyState status={status} fallback={snapshot?.segment ? 'Nenhum evento neste combate.' : 'Aguardando combate…'} />
+        <EmptyState status={status} fallback={snapshot?.segment ? t('overlay.noEvents') : t('overlay.waitingCombat')} />
       ) : (
         <ul className="events">
           {shown.map((e, i) => (
             <li key={`${e.kind}-${e.offsetMs}-${i}`} className={`ev-${e.kind} ${e.isMe ? 'me' : ''}`}>
-              <span className="ev-time">{e.offsetMs < 0 ? 'pré' : formatDuration(e.offsetMs)}</span>
+              <span className="ev-time">{e.offsetMs < 0 ? t('overlay.pre') : formatDuration(e.offsetMs)}</span>
               <span className="ev-tag">{FIGHT_EVENT_LABEL[e.kind].tag}</span>
-              <span className="ev-name">{e.name}</span>
+              <span className="ev-name">{display(e.name)}</span>
               <span className="ev-detail" title={e.ability}>
                 {e.ability}
-                {e.target ? ` → ${e.target}` : ''}
+                {e.target ? ` → ${display(e.target)}` : ''}
               </span>
             </li>
           ))}

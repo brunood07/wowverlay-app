@@ -1,3 +1,5 @@
+import type { Locale } from './i18n'
+
 export interface WidgetPosition {
   x: number
   y: number
@@ -48,6 +50,8 @@ export interface Appearance {
 
 export interface AppConfig {
   wowPath: string | null
+  /** Idioma da interface; null até a primeira execução escolher pelo Windows */
+  language: Locale | null
   /** Overlay visível. Desligado, o log continua sendo lido (relatórios seguem funcionando). */
   overlayEnabled: boolean
   /** Limpeza dos combat logs antigos (vão para a Lixeira) */
@@ -60,6 +64,7 @@ export interface AppConfig {
 
 export interface ConfigPatch {
   wowPath?: string | null
+  language?: Locale
   overlayEnabled?: boolean
   logCleanup?: Partial<LogCleanupConfig>
   share?: Partial<ShareConfig>

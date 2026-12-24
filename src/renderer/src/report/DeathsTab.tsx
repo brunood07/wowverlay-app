@@ -1,3 +1,4 @@
+import { display, t } from '../../../shared/i18n'
 import { Fragment, useState } from 'react'
 import type { PullDeath, StatsBlock } from '../../../shared/types'
 import { formatDuration, formatNumber, formatSeconds } from '../format'
@@ -6,27 +7,24 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
   const [open, setOpen] = useState<number | null>(null)
   const cols = showContext ? 8 : 7
 
-  if (block.deaths.length === 0) return <p className="muted">Ninguém morreu.</p>
+  if (block.deaths.length === 0) return <p className="muted">{t('deaths.none')}</p>
 
   return (
     <>
       <p className="muted small">
-        {showContext
-          ? 'Todas as mortes da run, em ordem, com o chefe (ou trash) em que aconteceram.'
-          : 'Em ordem de morte. A primeira morte costuma ser a que inicia o wipe.'}{' '}
-        Clique numa linha para ver os últimos 10 s antes da morte.
+        {showContext ? t('deaths.introRun') : t('deaths.introPull')} {t('deaths.clickHint')}
       </p>
       <table className="rtable">
         <thead>
           <tr>
             <th>#</th>
-            <th>Tempo</th>
-            {showContext && <th>Onde</th>}
-            <th>Jogador</th>
-            <th>Golpe final</th>
-            <th className="num">Dano</th>
-            <th className="num">Overkill</th>
-            <th>Defensivo (30 s antes)</th>
+            <th>{t('deaths.col.time')}</th>
+            {showContext && <th>{t('deaths.col.where')}</th>}
+            <th>{t('deaths.col.player')}</th>
+            <th>{t('deaths.col.killingBlow')}</th>
+            <th className="num">{t('deaths.col.damage')}</th>
+            <th className="num">{t('deaths.col.overkill')}</th>
+            <th>{t('deaths.col.defensive')}</th>
           </tr>
         </thead>
         <tbody>
@@ -39,23 +37,23 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
                 <td>{d.order}</td>
                 <td className="mono">{formatDuration(d.offsetMs)}</td>
                 {showContext && (
-                  <td>{d.context === 'Trash' ? <span className="muted">Trash</span> : <b>{d.context}</b>}</td>
+                  <td>{d.context === 'Trash' ? <span className="muted">{display('Trash')}</span> : <b>{d.context && display(d.context)}</b>}</td>
                 )}
                 <td>
-                  <b>{d.name}</b>
+                  <b>{display(d.name)}</b>
                 </td>
                 <td>
-                  {d.ability}
-                  {d.source && <span className="muted"> · {d.source}</span>}
+                  {display(d.ability)}
+                  {d.source && <span className="muted"> · {display(d.source)}</span>}
                 </td>
                 <td className="num">{d.amount ? formatNumber(d.amount) : '—'}</td>
                 <td className="num">{d.overkill ? formatNumber(d.overkill) : '—'}</td>
                 <td>
                   {d.defensives.length === 0 ? (
-                    <span className="tag bad">nenhum</span>
+                    <span className="tag bad">{t('deaths.noneDefensive')}</span>
                   ) : (
                     d.defensives.map((x, i) => (
-                      <span key={i} className="tag ok" title={`${formatSeconds(x.offsetMs)} antes da morte`}>
+                      <span key={i} className="tag ok" title={t('deaths.beforeDeath', { s: formatSeconds(x.offsetMs) })}>
                         {x.ability}
                       </span>
                     ))
@@ -78,24 +76,24 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
 }
 
 function Recap({ death }: { death: PullDeath }) {
-  if (death.recap.length === 0) return <p className="muted small">Sem eventos registrados nos 10 s antes da morte.</p>
+  if (death.recap.length === 0) return <p className="muted small">{t('deaths.noRecap')}</p>
   return (
     <table className="rtable inner">
       <thead>
         <tr>
-          <th>Antes</th>
-          <th>Evento</th>
-          <th>Origem</th>
-          <th className="num">Valor</th>
-          <th>Vida</th>
+          <th>{t('deaths.recap.before')}</th>
+          <th>{t('deaths.recap.event')}</th>
+          <th>{t('deaths.recap.source')}</th>
+          <th className="num">{t('deaths.recap.value')}</th>
+          <th>{t('deaths.recap.hp')}</th>
         </tr>
       </thead>
       <tbody>
         {death.recap.map((r, i) => (
           <tr key={i} className={r.kind}>
             <td className="mono">{formatSeconds(r.offsetMs)}</td>
-            <td>{r.ability}</td>
-            <td className="muted">{r.source}</td>
+            <td>{display(r.ability)}</td>
+            <td className="muted">{display(r.source)}</td>
             <td className={`num ${r.kind === 'hit' ? 'neg' : 'pos'}`}>
               {r.kind === 'hit' ? '−' : '+'}
               {formatNumber(r.amount)}

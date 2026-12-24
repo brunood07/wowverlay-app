@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { existsSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import type { WowValidation } from '../shared/types'
@@ -20,7 +21,7 @@ export async function validateWowPath(path: string): Promise<WowValidation> {
       retailDir: null,
       logsDir: null,
       latestLog: null,
-      message: 'Pasta "_retail_" não encontrada. Selecione a pasta "World of Warcraft".',
+      message: t('main.noRetail'),
       addon: null
     }
   }
@@ -32,8 +33,8 @@ export async function validateWowPath(path: string): Promise<WowValidation> {
     logsDir,
     latestLog,
     message: latestLog
-      ? `Combat log encontrado: ${basename(latestLog)}`
-      : 'Pasta válida. Nenhum combat log ainda: digite /combatlog no jogo.',
+      ? t('main.logFound', { file: basename(latestLog) })
+      : t('main.noLogYet'),
     addon: addonStatus(retailDir)
   }
 }

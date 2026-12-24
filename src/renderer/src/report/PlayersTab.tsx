@@ -1,3 +1,5 @@
+import { display, t } from '../../../shared/i18n'
+import { Rich } from '../Rich'
 import type { PlayerBreakdown } from '../../../shared/types'
 import { formatNumber } from '../format'
 
@@ -10,45 +12,45 @@ export function PlayersTab({
 }) {
   // Raide soma pulls de chefe como o modo chefe (com a regra de dano de raide toda)
   const scope = rawScope === 'raid' ? 'boss' : rawScope
-  const blocksLabel = rawScope === 'raid' ? 'pulls de chefe desta raide' : 'tentativas deste chefe'
-  if (!breakdown) return <p className="muted">Carregando…</p>
-  if (breakdown.players.length === 0) return <p className="muted">Nenhum jogador registrado.</p>
+  if (!breakdown) return <p className="muted">{t('common.loading')}</p>
+  if (breakdown.players.length === 0) return <p className="muted">{t('players.none')}</p>
 
   return (
     <>
       <p className="muted small">
-        {scope === 'boss'
-          ? `Somando ${breakdown.blocks} ${blocksLabel}.`
-          : 'Somando a run inteira (chefes e trash).'}{' '}
-        <b>Acertos evitáveis</b> ={' '}
-        {scope === 'boss'
-          ? 'dano de mecânicas, sem contar corpo a corpo nem o que acerta quase o grupo todo em toda tentativa.'
-          : 'dano de mecânicas, sem contar corpo a corpo (numa run inteira não dá para separar o dano inevitável).'}{' '}
-        Ordenado por quem mais tomou.
+        <Rich
+          text={
+            (scope === 'boss'
+              ? t(rawScope === 'raid' ? 'players.sumRaid' : 'players.sumBoss', { n: breakdown.blocks })
+              : t('players.sumRun')) +
+            ' ' +
+            (scope === 'boss' ? t('players.avoidableBoss') : t('players.avoidableRun'))
+          }
+        />
       </p>
       <table className="rtable">
         <thead>
           <tr>
-            <th>Jogador</th>
-            {scope === 'boss' && <th className="num">Pulls</th>}
-            <th className="num">Mortes</th>
-            <th className="num" title="Vezes em que foi o primeiro a morrer">
+            <th>{t('deaths.col.player')}</th>
+            {scope === 'boss' && <th className="num">{t('players.col.pulls')}</th>}
+            <th className="num">{t('report.col.deaths')}</th>
+            <th className="num" title={t('players.col.firstDeathHint')}>
               1ª morte
             </th>
-            <th className="num" title="Mortes sem defensivo nos 30 s anteriores">
+            <th className="num" title={t('players.col.noDefensiveHint')}>
               Sem defensivo
             </th>
-            <th className="num">Kicks</th>
-            <th className="num">Acertos evitáveis</th>
-            <th className="num">Dano evitável</th>
-            <th>Principais mecânicas</th>
+            <th className="num">{t('players.col.kicks')}</th>
+            <th className="num">{t('players.col.avoidableHits')}</th>
+            <th className="num">{t('players.col.avoidableDamage')}</th>
+            <th>{t('players.col.topMechanics')}</th>
           </tr>
         </thead>
         <tbody>
           {breakdown.players.map((p) => (
             <tr key={p.guid}>
               <td>
-                <b>{p.name}</b>
+                <b>{display(p.name)}</b>
               </td>
               {scope === 'boss' && <td className="num">{p.pulls}</td>}
               <td className="num">{p.deaths || '—'}</td>
@@ -76,8 +78,8 @@ export function PlayersTab({
       </table>
       {breakdown.raidWide.length > 0 && (
         <p className="muted small">
-          Considerado dano de grupo todo (fora da conta):{' '}
-          {breakdown.raidWide.map((m) => `${m.ability} (${m.coveragePct}%)`).join(', ')}.
+          {t('players.raidWide')}{' '}
+          {breakdown.raidWide.map((m) => `${display(m.ability)} (${m.coveragePct}%)`).join(', ')}.
         </p>
       )}
     </>

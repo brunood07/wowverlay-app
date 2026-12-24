@@ -4,9 +4,12 @@ Cada versão começa com `## <versão> - <data>`. O app mostra este arquivo na a
 workflow de release usa a seção da versão como descrição da release no GitHub (é o texto que o app
 exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens.
 
+Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
+
 ## 0.0.4 - 2026-12-24
 
 ### Novidades
+- **Idiomas**: o app agora está em português (Brasil), inglês e espanhol. Na primeira execução usa o idioma do Windows; dá para trocar em Configurações › Aparência. Nomes de habilidades, chefes e jogadores continuam como o WoW grava no log.
 - Botão **Compartilhar** em cada pull de chefe, noite de raide e run de dungeon, para colar no Discord:
   - **Copiar imagem**: cartão com o resultado, o veredito, a linha do tempo e as mortes (ou a sequência de chefes da noite/run).
   - **Copiar texto**: resumo em Markdown do Discord, dentro do limite de 2000 caracteres.

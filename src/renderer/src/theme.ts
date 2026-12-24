@@ -13,7 +13,3 @@ export function applyTheme(cfg: AppConfig): void {
   if (root.classList.contains('with-titlebar')) requestAnimationFrame(syncTitleBarColors)
 }
 
-export function startTheme(): void {
-  void window.api.getConfig().then(applyTheme)
-  window.api.onConfigChanged(applyTheme)
-}

@@ -3,6 +3,7 @@ import { existsSync, promises as fsp } from 'node:fs'
 import { join } from 'node:path'
 import { CombatTracker, parseLine } from '../shared/combatLog'
 import { PullAnalyzer } from '../shared/raidAnalysis'
+import { localeFromSystem, setLocale, t } from '../shared/i18n'
 import type { ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
@@ -80,7 +81,7 @@ function openSetupWindow(): void {
     minWidth: 600,
     minHeight: 500,
     autoHideMenuBar: true,
-    title: 'WoWverlay: Configurações',
+    title: `WoWverlay: ${t('titlebar.settings')}`,
     icon: iconPath('icon.png'),
     backgroundColor: '#14161c',
     ...titleBar,
@@ -104,7 +105,7 @@ function openReportWindow(): void {
     minWidth: 820,
     minHeight: 520,
     autoHideMenuBar: true,
-    title: 'WoWverlay: Relatório de pulls',
+    title: `WoWverlay: ${t('titlebar.report')}`,
     icon: iconPath('icon.png'),
     backgroundColor: '#14161c',
     ...titleBar,
@@ -256,26 +257,26 @@ function refreshTrayMenu(): void {
     Menu.buildFromTemplate([
       ...(update.state === 'ready'
         ? [
-            { label: `Reiniciar e atualizar para v${update.version}`, click: installUpdate },
+            { label: t('tray.restartUpdate', { v: update.version ?? '' }), click: installUpdate },
             { type: 'separator' as const }
           ]
         : []),
       {
-        label: 'Mostrar overlay (Ctrl+Shift+H)',
+        label: t('tray.showOverlay'),
         type: 'checkbox' as const,
         checked: loadConfig().overlayEnabled,
         enabled: watcher !== null,
         click: (item) => setOverlayEnabled(item.checked)
       },
       {
-        label: editMode ? 'Concluir edição (Ctrl+Shift+O)' : 'Mover widgets (Ctrl+Shift+O)',
+        label: editMode ? t('tray.finishEdit') : t('tray.moveWidgets'),
         enabled: overlayWin !== null,
         click: () => setEditMode(!editMode)
       },
-      { label: 'Relatório de pulls…', click: openReportWindow },
-      { label: 'Configurações…', click: openSetupWindow },
+      { label: t('tray.report'), click: openReportWindow },
+      { label: t('tray.settings'), click: openSetupWindow },
       { type: 'separator' },
-      { label: 'Sair', click: () => app.quit() }
+      { label: t('tray.quit'), click: () => app.quit() }
     ])
   )
 }
@@ -294,6 +295,11 @@ function registerIpc(): void {
   // Toda alteração de configuração é salva e enviada às janelas abertas (efeito imediato no overlay).
   ipcMain.handle('config:update', (_e, patch: ConfigPatch) => {
     const cfg = updateConfig(patch)
+    if ('language' in patch) {
+      setLocale(cfg.language)
+      refreshTrayMenu()
+      for (const win of [setupWin, reportWin]) win?.setTitle(`WoWverlay: ${t(win === reportWin ? 'titlebar.report' : 'titlebar.settings')}`)
+    }
     broadcast('config:changed', cfg)
     if ('overlayEnabled' in patch) syncOverlay()
     return cfg
@@ -303,7 +309,7 @@ function registerIpc(): void {
 
   ipcMain.handle('wow:choose-folder', async () => {
     const opts: Electron.OpenDialogOptions = {
-      title: 'Selecione a pasta do World of Warcraft',
+      title: t('main.chooseFolder'),
       properties: ['openDirectory'],
       defaultPath: existsSync(DEFAULT_WOW_PATH) ? DEFAULT_WOW_PATH : undefined
     }
@@ -371,15 +377,15 @@ function registerIpc(): void {
 /** Desenha o cartão do pull/run numa janela fora da tela e copia ou salva o PNG. */
 async function shareImage(target: ShareTarget, action: 'copy' | 'save'): Promise<ShareImageResult> {
   const name = target.kind === 'pull' ? analyzer.get(target.id)?.encounterName : analyzer.getRun(target.id)?.name
-  if (!name) return { ok: false, message: 'Pull ou run não encontrado.' }
+  if (!name) return { ok: false, message: t('main.notFound') }
   // Na hora de salvar, pergunta antes de gerar (cancelar não custa nada)
   let file: string | undefined
   if (action === 'save') {
     const parent = reportWin ?? undefined
     const opts: Electron.SaveDialogOptions = {
-      title: 'Salvar imagem',
+      title: t('main.saveImage'),
       defaultPath: `WoWverlay - ${name.replace(/[\\/:*?"<>|]/g, '')}.png`,
-      filters: [{ name: 'Imagem PNG', extensions: ['png'] }]
+      filters: [{ name: t('main.pngImage'), extensions: ['png'] }]
     }
     const res = parent ? await dialog.showSaveDialog(parent, opts) : await dialog.showSaveDialog(opts)
     if (res.canceled || !res.filePath) return { ok: false }
@@ -389,7 +395,7 @@ async function shareImage(target: ShareTarget, action: 'copy' | 'save'): Promise
     const win = new BrowserWindow(cardWindowOptions(webPreferences))
     loadRoute(win, `card?kind=${target.kind}&id=${encodeURIComponent(target.id)}`)
     const image = await renderCard(win)
-    if (image.isEmpty()) return { ok: false, message: 'A imagem saiu vazia.' }
+    if (image.isEmpty()) return { ok: false, message: t('main.emptyImage') }
     if (file) {
       await fsp.writeFile(file, image.toPNG())
       return { ok: true, path: file }
@@ -410,8 +416,8 @@ function onUpdateStatus(status: ReturnType<typeof updateStatus>): void {
     refreshTrayMenu()
     tray?.displayBalloon({
       iconType: 'info',
-      title: `WoWverlay ${status.version} pronto`,
-      content: 'A atualização será instalada ao fechar o app, ou agora pelo menu da bandeja.'
+      title: t('main.updateReadyTitle', { v: status.version ?? '' }),
+      content: t('main.updateReadyText')
     })
   }
 }
@@ -424,6 +430,9 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', openSetupWindow)
 
   app.whenReady().then(async () => {
+    // Idioma: o escolhido nas Configurações, ou o do Windows na primeira execução
+    const initial = loadConfig()
+    setLocale(initial.language ?? updateConfig({ language: localeFromSystem(app.getLocale()) }).language)
     // Histórico de pulls de sessões anteriores
     analyzer.loadHistory(loadPulls(), loadRuns())
     analyzer.loadSpellNames(loadSpellNames())

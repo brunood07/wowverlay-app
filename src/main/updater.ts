@@ -1,6 +1,7 @@
 // Atualização automática a partir das releases do GitHub (configuradas em "build.publish" no package.json).
 // O electron-updater lê o latest.yml da release mais recente, baixa o instalador em segundo plano
 // (confere o sha512) e instala ao fechar o app, ou na hora pelo botão "Reiniciar e atualizar".
+import { t } from '../shared/i18n'
 import { app } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import type { UpdateInfo } from 'electron-updater'
@@ -47,7 +48,7 @@ export function startUpdater(onChange: (s: UpdateStatus) => void): void {
   autoUpdater.on('update-downloaded', (info) => set({ state: 'ready', percent: 100, ...releaseInfo(info) }))
   autoUpdater.on('error', (err) =>
     // Sem internet etc.: só registra; tenta de novo na próxima checagem
-    set({ state: 'error', message: err?.message?.split('\n')[0] ?? 'Erro desconhecido', checkedAt: Date.now() })
+    set({ state: 'error', message: err?.message?.split('\n')[0] ?? t('updates.unknownError'), checkedAt: Date.now() })
   )
 
   set({ state: 'idle' })

@@ -46,6 +46,15 @@ links de arquivos de macOS que o Windows só cria com Modo de Desenvolvedor ativ
 `%LOCALAPPDATA%\electron-builder\Cache\winCodeSign\winCodeSign-2.6.0` com o `7za.exe` de `node_modules/7zip-bin`
 (os dois erros de `.dylib` podem ser ignorados).
 
+### Idiomas
+
+A interface está em português (Brasil), inglês e espanhol (`src/shared/i18n`). O `pt.ts` é a referência: `en.ts` e
+`es.ts` são tipados a partir dele, então uma chave faltando é erro de compilação, e um teste confere se os parâmetros `{x}`
+batem. Texto novo: adicione a chave nos três arquivos e use `t('chave')` (ou `tn` para plural, `<Rich>` para `**negrito**`,
+`código` e `[[Tecla]]`). Nomes que vêm do jogo (habilidades, chefes, jogadores) aparecem como o log grava; marcadores internos
+gravados nos relatórios ("Corpo a corpo", "Desconhecido"…) são traduzidos na exibição por `display()`. O changelog tem
+`CHANGELOG.en.md` e `CHANGELOG.es.md`; a release no GitHub leva os três e o app mostra o do idioma escolhido.
+
 ## Uso
 
 1. Na primeira execução, escolha a pasta `World of Warcraft` (ou `_retail_`).

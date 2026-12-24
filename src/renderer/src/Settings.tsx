@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { getLocale, intlTag, LOCALES, t, type Locale } from '../../shared/i18n'
 import { THEMES } from '../../shared/themes'
 import type {
   AppConfig,
@@ -16,14 +17,15 @@ import { COLUMN_LABEL, DEFAULT_WIDGETS, FIGHT_EVENT_LABEL, ROW_OPTIONS, WIDGET_M
 import { LogsCard, SystemCard } from './SystemCards'
 import { UpdatesTab } from './UpdatesTab'
 import { Tabs } from './report/Report'
+import { Rich } from './Rich'
 
 type SettingsTab = 'general' | 'appearance' | 'widgets' | 'updates'
 const TAB_KEY = 'wowverlay.settingsTab'
 
 function loadTab(): SettingsTab {
   try {
-    const t = localStorage.getItem(TAB_KEY)
-    if (t === 'general' || t === 'appearance' || t === 'widgets' || t === 'updates') return t
+    const v = localStorage.getItem(TAB_KEY)
+    if (v === 'general' || v === 'appearance' || v === 'widgets' || v === 'updates') return v
   } catch {
     // armazenamento indisponível: usa a aba padrão
   }
@@ -31,13 +33,9 @@ function loadTab(): SettingsTab {
 }
 
 const ANALYSIS_IDS: WidgetId[] = ['pullSummary', 'fightEvents']
-const WIDGET_GROUPS: { title: string; hint: string; ids: WidgetId[] }[] = [
-  { title: 'Análise', hint: 'o que o jogo não mostra', ids: ANALYSIS_IDS },
-  {
-    title: 'Medidores',
-    hint: 'o jogo já tem; útil se quiser no overlay',
-    ids: WIDGET_IDS.filter((id) => !ANALYSIS_IDS.includes(id))
-  }
+const WIDGET_GROUPS: { key: 'analysis' | 'meters'; ids: WidgetId[] }[] = [
+  { key: 'analysis', ids: ANALYSIS_IDS },
+  { key: 'meters', ids: WIDGET_IDS.filter((id) => !ANALYSIS_IDS.includes(id)) }
 ]
 
 export function Settings() {
@@ -50,10 +48,10 @@ export function Settings() {
   const [tab, setTabState] = useState<SettingsTab>(loadTab)
   const [appUpdate, setAppUpdate] = useState<UpdateStatus | null>(null)
 
-  function setTab(t: SettingsTab) {
-    setTabState(t)
+  function setTab(next: SettingsTab) {
+    setTabState(next)
     try {
-      localStorage.setItem(TAB_KEY, t)
+      localStorage.setItem(TAB_KEY, next)
     } catch {
       // ignora: lembrar a aba é só conveniência
     }
@@ -114,7 +112,7 @@ export function Settings() {
   }
 
   const pathChanged = path !== config.wowPath
-  const startLabel = busy ? 'Iniciando…' : !running ? 'Iniciar overlay' : 'Aplicar nova pasta'
+  const startLabel = busy ? t('settings.starting') : !running ? t('settings.start') : t('settings.applyFolder')
   const enabledCount = WIDGET_IDS.filter((id) => config.widgets[id].enabled).length
   // Algo a resolver na aba Geral: sem pasta válida, ou addon ausente/desatualizado
   const generalAlert = !validation?.ok || (validation.addon != null && !validation.addon.upToDate)
@@ -125,24 +123,20 @@ export function Settings() {
     <main className="settings">
       <header className="settings-header">
         <div>
-          <h1>Configurações</h1>
-          <p className="muted small settings-sub">As alterações valem na hora.</p>
+          <h1>{t('settings.title')}</h1>
+          <p className="muted small settings-sub">{t('settings.subtitle')}</p>
         </div>
         <div className="header-actions">
-          <button onClick={() => void window.api.openReport()}>Relatório de pulls</button>
+          <button onClick={() => void window.api.openReport()}>{t('settings.openReport')}</button>
           {running && !pathChanged ? (
             <button
               role="switch"
               aria-checked={config.overlayEnabled}
               className={`status-pill ${config.overlayEnabled ? '' : 'off'}`}
-              title={
-                config.overlayEnabled
-                  ? 'Clique para ocultar o overlay. O log continua sendo lido e os relatórios seguem funcionando.'
-                  : 'Clique para mostrar o overlay no jogo.'
-              }
+              title={config.overlayEnabled ? t('settings.overlayOnHint') : t('settings.overlayOffHint')}
               onClick={() => void update({ overlayEnabled: !config.overlayEnabled })}
             >
-              <span className="status-dot" /> {config.overlayEnabled ? 'Overlay ativo' : 'Overlay oculto'}
+              <span className="status-dot" /> {config.overlayEnabled ? t('settings.overlayOn') : t('settings.overlayOff')}
             </button>
           ) : (
             <button className="primary" disabled={!validation?.ok || busy} onClick={start}>
@@ -156,37 +150,36 @@ export function Settings() {
         active={activeTab}
         onChange={setTab}
         tabs={[
-          { id: 'general', label: generalAlert ? 'Geral ●' : 'Geral' },
-          { id: 'appearance', label: 'Aparência' },
-          { id: 'widgets', label: 'Widgets', count: enabledCount },
-          { id: 'updates', label: appUpdate?.state === 'ready' ? 'Atualizações ●' : 'Atualizações' }
+          { id: 'general', label: t('settings.tabs.general') + (generalAlert ? ' ●' : '') },
+          { id: 'appearance', label: t('settings.tabs.appearance') },
+          { id: 'widgets', label: t('settings.tabs.widgets'), count: enabledCount },
+          { id: 'updates', label: t('settings.tabs.updates') + (appUpdate?.state === 'ready' ? ' ●' : '') }
         ]}
       />
 
       {activeTab === 'general' && (
         <>
       <section className="card">
-        <h2>Pasta do World of Warcraft</h2>
+        <h2>{t('settings.folder.title')}</h2>
         <div className="path-row">
-          <code className="path">{path ?? 'Nenhuma pasta selecionada'}</code>
-          <button onClick={choose}>Escolher…</button>
+          <code className="path">{path ?? t('settings.folder.none')}</code>
+          <button onClick={choose}>{t('settings.folder.choose')}</button>
         </div>
         {validation && <p className={validation.ok ? 'ok' : 'error'}>{validation.message}</p>}
         <details className="tips">
-          <summary>Como preparar o jogo</summary>
+          <summary>{t('settings.tips.title')}</summary>
           <ul>
             <li>
-              Modo de tela <b>Janela (tela cheia)</b>: em tela cheia exclusiva nenhum overlay aparece.
+              <Rich text={t('settings.tips.windowed')} />
             </li>
             <li>
-              Digite <code>/combatlog</code> no chat a cada sessão para gravar o log.
+              <Rich text={t('settings.tips.combatlog')} />
             </li>
             <li>
-              Ative <b>Advanced Combat Logging</b> em Opções › Rede (melhora a atribuição de pets).
+              <Rich text={t('settings.tips.advanced')} />
             </li>
             <li>
-              <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> alterna o modo de edição para mover os widgets;{' '}
-              <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> mostra ou oculta o overlay.
+              <Rich text={t('settings.tips.shortcuts')} />
             </li>
           </ul>
         </details>
@@ -209,61 +202,64 @@ export function Settings() {
       )}
 
       {activeTab === 'appearance' && (
+      <>
+      <LanguageCard value={config.language ?? getLocale()} onChange={(language) => void update({ language })} />
       <section className="card">
-        <h2>Cor e tamanho</h2>
+        <h2>{t('settings.appearance.title')}</h2>
         <div className="theme-label">
-          Cor do app <span className="muted small">escolha a sua classe</span>
+          {t('settings.appearance.color')} <span className="muted small">{t('settings.appearance.colorHint')}</span>
         </div>
-        <div className="theme-grid" role="radiogroup" aria-label="Cor do app">
-          {THEMES.map((t) => (
+        <div className="theme-grid" role="radiogroup" aria-label={t('settings.appearance.color')}>
+          {THEMES.map((th) => (
             <button
-              key={t.id}
+              key={th.id}
               role="radio"
-              aria-checked={config.appearance.theme === t.id}
-              className={`theme-swatch ${config.appearance.theme === t.id ? 'active' : ''}`}
-              style={{ '--swatch': t.color } as CSSProperties}
-              onClick={() => void update({ appearance: { theme: t.id } })}
-              title={t.label}
+              aria-checked={config.appearance.theme === th.id}
+              className={`theme-swatch ${config.appearance.theme === th.id ? 'active' : ''}`}
+              style={{ '--swatch': th.color } as CSSProperties}
+              onClick={() => void update({ appearance: { theme: th.id } })}
+              title={th.label}
             >
               <span className="swatch-dot" />
-              <span className="swatch-label">{t.label}</span>
+              <span className="swatch-label">{th.label}</span>
             </button>
           ))}
         </div>
         <div className="sliders">
           <Slider
-            label="Tamanho"
+            label={t('settings.appearance.size')}
             value={config.appearance.scale}
             min={0.7}
             max={1.5}
             onChange={(scale) => void update({ appearance: { scale } })}
           />
           <Slider
-            label="Opacidade"
+            label={t('settings.appearance.opacity')}
             value={config.appearance.opacity}
             min={0.3}
             max={1}
             onChange={(opacity) => void update({ appearance: { opacity } })}
           />
         </div>
-        <p className="muted small">Tamanho e opacidade valem para os widgets do overlay; a cor vale para todo o app.</p>
+        <p className="muted small">{t('settings.appearance.note')}</p>
       </section>
+      </>
       )}
 
       {activeTab === 'widgets' && (
       <section className="card">
         <div className="section-title">
           <h2>
-            Widgets <span className="muted small">({enabledCount} visíveis)</span>
+            {t('settings.widgets.title')} <span className="muted small">{t('settings.widgets.visible', { n: enabledCount })}</span>
           </h2>
           <button className="link" onClick={resetPositions}>
-            Restaurar posições
+            {t('settings.widgets.reset')}
           </button>
         </div>
         {WIDGET_GROUPS.map((g) => (
-          <div key={g.title} className="widget-group">
+          <div key={g.key} className="widget-group">
             <h3 className="widget-group-title">
-              {g.title} <span className="muted small">{g.hint}</span>
+              {t(`settings.widgets.${g.key}`)} <span className="muted small">{t(`settings.widgets.${g.key}Hint`)}</span>
             </h3>
             <div className="widget-list">
               {g.ids.map((id) => (
@@ -302,20 +298,24 @@ function AddonCard({
   }
 
   const state = !addon?.installed
-    ? 'Não instalado'
+    ? t('settings.addon.notInstalled')
     : addon.upToDate
-      ? `Instalado (v${addon.version})`
-      : `Instalado (v${addon.version}), há atualização`
-  const label = busy ? 'Instalando…' : !addon?.installed ? 'Instalar addon' : addon.upToDate ? 'Reinstalar' : 'Atualizar addon'
+      ? t('settings.addon.installed', { v: addon.version ?? '' })
+      : t('settings.addon.outdated', { v: addon.version ?? '' })
+  const label = busy
+    ? t('settings.addon.installing')
+    : !addon?.installed
+      ? t('settings.addon.install')
+      : addon.upToDate
+        ? t('settings.addon.reinstall')
+        : t('settings.addon.update')
 
   return (
     <section className="card">
-      <h2>Addon: log automático</h2>
+      <h2>{t('settings.addon.title')}</h2>
       <div className="addon-row">
         <p className="muted small" style={{ margin: 0 }}>
-          O WoW desliga o <code>/combatlog</code> ao relogar, trocar de personagem ou dar <code>/reload</code>. O addon{' '}
-          <b>WoWverlay Logger</b> religa sozinho ao entrar em dungeon, raide ou cenário, e mantém o log avançado
-          ativo. No jogo: <code>/wol</code> mostra o estado, <code>/wol sempre</code> liga também no mundo aberto.
+          <Rich text={t('settings.addon.text')} />
         </p>
         <button className={addon?.installed && addon.upToDate ? '' : 'primary'} disabled={busy} onClick={install}>
           {label}
@@ -335,37 +335,56 @@ function Diagnostics({ status }: { status: LogStatus | null }) {
   return (
     <details className="card diag-card" open={!!status?.error || !file}>
       <summary>
-        <h2>Diagnóstico do log</h2>
-        <span className="muted small">{status?.error ? 'erro na leitura' : file ? 'lendo normalmente' : 'nenhum log'}</span>
+        <h2>{t('settings.diag.title')}</h2>
+        <span className="muted small">{status?.error ? t('settings.diag.error') : file ? t('settings.diag.ok') : t('settings.diag.none')}</span>
       </summary>
       <dl className="diag">
-        <dt>Arquivo</dt>
-        <dd title={status?.file ?? ''}>{file ?? 'nenhum (digite /combatlog no jogo)'}</dd>
+        <dt>{t('settings.diag.file')}</dt>
+        <dd title={status?.file ?? ''}>{file ?? t('settings.diag.noFile')}</dd>
         {status?.replayProgress != null && (
           <>
-            <dt>Histórico</dt>
-            <dd className="lag-warn">relendo o log… {Math.round(status.replayProgress * 100)}%</dd>
+            <dt>{t('settings.diag.history')}</dt>
+            <dd className="lag-warn">{t('settings.diag.replaying', { pct: Math.round(status.replayProgress * 100) })}</dd>
           </>
         )}
-        <dt>Última leitura</dt>
+        <dt>{t('settings.diag.lastRead')}</dt>
         <dd>{status?.lastLineAt ? new Date(status.lastLineAt).toLocaleTimeString() : '—'}</dd>
-        <dt>Atraso do WoW</dt>
+        <dt>{t('settings.diag.lag')}</dt>
         <dd className={lagCls}>
-          {lag == null ? '—' : `${(lag / 1000).toFixed(1)} s`}
-          {lag != null && !recent && <span className="muted small"> (última medição; sem atividade agora)</span>}
+          {lag == null ? '—' : `${(lag / 1000).toLocaleString(intlTag(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`}
+          {lag != null && !recent && <span className="muted small"> {t('settings.diag.lastMeasure')}</span>}
         </dd>
         {status?.error && (
           <>
-            <dt>Erro</dt>
+            <dt>{t('settings.diag.errorLabel')}</dt>
             <dd className="error">{status.error}</dd>
           </>
         )}
       </dl>
-      <p className="muted small">
-        O WoW grava o combat log em blocos, então parte do atraso vem do próprio jogo: costuma ser maior quando
-        há pouca ação (solo) e menor em grupo/raide.
-      </p>
+      <p className="muted small">{t('settings.diag.note')}</p>
     </details>
+  )
+}
+
+function LanguageCard({ value, onChange }: { value: Locale; onChange: (l: Locale) => void }) {
+  return (
+    <section className="card">
+      <h2>{t('settings.language.title')}</h2>
+      <div className="language-row" role="radiogroup" aria-label={t('settings.language.title')}>
+        {LOCALES.map((l) => (
+          <button
+            key={l.id}
+            role="radio"
+            aria-checked={value === l.id}
+            className={`language-option ${value === l.id ? 'active' : ''}`}
+            onClick={() => value !== l.id && onChange(l.id)}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <p className="muted small">{t('settings.language.note')}</p>
+    </section>
   )
 }
 
@@ -406,7 +425,7 @@ function WidgetCard({ id, cfg, onChange }: { id: WidgetId; cfg: WidgetConfig; on
       {cfg.enabled && (
         <div className="widget-options">
           <label className="select">
-            Linhas
+            {t('settings.widgets.rows')}
             <select value={cfg.maxRows} onChange={(e) => onChange({ maxRows: Number(e.target.value) })}>
               {ROW_OPTIONS.map((n) => (
                 <option key={n} value={n}>
@@ -439,7 +458,7 @@ function WidgetCard({ id, cfg, onChange }: { id: WidgetId; cfg: WidgetConfig; on
           {meta.supportsOnlyMe && (
             <label className="chip">
               <input type="checkbox" checked={cfg.onlyMe} onChange={(e) => onChange({ onlyMe: e.target.checked })} />
-              Só meu personagem
+              {t('settings.widgets.onlyMe')}
             </label>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { display, t } from '../../../shared/i18n'
 import type { ActorStats, CombatSnapshot, LogStatus, WidgetConfig } from '../../../shared/types'
 import { WIDGET_META } from '../../../shared/widgets'
 import { formatNumber, formatPercent } from '../format'
@@ -42,11 +43,11 @@ export function MeterWidget({ id, cfg, snapshot, status }: Props) {
 
   const cols = meta.columns.filter((c) => cfg.columns[c])
   const headers = cols.map((c) =>
-    c === 'total' ? (isCount ? 'Qtd' : 'Total') : c === 'perSecond' ? (meta.rateLabel ?? '/s') : '%'
+    c === 'total' ? (isCount ? t('overlay.count') : t('columns.total')) : c === 'perSecond' ? (meta.rateLabel ?? '/s') : '%'
   )
   const rows = shown.map(({ a, v }) => ({
     key: a.guid,
-    label: a.name,
+    label: display(a.name),
     isMe: a.isMe,
     barValue: v,
     cells: cols.map((c) =>
@@ -61,14 +62,14 @@ export function MeterWidget({ id, cfg, snapshot, status }: Props) {
   }))
 
   const footer =
-    !isCount && !cfg.onlyMe && all.length > 1 ? `Grupo: ${formatNumber(total / secs)} ${meta.rateLabel}` : null
+    !isCount && !cfg.onlyMe && all.length > 1 ? t('overlay.groupRate', { value: formatNumber(total / secs), rate: meta.rateLabel ?? '' }) : null
 
   return (
     <Panel title={meta.label} snapshot={snapshot} width={panelWidth(cols.length)} footer={footer}>
       {rows.length === 0 ? (
         <EmptyState
           status={status}
-          fallback={snapshot?.segment ? 'Nada registrado neste combate.' : 'Aguardando combate…'}
+          fallback={snapshot?.segment ? t('overlay.nothingYet') : t('overlay.waitingCombat')}
         />
       ) : (
         <StatTable headers={headers} rows={rows} barMax={all[0]?.v ?? 1} color={METER_COLOR[id]} />

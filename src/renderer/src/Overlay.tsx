@@ -1,3 +1,5 @@
+import { t } from '../../shared/i18n'
+import { Rich } from './Rich'
 import { useEffect, useState } from 'react'
 import type { AppConfig, CombatSnapshot, LogStatus, PullSummary, WidgetId } from '../../shared/types'
 import { PullSummaryWidget } from './widgets/PullSummaryWidget'
@@ -64,17 +66,14 @@ export function Overlay() {
     <div className={`overlay ${editMode ? 'editing' : ''}`}>
       {!editMode && status && (!status.file || (staleMs !== null && staleMs > STALE_LOG_MS)) && (
         <div className="stale-banner" style={{ opacity }}>
-          {!status.file
-            ? 'Nenhum combat log encontrado.'
-            : `O combat log não é atualizado há ${Math.floor(staleMs! / 60000)} min.`}{' '}
-          Se estiver jogando, digite <code>/combatlog</code> (o WoW desliga ao relogar/reload). O addon das
-          Configurações faz isso automaticamente.
+          {!status.file ? t('overlay.staleNoLog') : t('overlay.stale', { n: Math.floor(staleMs! / 60000) })}{' '}
+          <Rich text={t('overlay.staleHint')} />
         </div>
       )}
       {editMode && (
         <div className="edit-banner">
-          Modo edição: arraste os widgets. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> ou
-          <button onClick={() => void window.api.toggleEditMode()}>Concluir</button>
+          <Rich text={t('overlay.editBanner')} />
+          <button onClick={() => void window.api.toggleEditMode()}>{t('overlay.done')}</button>
         </div>
       )}
 
