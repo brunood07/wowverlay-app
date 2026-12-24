@@ -1,3 +1,4 @@
+import { InlineBar } from './charts'
 import { display, t } from '../../../shared/i18n'
 import { Rich } from '../Rich'
 import type { PlayerBreakdown } from '../../../shared/types'
@@ -14,6 +15,7 @@ export function PlayersTab({
   const scope = rawScope === 'raid' ? 'boss' : rawScope
   if (!breakdown) return <p className="muted">{t('common.loading')}</p>
   if (breakdown.players.length === 0) return <p className="muted">{t('players.none')}</p>
+  const maxHits = Math.max(1, ...breakdown.players.map((p) => p.avoidableHits))
 
   return (
     <>
@@ -57,7 +59,8 @@ export function PlayersTab({
               <td className="num">{p.firstDeaths ? <span className="tag bad">{p.firstDeaths}</span> : '—'}</td>
               <td className="num">{p.deathsNoDefensive ? <span className="tag bad">{p.deathsNoDefensive}</span> : '—'}</td>
               <td className="num">{p.interrupts || '—'}</td>
-              <td className="num">
+              <td className="num cell-bar">
+                <InlineBar value={p.avoidableHits} max={maxHits} />
                 <b>{p.avoidableHits}</b>
               </td>
               <td className="num">{p.avoidableDamage ? formatNumber(p.avoidableDamage) : '—'}</td>

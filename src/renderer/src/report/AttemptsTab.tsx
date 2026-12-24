@@ -1,3 +1,4 @@
+import { ProgressChart, ProgressLegend, PullTip } from './charts'
 import { display, t } from '../../../shared/i18n'
 import { Rich } from '../Rich'
 import type { PullSummary } from '../../../shared/types'
@@ -47,6 +48,27 @@ export function AttemptsTab({
           <span className="tile-value">{formatDuration(avgDuration)}</span>
         </div>
       </div>
+      {done.length > 1 && (
+        <section className="chart-card">
+          <h3>{t('charts.progress.title')}</h3>
+          <p className="muted small chart-sub">{t('charts.progress.sub')}</p>
+          <ProgressChart
+            items={[...done]
+              .sort((a, b) => a.attempt - b.attempt)
+              .map((p) => ({
+                key: p.id,
+                label: `#${p.attempt}`,
+                hp: p.result === 'wipe' ? p.bossHpPct : null,
+                kill: p.result === 'kill',
+                best: best?.id === p.id,
+                selected: p.id === selectedId,
+                onClick: () => onSelect(p.id),
+                tip: <PullTip p={p} />
+              }))}
+          />
+          <ProgressLegend />
+        </section>
+      )}
       {recurring && recurring[1] > 1 && (
         <p className="callout">
           <Rich text={t('attempts.recurring', { n: recurring[1], total: wipes.length, ability: display(recurring[0]) })} />

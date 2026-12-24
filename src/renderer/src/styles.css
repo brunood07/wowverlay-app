@@ -1449,7 +1449,6 @@ html[data-route='report'] #root {
 }
 .timeline-plot .grid {
   stroke: var(--panel-border);
-  stroke-dasharray: 3 4;
   vector-effect: non-scaling-stroke;
 }
 .timeline-plot .hp {
@@ -1936,4 +1935,312 @@ button {
   border-color: var(--accent);
   background: color-mix(in oklab, var(--accent) 20%, var(--btn));
   color: var(--text);
+}
+
+/* ---------- Gráficos do relatório ---------- */
+:root {
+  /* Destaque dos gráficos: a cor da classe clareada (contraste >= 3:1 sobre os painéis em todas as classes) */
+  --chart-accent: color-mix(in oklab, var(--accent) 82%, #fff);
+  --chart-muted: color-mix(in oklab, var(--muted) 55%, var(--panel));
+  --chart-grid: color-mix(in oklab, var(--panel-border) 70%, transparent);
+  --chart-base: var(--panel-border);
+}
+.chart {
+  position: relative;
+}
+.chart-card {
+  margin-bottom: 16px;
+  padding: 14px 16px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.chart-card h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.chart-card .chart-sub {
+  margin: 2px 0 10px;
+}
+.chart-plot svg {
+  display: block;
+  overflow: visible;
+}
+.c-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.c-base {
+  stroke: var(--chart-base);
+  stroke-width: 1;
+}
+.c-tick,
+.c-group-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.c-group-label {
+  fill: var(--text);
+  font-weight: 600;
+}
+.c-group {
+  stroke: var(--chart-base);
+}
+.c-val {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.c-bar {
+  fill: var(--chart-muted);
+  transition: fill 0.12s ease;
+}
+.c-bar.accent {
+  fill: var(--chart-accent);
+}
+.c-col:hover .c-bar,
+.c-col:focus .c-bar {
+  fill: color-mix(in oklab, var(--chart-muted) 70%, var(--text));
+}
+.c-col:hover .c-bar.accent,
+.c-col:focus .c-bar.accent {
+  fill: color-mix(in oklab, var(--chart-accent) 80%, #fff);
+}
+.c-col.clickable {
+  cursor: pointer;
+}
+.c-col:focus {
+  outline: none;
+}
+.c-hit {
+  fill: transparent;
+}
+.c-sel {
+  fill: color-mix(in oklab, var(--text) 7%, transparent);
+  pointer-events: none;
+}
+.c-kill circle {
+  fill: var(--ok);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.c-kill path {
+  fill: none;
+  stroke: #0b1a10;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.c-line {
+  fill: none;
+  stroke: var(--chart-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.c-dot {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+.c-dot.hit {
+  fill: var(--error);
+}
+.c-dot.heal {
+  fill: var(--ok);
+}
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+}
+.lk::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.lk.hit::before {
+  background: var(--error);
+  border-radius: 1.5px;
+}
+.lk.heal::before {
+  background: var(--ok);
+  border-radius: 50%;
+}
+.lk.accent::before {
+  background: var(--chart-accent);
+  border-radius: 2px;
+}
+.lk.muted::before {
+  background: var(--chart-muted);
+  border-radius: 2px;
+}
+.lk.kill::before {
+  content: '✓';
+  width: auto;
+  height: auto;
+  color: var(--ok);
+  font-weight: 700;
+}
+.chart-tip {
+  position: absolute;
+  z-index: 20;
+  transform: translate(12px, -50%);
+  min-width: 120px;
+  max-width: 280px;
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+.chart-tip.left {
+  transform: translate(calc(-100% - 12px), -50%);
+}
+.chart-tip .tip-title {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.tip-row b {
+  font-variant-numeric: tabular-nums;
+}
+.tip-row span {
+  color: var(--muted);
+}
+
+/* Mapa de calor */
+.heat-grid {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}
+.heat-row {
+  display: contents;
+}
+.heat-col {
+  padding: 0 4px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  align-self: end;
+}
+.heat-name {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.heat-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--chart-accent) calc(var(--heat) * 100%), var(--bg));
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text);
+}
+.heat-cell.zero {
+  background: color-mix(in oklab, var(--panel-border) 35%, transparent);
+}
+.heat-cell:hover {
+  outline: 1px solid color-mix(in oklab, var(--text) 50%, transparent);
+}
+
+/* Barras em células e rankings */
+.inline-bar,
+.split-bar {
+  display: inline-flex;
+  width: 64px;
+  height: 6px;
+  margin-right: 8px;
+  vertical-align: middle;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--panel-border) 60%, transparent);
+  overflow: hidden;
+}
+.inline-bar i,
+.split-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.split-bar {
+  gap: 2px;
+  background: transparent;
+}
+.inline-bar i.accent,
+.split-bar i.accent {
+  background: var(--chart-accent);
+}
+.inline-bar i.bad,
+.split-bar i.bad {
+  background: var(--error);
+}
+.inline-bar i.muted,
+.split-bar i.muted {
+  background: var(--chart-muted);
+}
+.cell-bar {
+  white-space: nowrap;
+}
+.rank {
+  display: grid;
+  gap: 6px;
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.rank-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rank-track {
+  height: 10px;
+}
+.rank-track i {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-accent);
+}
+.rank-row:hover .rank-track i {
+  background: color-mix(in oklab, var(--chart-accent) 80%, #fff);
+}
+.rank-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.recap-chart {
+  margin: 4px 0 10px;
+  max-width: 720px;
+}
+.tip-names {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+/* Texto sobre células intensas: a cor de contraste do tema (preto em cores claras, branco nas escuras) */
+.heat-cell.strong {
+  color: var(--accent-contrast);
 }

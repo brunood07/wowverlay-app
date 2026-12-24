@@ -331,6 +331,27 @@ export const es: Dict = {
     done: 'Listo'
   },
   common: { loading: 'Cargando…' },
+  charts: {
+    progress: {
+      aria: 'Vida del jefe al final de cada intento',
+      title: 'Progreso en los intentos',
+      sub: 'Vida del jefe al final de cada intento: cuanto más baja la barra, más cerca del kill. Haz clic en una barra para abrir el pull.',
+      best: 'Mejor wipe',
+      wipe: 'Wipe',
+      kill: 'Kill'
+    },
+    night: {
+      title: 'Progreso de la noche',
+      sub: 'Cada pull en el orden de la noche, agrupado por jefe. Haz clic en una barra para abrir el pull en Jefes.'
+    },
+    hp: { aria: 'Vida del jugador antes de morir', death: 'muerte', hit: 'Golpe', heal: 'Sanación' },
+    heat: {
+      title: 'Quién recibió qué',
+      sub: 'Golpes de cada jugador en las mecánicas evitables con más golpes (sin cuerpo a cuerpo ni daño que alcanza a casi todo el grupo). Más oscuro = más golpes.'
+    },
+    causes: { title: 'Causas de muerte', sub: 'Golpe final de cada muerte, del más común al menos común.' },
+    casts: { split: 'Interrumpidos × pasaron', hint: 'Gris = interrumpidos, rojo = pasaron; el % es la parte interrumpida' }
+  },
   tray: {
     restartUpdate: 'Reiniciar y actualizar a la v{v}',
     showOverlay: 'Mostrar overlay (Ctrl+Shift+H)',

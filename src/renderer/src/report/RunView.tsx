@@ -193,7 +193,6 @@ function RunHeader({ run, kind }: { run: RunReport; kind: RunKind }) {
         {kind === 'raid' ? (
           <>
             <Tile label={t('run.tiles.bossesKilled')} value={`${bossesKilled}/${bossesPulled}`} hint={t('run.tiles.bossesKilledHint')} />
-            <Tile label={t('run.tiles.pulls')} value={String(run.bossPulls)} />
             <Tile label={t('run.tiles.wipes')} value={String(wipes)} bad={wipes > 0} />
           </>
         ) : (

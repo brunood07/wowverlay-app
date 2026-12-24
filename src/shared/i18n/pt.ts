@@ -332,6 +332,27 @@ export const pt = {
     done: 'Concluir'
   },
   common: { loading: 'Carregando…' },
+  charts: {
+    progress: {
+      aria: 'Vida do chefe ao fim de cada tentativa',
+      title: 'Progresso nas tentativas',
+      sub: 'Vida do chefe ao fim de cada tentativa: quanto mais baixa a barra, mais perto do kill. Clique numa barra para abrir o pull.',
+      best: 'Melhor wipe',
+      wipe: 'Wipe',
+      kill: 'Kill'
+    },
+    night: {
+      title: 'Progresso da noite',
+      sub: 'Cada pull na ordem da noite, agrupado por chefe. Clique numa barra para abrir o pull em Chefes.'
+    },
+    hp: { aria: 'Vida do jogador antes da morte', death: 'morte', hit: 'Golpe', heal: 'Cura' },
+    heat: {
+      title: 'Quem tomou o quê',
+      sub: 'Acertos de cada jogador nas mecânicas evitáveis com mais acertos (sem corpo a corpo nem dano que pega quase o grupo todo). Mais escuro = mais acertos.'
+    },
+    causes: { title: 'Causas de morte', sub: 'Golpe final de cada morte, do mais comum para o menos comum.' },
+    casts: { split: 'Interrompidas × passaram', hint: 'Cinza = interrompidas, vermelho = passaram; a % é a parte interrompida' }
+  },
   tray: {
     restartUpdate: 'Reiniciar e atualizar para v{v}',
     showOverlay: 'Mostrar overlay (Ctrl+Shift+H)',

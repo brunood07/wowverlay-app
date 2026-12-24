@@ -1,3 +1,4 @@
+import { SplitBar } from './charts'
 import { display, t } from '../../../shared/i18n'
 import { Rich } from '../Rich'
 import { useState } from 'react'
@@ -33,6 +34,7 @@ export function CastsTab({ block: report }: { block: StatsBlock }) {
               <th className="num">{t('casts.col.started')}</th>
               <th className="num">{t('casts.col.interrupted')}</th>
               <th className="num">{t('casts.col.completed')}</th>
+              <th title={t('charts.casts.hint')}>{t('charts.casts.split')}</th>
               <th>{t('casts.col.interrupters')}</th>
             </tr>
           </thead>
@@ -48,6 +50,12 @@ export function CastsTab({ block: report }: { block: StatsBlock }) {
                 <td className="num">{c.interrupted}</td>
                 <td className="num">
                   {c.completed > 0 && c.interruptible ? <span className="tag bad">{c.completed}</span> : c.completed}
+                </td>
+                <td>
+                  {c.interruptible && <SplitBar a={c.interrupted} b={c.completed} />}
+                  {c.interruptible && c.interrupted + c.completed > 0 && (
+                    <span className="muted small">{Math.round((c.interrupted / (c.interrupted + c.completed)) * 100)}%</span>
+                  )}
                 </td>
                 <td className="small">
                   {c.interrupters.length === 0 ? (

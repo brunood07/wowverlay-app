@@ -6,6 +6,18 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.0.5 - 2026-12-25
+
+### Novidades
+- **Gráficos no relatório**, para ler as informações de relance:
+  - **Progresso nas tentativas** (aba Tentativas): a vida do chefe ao fim de cada tentativa, com o melhor wipe em destaque e o kill marcado; clique numa barra para abrir o pull.
+  - **Progresso da noite** (noite de raide): cada pull na ordem da noite, agrupado por chefe.
+  - **Quem tomou o quê** (aba Mecânicas): mapa de calor de jogadores × mecânicas evitáveis.
+  - **Causas de morte** (aba Mortes): os golpes finais mais comuns.
+  - **Vida antes da morte**: ao abrir uma morte, um gráfico da vida do jogador nos últimos 10 s, com cada golpe e cura.
+  - Barras dentro das tabelas: jogadores atingidos por mecânica, acertos evitáveis por jogador e interrompidas × passaram em cada magia.
+- Todos os gráficos têm tooltip ao passar o mouse.
+
 ## 0.0.4 - 2026-12-24
 
 ### Novidades

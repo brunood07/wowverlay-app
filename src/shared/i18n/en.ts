@@ -331,6 +331,27 @@ export const en: Dict = {
     done: 'Done'
   },
   common: { loading: 'Loading…' },
+  charts: {
+    progress: {
+      aria: 'Boss health at the end of each attempt',
+      title: 'Progress across attempts',
+      sub: 'Boss health at the end of each attempt: the lower the bar, the closer to the kill. Click a bar to open the pull.',
+      best: 'Best wipe',
+      wipe: 'Wipe',
+      kill: 'Kill'
+    },
+    night: {
+      title: 'Progress over the night',
+      sub: 'Every pull in night order, grouped by boss. Click a bar to open the pull in Bosses.'
+    },
+    hp: { aria: 'Player health before death', death: 'death', hit: 'Hit', heal: 'Heal' },
+    heat: {
+      title: 'Who took what',
+      sub: 'Hits per player on the avoidable mechanics with the most hits (no melee or damage that hits almost the whole group). Darker = more hits.'
+    },
+    causes: { title: 'Causes of death', sub: 'Killing blow of each death, from most to least common.' },
+    casts: { split: 'Interrupted × went through', hint: 'Gray = interrupted, red = went through; the % is the interrupted share' }
+  },
   tray: {
     restartUpdate: 'Restart and update to v{v}',
     showOverlay: 'Show overlay (Ctrl+Shift+H)',

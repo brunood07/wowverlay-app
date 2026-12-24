@@ -1,7 +1,11 @@
+import { HpChart, RankBars, TipRow } from './charts'
 import { display, t } from '../../../shared/i18n'
 import { Fragment, useState } from 'react'
 import type { PullDeath, StatsBlock } from '../../../shared/types'
 import { formatDuration, formatNumber, formatSeconds } from '../format'
+
+const MAX_CAUSES = 6
+const MIN_DEATHS_FOR_CAUSES = 3
 
 export function DeathsTab({ block, showContext = false }: { block: StatsBlock; showContext?: boolean }) {
   const [open, setOpen] = useState<number | null>(null)
@@ -9,11 +13,36 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
 
   if (block.deaths.length === 0) return <p className="muted">{t('deaths.none')}</p>
 
+  // Causas de morte: golpe final mais comum (com quem morreu para ele)
+  const causes = new Map<string, string[]>()
+  for (const d of block.deaths) causes.set(d.ability, [...(causes.get(d.ability) ?? []), d.name])
+  const topCauses = [...causes].sort((a, b) => b[1].length - a[1].length).slice(0, MAX_CAUSES)
+
   return (
     <>
       <p className="muted small">
         {showContext ? t('deaths.introRun') : t('deaths.introPull')} {t('deaths.clickHint')}
       </p>
+      {block.deaths.length >= MIN_DEATHS_FOR_CAUSES && causes.size > 1 && (
+        <section className="chart-card">
+          <h3>{t('charts.causes.title')}</h3>
+          <p className="muted small chart-sub">{t('charts.causes.sub')}</p>
+          <RankBars
+            rows={topCauses.map(([ability, names]) => ({
+              key: ability,
+              label: display(ability),
+              value: names.length,
+              tip: (
+                <>
+                  <div className="tip-title">{display(ability)}</div>
+                  <TipRow value={names.length} label={t('report.col.deaths')} />
+                  <div className="tip-names">{[...new Set(names)].map(display).join(', ')}</div>
+                </>
+              )
+            }))}
+          />
+        </section>
+      )}
       <table className="rtable">
         <thead>
           <tr>
@@ -78,6 +107,27 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
 function Recap({ death }: { death: PullDeath }) {
   if (death.recap.length === 0) return <p className="muted small">{t('deaths.noRecap')}</p>
   return (
+    <>
+    {death.recap.some((r) => r.hpPct !== null) && (
+      <div className="recap-chart">
+        <HpChart
+          points={death.recap.map((r) => ({
+            t: r.offsetMs,
+            hp: r.hpPct,
+            kind: r.kind,
+            tip: (
+              <>
+                <div className="tip-title">
+                  {formatSeconds(r.offsetMs)} · {display(r.source)}
+                </div>
+                <TipRow value={`${r.kind === 'hit' ? '−' : '+'}${formatNumber(r.amount)}`} label={display(r.ability)} />
+                {r.hpPct !== null && <TipRow value={`${Math.round(r.hpPct)}%`} label={t('deaths.recap.hp')} />}
+              </>
+            )
+          }))}
+        />
+      </div>
+    )}
     <table className="rtable inner">
       <thead>
         <tr>
@@ -114,5 +164,6 @@ function Recap({ death }: { death: PullDeath }) {
         ))}
       </tbody>
     </table>
+    </>
   )
 }

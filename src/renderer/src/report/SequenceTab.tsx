@@ -1,3 +1,4 @@
+import { ProgressChart, ProgressLegend, PullTip } from './charts'
 import { display, t, tn } from '../../../shared/i18n'
 import { Fragment } from 'react'
 import type { RunBoss, RunReport } from '../../../shared/types'
@@ -12,9 +13,41 @@ import { logTime } from './Report'
 export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (pullId: string) => void }) {
   if (run.bosses.length === 0) return <p className="muted">{t('sequence.none')}</p>
   const groups = consecutive(run.bosses)
+  // Para o gráfico: posição de cada pull na noite e o melhor wipe de cada chefe
+  const bestWipe = new Map<string, string>()
+  for (const g of groups) {
+    const wipes = g.pulls.filter((p) => p.result === 'wipe' && p.bossHpPct != null)
+    const b = wipes.sort((a, c) => a.bossHpPct! - c.bossHpPct!)[0]
+    if (b && !g.pulls.some((p) => p.result === 'kill')) bestWipe.set(b.pullId, g.name)
+  }
+  let pos = 0
+  const chartGroups = groups.map((g) => {
+    const from = pos
+    pos += g.pulls.length
+    return { label: display(g.name), from, to: pos - 1 }
+  })
 
   return (
     <>
+      {run.bosses.length > 1 && (
+        <section className="chart-card">
+          <h3>{t('charts.night.title')}</h3>
+          <p className="muted small chart-sub">{t('charts.night.sub')}</p>
+          <ProgressChart
+            groups={chartGroups}
+            items={run.bosses.map((p) => ({
+              key: p.pullId,
+              label: `#${p.attempt}`,
+              hp: p.result === 'wipe' ? (p.bossHpPct ?? null) : null,
+              kill: p.result === 'kill',
+              best: bestWipe.has(p.pullId),
+              onClick: () => onOpenPull(p.pullId),
+              tip: <PullTip p={{ ...p, name: p.name }} />
+            }))}
+          />
+          <ProgressLegend />
+        </section>
+      )}
       <p className="muted small">{t('sequence.intro')}</p>
       <table className="rtable seq">
         <thead>

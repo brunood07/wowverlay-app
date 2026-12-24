@@ -1,14 +1,36 @@
+import { Heatmap, InlineBar, TipRow } from './charts'
 import { display, t } from '../../../shared/i18n'
 import { Rich } from '../Rich'
 import { Fragment, useState } from 'react'
 import type { StatsBlock } from '../../../shared/types'
 import { formatNumber } from '../format'
 
+const HEAT_COLS = 6
+const HEAT_ROWS = 15
+
 export function MechanicsTab({ block: report }: { block: StatsBlock }) {
   const [open, setOpen] = useState<string | null>(null)
   const [hideMelee, setHideMelee] = useState(true)
   const total = report.players.length || 1
   const mechanics = report.mechanics.filter((m) => !hideMelee || m.spellId !== 'melee')
+
+  // Mapa de calor: mecânicas evitáveis com mais acertos × quem foi atingido
+  const avoidable = report.mechanics
+    .filter((m) => m.spellId !== 'melee' && (total <= 1 || m.players.length / total < 0.8))
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, HEAT_COLS)
+  const heatRows = new Map<string, { name: string; cells: number[] }>()
+  avoidable.forEach((m, col) => {
+    for (const p of m.players) {
+      const row = heatRows.get(p.guid) ?? { name: p.name, cells: avoidable.map(() => 0) }
+      row.cells[col] = p.hits
+      heatRows.set(p.guid, row)
+    }
+  })
+  const heat = [...heatRows]
+    .map(([guid, r]) => ({ key: guid, label: display(r.name), cells: r.cells, total: r.cells.reduce((s, v) => s + v, 0) }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, HEAT_ROWS)
 
   return (
     <>
@@ -21,6 +43,24 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
           {t('mechanics.hideMelee')}
         </label>
       </div>
+      {avoidable.length > 0 && heat.length > 1 && (
+        <section className="chart-card">
+          <h3>{t('charts.heat.title')}</h3>
+          <p className="muted small chart-sub">{t('charts.heat.sub')}</p>
+          <Heatmap
+            columns={avoidable.map((m) => display(m.ability))}
+            rows={heat}
+            cellTip={(row, col, v) => (
+              <>
+                <div className="tip-title">
+                  {row.label} · {display(avoidable[col].ability)}
+                </div>
+                <TipRow value={v} label={t('mechanics.col.hits')} />
+              </>
+            )}
+          />
+        </section>
+      )}
       {mechanics.length === 0 ? (
         <p className="muted">{t('mechanics.none')}</p>
       ) : (
@@ -43,7 +83,8 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
                     <b>{display(m.ability)}</b>
                   </td>
                   <td className="muted">{display(m.source)}</td>
-                  <td className="num">
+                  <td className="num cell-bar">
+                    <InlineBar value={m.players.length} max={total} />
                     {m.players.length}
                     <span className="muted">/{total}</span>
                   </td>

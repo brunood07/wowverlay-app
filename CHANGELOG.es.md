@@ -2,6 +2,18 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.0.5 - 2026-12-25
+
+### Novedades
+- **Gráficos en el informe**, para leer la información de un vistazo:
+  - **Progreso en los intentos** (pestaña Intentos): la vida del jefe al final de cada intento, con el mejor wipe destacado y el kill marcado; haz clic en una barra para abrir el pull.
+  - **Progreso de la noche** (noche de banda): cada pull en el orden de la noche, agrupado por jefe.
+  - **Quién recibió qué** (pestaña Mecánicas): mapa de calor de jugadores × mecánicas evitables.
+  - **Causas de muerte** (pestaña Muertes): los golpes finales más comunes.
+  - **Vida antes de morir**: al abrir una muerte, un gráfico de la vida del jugador en los últimos 10 s, con cada golpe y sanación.
+  - Barras dentro de las tablas: jugadores alcanzados por mecánica, golpes evitables por jugador e interrumpidos × pasaron en cada hechizo.
+- Todos los gráficos tienen tooltip al pasar el ratón.
+
 ## 0.0.4 - 2026-12-24
 
 ### Novedades

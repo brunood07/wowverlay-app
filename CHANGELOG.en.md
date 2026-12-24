@@ -2,6 +2,18 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.0.5 - 2026-12-25
+
+### What's new
+- **Charts in the report**, to read the information at a glance:
+  - **Progress across attempts** (Attempts tab): boss health at the end of each attempt, with the best wipe highlighted and the kill marked; click a bar to open the pull.
+  - **Progress over the night** (raid night): every pull in night order, grouped by boss.
+  - **Who took what** (Mechanics tab): a heatmap of players × avoidable mechanics.
+  - **Causes of death** (Deaths tab): the most common killing blows.
+  - **Health before death**: when you open a death, a chart of the player's health over the last 10 s, with every hit and heal.
+  - Bars inside the tables: players hit per mechanic, avoidable hits per player and interrupted × went through for each spell.
+- Every chart has a tooltip on hover.
+
 ## 0.0.4 - 2026-12-24
 
 ### What's new
