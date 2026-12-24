@@ -1,7 +1,8 @@
 # Compila o instalador Windows e publica na release do GitHub.
 #
 # Automático: a cada push/merge na main, se a "version" do package.json ainda não tiver release.
-#   1. aumente "version" no package.json (ex.: 0.0.2) no seu PR/commit
+#   1. aumente "version" no package.json (ex.: 0.0.2) e escreva a seção "## 0.0.2 - data" no
+#      CHANGELOG.md (vira a descrição da release e aparece no app; sem ela o workflow falha)
 #   2. faça o merge na main: a tag v0.0.2 e a release são criadas sozinhas
 #   Merges sem mudar a versão não geram release (o job "Instalador" aparece como ignorado).
 #
@@ -100,6 +101,9 @@ jobs:
           }
           "VERSION=$version" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
+      - name: Notas da versão (CHANGELOG.md)
+        run: node scripts/release-notes.mjs ${{ env.VERSION }} release-notes.md
+
       - name: Testes e tipos
         run: |
           npm test
@@ -126,7 +130,7 @@ jobs:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ needs.prepare.outputs.ref }}
           name: WoWverlay ${{ env.VERSION }}
-          generate_release_notes: true
+          body_path: release-notes.md
           fail_on_unmatched_files: false
           files: |
             dist/WoWverlay-Setup-${{ env.VERSION }}.exe

@@ -18,7 +18,9 @@ npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa 
 
 ### Lançar uma versão
 
-1. Aumente `version` no `package.json` (no PR ou commit).
+1. Aumente `version` no `package.json` e escreva a seção `## <versão> - AAAA-MM-DD` no `CHANGELOG.md`
+   (`###` para grupos, `-` para itens). Ela vira a descrição da release e aparece na aba **Atualizações** do app;
+   sem ela o teste e o workflow falham.
 2. Faça o merge/push na `main`. O workflow **Release** (`.github/workflows/release.yml`) vê que a versão ainda
    não tem tag, compila no Windows, roda testes e typecheck, cria a tag `v<versão>` e a release e anexa
    `WoWverlay-Setup-<versão>.exe`, `.blockmap` e `latest.yml`. Merges sem mudar a versão não geram release.
@@ -30,7 +32,8 @@ npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa 
 O app instalado (a partir da 0.0.2) usa o `electron-updater` (`src/main/updater.ts`): 15 s depois de abrir e a
 cada 4 h ele lê o `latest.yml` da release mais recente. Se houver versão nova, baixa em segundo plano (conferindo o
 sha512), avisa na bandeja e instala ao fechar o app, ou na hora por **Reiniciar e atualizar** (bandeja ou
-Configurações › Geral). Não roda no `npm run dev`. Releases sem `latest.yml` (a 0.0.1) não são oferecidas.
+Configurações › Atualizações). A aba mostra as notas da versão que chegou (descrição da release no GitHub) e o
+`CHANGELOG.md` embutido (versão instalada e anteriores). Não roda no `npm run dev`. Releases sem `latest.yml` (a 0.0.1) não são oferecidas.
 
 ### Ícone
 

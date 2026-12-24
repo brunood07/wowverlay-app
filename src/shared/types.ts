@@ -73,6 +73,9 @@ export interface UpdateStatus {
   percent?: number
   message?: string
   checkedAt?: number
+  /** Notas da release nova (HTML do GitHub), para mostrar antes de instalar */
+  releaseNotes?: string
+  releaseDate?: string
 }
 
 export interface AddonStatus {

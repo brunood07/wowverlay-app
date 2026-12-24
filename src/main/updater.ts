@@ -3,6 +3,7 @@
 // (confere o sha512) e instala ao fechar o app, ou na hora pelo botão "Reiniciar e atualizar".
 import { app } from 'electron'
 import { autoUpdater } from 'electron-updater'
+import type { UpdateInfo } from 'electron-updater'
 import type { UpdateStatus } from '../shared/types'
 
 /** Primeira checagem depois de abrir (não disputa o início com a leitura do log). */
@@ -15,6 +16,13 @@ let listener: (s: UpdateStatus) => void = () => {}
 function set(patch: Partial<UpdateStatus>): void {
   status = { ...status, ...patch }
   listener(status)
+}
+
+function releaseInfo(info: UpdateInfo): Partial<UpdateStatus> {
+  const notes = info.releaseNotes
+  const releaseNotes =
+    typeof notes === 'string' ? notes : Array.isArray(notes) ? notes.map((n) => n.note ?? '').join('\n') : undefined
+  return { version: info.version, releaseNotes: releaseNotes || undefined, releaseDate: info.releaseDate }
 }
 
 export function updateStatus(): UpdateStatus {
@@ -33,10 +41,10 @@ export function startUpdater(onChange: (s: UpdateStatus) => void): void {
   autoUpdater.on('checking-for-update', () => set({ state: 'checking', message: undefined }))
   autoUpdater.on('update-not-available', () => set({ state: 'none', checkedAt: Date.now() }))
   autoUpdater.on('update-available', (info) =>
-    set({ state: 'downloading', version: info.version, percent: 0, checkedAt: Date.now() })
+    set({ state: 'downloading', percent: 0, checkedAt: Date.now(), ...releaseInfo(info) })
   )
   autoUpdater.on('download-progress', (p) => set({ state: 'downloading', percent: Math.round(p.percent) }))
-  autoUpdater.on('update-downloaded', (info) => set({ state: 'ready', version: info.version, percent: 100 }))
+  autoUpdater.on('update-downloaded', (info) => set({ state: 'ready', percent: 100, ...releaseInfo(info) }))
   autoUpdater.on('error', (err) =>
     // Sem internet etc.: só registra; tenta de novo na próxima checagem
     set({ state: 'error', message: err?.message?.split('\n')[0] ?? 'Erro desconhecido', checkedAt: Date.now() })
