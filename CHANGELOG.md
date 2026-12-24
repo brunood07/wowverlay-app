@@ -14,6 +14,13 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 - Opção **Ocultar nomes**, que troca os jogadores por função e número (Tanque 1, Cura 2, DPS 3), e opção de incluir ou não a preparação (sem flask/comida).
 - Pré-visualização do texto e da imagem antes de copiar. Nada é enviado pela internet: tudo vai para a área de transferência ou para um arquivo.
 
+### Visual
+- Barra de título própria nas janelas de Configurações e Relatório, na cor do tema (os botões do Windows continuam com Snap Layouts).
+- Widget **Resumo do pull** mostra a vida do chefe em destaque e o "por que wipou?" em até 3 frases; a comparação com a melhor tentativa não conta mais o kill (antes aparecia "melhor 0%").
+- Widgets do overlay com mais contraste sobre o jogo (fundo mais opaco, sombra e texto secundário mais claro).
+- Relatório: cabeçalho com o título e o botão Compartilhar na mesma linha e os números numa faixa só; abas que rolam em janelas estreitas em vez de quebrar o texto; chefes com uma tentativa no mesmo formato dos demais.
+- Configurações: botões no mesmo tamanho e diagnóstico do log recolhido quando está tudo certo.
+
 ## 0.0.3 - 2026-12-24
 
 ### Novidades

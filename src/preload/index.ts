@@ -38,7 +38,8 @@ const api: OverlayApi = {
   setLaunchAtLogin: (enabled) => ipcRenderer.invoke('app:login-set', enabled),
   copyText: (text) => ipcRenderer.invoke('share:copy-text', text),
   shareImage: (target, action) => ipcRenderer.invoke('share:image', target, action),
-  cardReady: (size) => ipcRenderer.send('card:ready', size)
+  cardReady: (size) => ipcRenderer.send('card:ready', size),
+  setTitleBarColors: (colors) => ipcRenderer.send('window:titlebar', colors)
 }
 
 contextBridge.exposeInMainWorld('api', api)

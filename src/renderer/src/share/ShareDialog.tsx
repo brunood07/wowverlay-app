@@ -11,6 +11,9 @@ export function ShareButton({ target }: { target: ShareTarget }) {
   return (
     <>
       <button className="share-btn" onClick={() => setOpen(true)} title="Copiar texto ou imagem para colar no Discord">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M8 10V2.5M5 5.5l3-3 3 3M3 9v3.5A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5V9" />
+        </svg>
         Compartilhar
       </button>
       {open && <ShareDialog target={target} onClose={() => setOpen(false)} />}

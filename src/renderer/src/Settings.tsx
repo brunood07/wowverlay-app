@@ -13,7 +13,6 @@ import type {
 } from '../../shared/types'
 import { FIGHT_EVENT_KINDS, WIDGET_IDS } from '../../shared/types'
 import { COLUMN_LABEL, DEFAULT_WIDGETS, FIGHT_EVENT_LABEL, ROW_OPTIONS, WIDGET_META } from '../../shared/widgets'
-import { Brand } from './Brand'
 import { LogsCard, SystemCard } from './SystemCards'
 import { UpdatesTab } from './UpdatesTab'
 import { Tabs } from './report/Report'
@@ -125,7 +124,10 @@ export function Settings() {
   return (
     <main className="settings">
       <header className="settings-header">
-        <Brand subtitle="Configurações · as alterações valem na hora" />
+        <div>
+          <h1>Configurações</h1>
+          <p className="muted small settings-sub">As alterações valem na hora.</p>
+        </div>
         <div className="header-actions">
           <button onClick={() => void window.api.openReport()}>Relatório de pulls</button>
           {running && !pathChanged ? (
@@ -331,8 +333,11 @@ function Diagnostics({ status }: { status: LogStatus | null }) {
   const recent = status?.lastLineAt ? Date.now() - status.lastLineAt < 15000 : false
   const lagCls = lag == null ? '' : lag < 1500 ? 'lag-ok' : lag < 4000 ? 'lag-warn' : 'lag-bad'
   return (
-    <section className="card">
-      <h2>Diagnóstico do log</h2>
+    <details className="card diag-card" open={!!status?.error || !file}>
+      <summary>
+        <h2>Diagnóstico do log</h2>
+        <span className="muted small">{status?.error ? 'erro na leitura' : file ? 'lendo normalmente' : 'nenhum log'}</span>
+      </summary>
       <dl className="diag">
         <dt>Arquivo</dt>
         <dd title={status?.file ?? ''}>{file ?? 'nenhum (digite /combatlog no jogo)'}</dd>
@@ -360,7 +365,7 @@ function Diagnostics({ status }: { status: LogStatus | null }) {
         O WoW grava o combat log em blocos, então parte do atraso vem do próprio jogo: costuma ser maior quando
         há pouca ação (solo) e menor em grupo/raide.
       </p>
-    </section>
+    </details>
   )
 }
 

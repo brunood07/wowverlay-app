@@ -47,6 +47,13 @@ function iconPath(file: string): string {
   return app.isPackaged ? join(process.resourcesPath, 'icons', file) : join(app.getAppPath(), 'resources', 'icons', file)
 }
 
+/** Altura da barra de título própria (a área dos botões do Windows é pintada com a cor que a página informa). */
+const TITLEBAR_HEIGHT = 36
+const titleBar: Partial<Electron.BrowserWindowConstructorOptions> = {
+  titleBarStyle: 'hidden',
+  titleBarOverlay: { color: '#14161c', symbolColor: '#e8e9ee', height: TITLEBAR_HEIGHT }
+}
+
 const webPreferences = {
   preload: join(__dirname, '../preload/index.js'),
   contextIsolation: true,
@@ -76,6 +83,7 @@ function openSetupWindow(): void {
     title: 'WoWverlay: Configurações',
     icon: iconPath('icon.png'),
     backgroundColor: '#14161c',
+    ...titleBar,
     show: false,
     webPreferences
   })
@@ -99,6 +107,7 @@ function openReportWindow(): void {
     title: 'WoWverlay: Relatório de pulls',
     icon: iconPath('icon.png'),
     backgroundColor: '#14161c',
+    ...titleBar,
     show: false,
     webPreferences
   })
@@ -345,6 +354,12 @@ function registerIpc(): void {
     return launchAtLogin()
   })
 
+  ipcMain.on('window:titlebar', (e, colors: { color: string; symbolColor: string }) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    if (win && !win.isDestroyed() && /^#[0-9a-f]{6}$/i.test(colors.color) && /^#[0-9a-f]{6}$/i.test(colors.symbolColor)) {
+      win.setTitleBarOverlay({ ...colors, height: TITLEBAR_HEIGHT })
+    }
+  })
   ipcMain.handle('share:copy-text', (_e, text: string) => clipboard.writeText(text))
   ipcMain.handle('share:image', (_e, target: ShareTarget, action: 'copy' | 'save') => shareImage(target, action))
 

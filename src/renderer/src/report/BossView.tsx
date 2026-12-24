@@ -102,10 +102,7 @@ export function BossView({
           {days.map((d) => (
             <section key={d.label} className="side-day">
               <h2 className="side-day-title">{d.label}</h2>
-              {d.groups.map((g) =>
-                g.pulls.length === 1 ? (
-                  <SingleRow key={g.key} p={g.pulls[0]} active={g.pulls[0].id === selectedId} onClick={select} />
-                ) : (
+              {d.groups.map((g) => (
                 <div key={g.key} className="side-group">
                   <div className="side-group-title">
                     <span className="sg-name" title={g.name}>
@@ -139,8 +136,7 @@ export function BossView({
                     )
                   })}
                 </div>
-                )
-              )}
+              ))}
             </section>
           ))}
         </div>
@@ -190,35 +186,19 @@ export function BossView({
   )
 }
 
-/** Chefe com uma única tentativa: nome e resultado numa linha só. */
-function SingleRow({ p, active, onClick }: { p: PullSummary; active: boolean; onClick: (id: string) => void }) {
-  const res = resultLabel(p)
-  return (
-    <button className={`side-row single ${active ? 'active' : ''}`} onClick={() => onClick(p.id)} title={`${p.encounterName} · ${difficultyName(p.difficultyId)}`}>
-      <span className="sg-name">{p.encounterName}</span>
-      <span className={`sr-res ${res.cls}`}>
-        {res.text}
-        {p.result === 'wipe' && p.bossHpPct !== null && <b> {formatHp(p.bossHpPct)}</b>}
-      </span>
-      <span className="sr-meta">
-        {formatDuration(p.durationMs)}
-        {p.deathCount > 0 && <span className="sr-deaths"> · {p.deathCount}</span>}
-      </span>
-    </button>
-  )
-}
-
 function PullHeader({ report }: { report: PullReport }) {
   const res = resultLabel(report)
   return (
     <header className="pull-header">
-      <div>
-        <h2>
-          {report.encounterName} <span className="muted">#{report.attempt}</span>
-        </h2>
-        <p className="muted small">
-          {difficultyName(report.difficultyId)} · {report.players.length} jogadores · {logTime(report.startedAt)}
-        </p>
+      <div className="ph-top">
+        <div className="ph-title">
+          <h2>
+            {report.encounterName} <span className="muted">#{report.attempt}</span>
+          </h2>
+          <p className="muted small">
+            {difficultyName(report.difficultyId)} · {report.players.length} jogadores · {logTime(report.startedAt)}
+          </p>
+        </div>
         {report.result !== 'inProgress' && <ShareButton target={{ kind: 'pull', id: report.id }} />}
       </div>
       <div className="stat-tiles">

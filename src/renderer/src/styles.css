@@ -17,7 +17,9 @@
   --ok: #4ccb7d;
   --error: #ff6b6b;
 
-  --w-bg: color-mix(in oklab, var(--class) 8%, rgba(12, 14, 19, 0.84));
+  --w-bg: color-mix(in oklab, var(--class) 8%, rgba(12, 14, 19, 0.9));
+  /* Texto secundário dos widgets: mais claro que o das janelas (fica sobre o jogo) */
+  --w-muted: color-mix(in oklab, var(--class) 10%, #aeb4c2);
   --w-border: color-mix(in srgb, var(--class) 22%, rgba(255, 255, 255, 0.08));
   --bar-me: color-mix(in srgb, var(--accent) 55%, transparent);
 
@@ -396,12 +398,17 @@ input[type='checkbox'] {
 /* ---------- Painel dos widgets ---------- */
 
 .panel {
+  --muted: var(--w-muted);
   background: var(--w-bg);
   border: 1px solid var(--w-border);
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 12px;
   overflow: hidden;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.panel-header {
+  background: rgba(255, 255, 255, 0.025);
 }
 .panel-header {
   display: flex;
@@ -628,22 +635,6 @@ input[type='checkbox'] {
 
 /* ---------- Resumo do pull (overlay) ---------- */
 
-.ps-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 3px 10px;
-  margin: 0;
-  padding: 8px 10px;
-}
-.ps-grid dt {
-  color: var(--muted);
-}
-.ps-grid dd {
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .ps-bad {
   color: var(--error);
   font-weight: 600;
@@ -736,9 +727,6 @@ html[data-route='report'] #root {
   padding: 14px 12px 10px;
   border-bottom: 1px solid var(--panel-border);
 }
-.side-top .brand {
-  margin-bottom: 12px;
-}
 .side-list {
   flex: 1;
   overflow-y: auto;
@@ -799,12 +787,6 @@ html[data-route='report'] #root {
   grid-template-columns: 30px 1fr auto;
   gap: 6px;
   padding: 4px 8px;
-}
-.side-row.single {
-  grid-template-columns: 1fr auto auto;
-  gap: 10px;
-  padding: 6px 8px;
-  margin-bottom: 2px;
 }
 .side-run {
   grid-template-columns: 1fr auto;
@@ -872,24 +854,6 @@ html[data-route='report'] #root {
 }
 
 /* Marca (ícone + nome) */
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.brand img {
-  flex-shrink: 0;
-  border-radius: 8px;
-}
-.brand-name {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-.brand-sub {
-  font-size: 12px;
-  color: var(--muted);
-}
 .mode-switch {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -928,11 +892,36 @@ html[data-route='report'] #root {
 }
 .pull-header {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
+  flex-direction: column;
+  gap: 12px;
   margin-bottom: 14px;
+}
+.ph-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ph-title {
+  min-width: 0;
+}
+.ph-title p {
+  margin: 4px 0 0;
+}
+/* Números do pull/run: colunas iguais que encolhem juntas */
+.pull-header .stat-tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.pull-header .tile {
+  min-width: 0;
+}
+.pull-header .tile-label,
+.pull-header .tile-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pull-header h2 {
   margin: 0;
@@ -980,6 +969,16 @@ html[data-route='report'] #root {
   gap: 4px;
   border-bottom: 1px solid var(--panel-border);
   margin-bottom: 14px;
+  /* Em janelas estreitas as abas rolam na horizontal em vez de quebrar o texto */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .tab {
   background: transparent;
@@ -1578,9 +1577,16 @@ html[data-route='report'] #root {
 
 /* ---------- Compartilhar ---------- */
 .share-btn {
-  margin-top: 8px;
-  padding: 4px 12px;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.share-btn svg {
+  width: 14px;
+  height: 14px;
 }
 .modal-backdrop {
   position: fixed;
@@ -1748,4 +1754,170 @@ html[data-route='card'] body {
 .share-bosses td:nth-child(2) {
   white-space: nowrap;
   padding-right: 16px;
+}
+
+/* ---------- Barra de título própria ---------- */
+:root {
+  --titlebar: color-mix(in oklab, var(--class) 7%, #0b0d11);
+  --titlebar-h: 36px;
+}
+.titlebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Fica fora da área dos botões do Windows (Window Controls Overlay) */
+  width: env(titlebar-area-width, 100%);
+  height: var(--titlebar-h);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--titlebar);
+  border-bottom: 1px solid color-mix(in oklab, var(--panel-border) 70%, transparent);
+  font-size: 12px;
+  color: var(--muted);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+html.with-titlebar body {
+  /* Fundo atrás dos botões do Windows igual ao da barra */
+  background: linear-gradient(var(--titlebar) var(--titlebar-h), var(--bg) var(--titlebar-h));
+}
+.titlebar-app {
+  font-weight: 700;
+  color: var(--text);
+}
+.titlebar-sep {
+  opacity: 0.6;
+}
+/* A página rola abaixo da barra (a barra de rolagem não passa por baixo dos botões do Windows) */
+html.with-titlebar,
+html.with-titlebar body {
+  height: 100%;
+  overflow: hidden;
+}
+html.with-titlebar body {
+  padding-top: var(--titlebar-h);
+  box-sizing: border-box;
+}
+html.with-titlebar #root {
+  height: 100%;
+  overflow-y: auto;
+}
+.pull-header .tile {
+  padding: 8px 10px;
+}
+.pull-header .tile-label {
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+}
+
+/* Resumo do pull (overlay) */
+.panel.pull-summary {
+  width: 340px;
+  border-left: 3px solid var(--w-border);
+}
+.panel.pull-summary.wipe {
+  border-left-color: var(--error);
+}
+.panel.pull-summary.kill {
+  border-left-color: var(--ok);
+}
+.ps-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px 2px;
+}
+.ps-hp {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ps-kill {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ok);
+}
+.ps-points {
+  margin: 0;
+  padding: 4px 10px 8px;
+  list-style: none;
+  line-height: 1.45;
+}
+.ps-points li {
+  position: relative;
+  padding-left: 13px;
+}
+.ps-points li + li {
+  margin-top: 3px;
+}
+.ps-points li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.ps-points li.bad::before {
+  background: var(--error);
+}
+.ps-points li.warn::before {
+  background: #f5c542;
+}
+.ps-points li.good::before {
+  background: var(--ok);
+}
+.ps-footer {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Configurações: botões do topo no mesmo tamanho do selo do overlay */
+.settings-header .header-actions button {
+  padding: 7px 14px;
+  font-size: 13px;
+}
+.settings-sub {
+  margin: 4px 0 0;
+}
+.diag-card summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.diag-card summary::-webkit-details-marker {
+  display: none;
+}
+.diag-card summary::before {
+  content: '▸';
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.diag-card[open] summary::before {
+  transform: rotate(90deg);
+}
+.diag-card summary h2 {
+  margin: 0;
+}
+.diag-card[open] .diag {
+  margin-top: 12px;
+}
+
+/* Tamanho único de botão (antes herdavam 16 px do corpo) */
+button {
+  font-size: 13px;
+}
+.tab {
+  font-size: 14px;
+}
+.changelog-notes {
+  font-size: 13.5px;
 }

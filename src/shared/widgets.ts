@@ -78,7 +78,7 @@ export const WIDGET_META: Record<WidgetId, WidgetMeta> = {
   pullSummary: {
     label: 'Resumo do pull',
     description:
-      'Ao fim de cada pull de chefe: tentativa, wipe/kill, % de vida do chefe, 1ª morte, mecânica que mais acertou e kicks perdidos. Detalhes no Relatório de pulls.',
+      'Ao fim de cada pull de chefe: wipe/kill, % de vida do chefe comparado à melhor tentativa e o "por que wipou?" em até 3 frases (1ª morte, mecânica que mais matou, kicks perdidos). Detalhes no Relatório de pulls.',
     kind: 'pull',
     columns: [],
     supportsOnlyMe: false

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Brand } from '../Brand'
 import { BossView } from './BossView'
 import { RunView } from './RunView'
 
@@ -77,10 +76,7 @@ export function logTime(t: number): string {
 /** Topo da barra lateral: marca e seletor Chefes/Dungeons/Raides. */
 export function SideHeader({ switcher }: { switcher: ReactNode }) {
   return (
-    <div className="side-top">
-      <Brand subtitle="Relatório" />
-      {switcher}
-    </div>
+    <div className="side-top">{switcher}</div>
   )
 }
 

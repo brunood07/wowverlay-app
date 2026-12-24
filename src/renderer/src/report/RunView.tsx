@@ -181,14 +181,16 @@ function RunHeader({ run, kind }: { run: RunReport; kind: RunKind }) {
 
   return (
     <header className="pull-header">
-      <div>
-        <h2>
-          {run.name}
-          {run.keyLevel ? <span className="muted"> +{run.keyLevel}</span> : null}
-        </h2>
-        <p className="muted small">
-          {difficultyName(run.difficultyId)} · {run.players.length} jogadores · {logTime(run.startedAt)}
-        </p>
+      <div className="ph-top">
+        <div className="ph-title">
+          <h2>
+            {run.name}
+            {run.keyLevel ? <span className="muted"> +{run.keyLevel}</span> : null}
+          </h2>
+          <p className="muted small">
+            {difficultyName(run.difficultyId)} · {run.players.length} jogadores · {logTime(run.startedAt)}
+          </p>
+        </div>
         <ShareButton target={{ kind: 'run', id: run.id }} />
       </div>
       <div className="stat-tiles">

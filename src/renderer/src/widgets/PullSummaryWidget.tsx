@@ -1,13 +1,38 @@
-import type { PullSummary } from '../../../shared/types'
+import { useEffect, useMemo, useState } from 'react'
+import type { PullReport, PullSummary } from '../../../shared/types'
+import { buildVerdict } from '../../../shared/verdict'
 import { formatDuration } from '../format'
 import { difficultyName, formatHp, resultLabel } from '../pulls'
 
-/** Resumo compacto do último pull de chefe (detalhes no Relatório de pulls). */
+const MAX_POINTS = 3
+
+/** Resumo do último pull de chefe no overlay: resultado e o "por que wipou?" em poucas linhas. */
 export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
   const p = pulls[0]
+  const [report, setReport] = useState<PullReport | null>(null)
+
+  // O veredito precisa do relatório completo; recarrega quando o pull mais recente muda ou termina
+  useEffect(() => {
+    if (!p || p.result === 'inProgress') return setReport(null)
+    let alive = true
+    void window.api.getPull(p.id).then((r) => alive && setReport(r))
+    return () => {
+      alive = false
+    }
+  }, [p?.id, p?.result])
+
+  const same = useMemo(
+    () => (p ? pulls.filter((x) => x.encounterId === p.encounterId && x.difficultyId === p.difficultyId) : []),
+    [pulls, p?.encounterId, p?.difficultyId]
+  )
+  const points = useMemo(
+    () => (report && report.id === p?.id ? buildVerdict(report, same).points.slice(0, MAX_POINTS) : []),
+    [report, same, p?.id]
+  )
+
   if (!p) {
     return (
-      <div className="panel" style={{ width: 300 }}>
+      <div className="panel pull-summary">
         <div className="panel-header">
           <span className="panel-title">Resumo do pull</span>
         </div>
@@ -17,12 +42,12 @@ export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
   }
 
   const res = resultLabel(p)
-  // Melhor tentativa do mesmo chefe/dificuldade (menor % de vida)
-  const same = pulls.filter((x) => x.encounterId === p.encounterId && x.difficultyId === p.difficultyId && x.result !== 'inProgress')
-  const best = same.reduce<number | null>((m, x) => (x.bossHpPct === null ? m : m === null ? x.bossHpPct : Math.min(m, x.bossHpPct)), null)
+  // Melhor das OUTRAS tentativas que wiparam (o kill é 0% e não serve de comparação)
+  const otherWipes = same.filter((x) => x.id !== p.id && x.result === 'wipe' && x.bossHpPct !== null)
+  const best = otherWipes.length ? Math.min(...otherWipes.map((x) => x.bossHpPct!)) : null
 
   return (
-    <div className="panel pull-summary" style={{ width: 320 }}>
+    <div className={`panel pull-summary ${p.result}`}>
       <div className="panel-header">
         <span className="panel-title" title={p.encounterName}>
           {p.encounterName}
@@ -36,40 +61,37 @@ export function PullSummaryWidget({ pulls }: { pulls: PullSummary[] }) {
       {p.result === 'inProgress' ? (
         <div className="panel-empty">O WoW grava o log ao fim do combate: o resumo aparece quando o pull acabar.</div>
       ) : (
-        <dl className="ps-grid">
-          {p.result === 'wipe' && (
-            <>
-              <dt>Chefe</dt>
-              <dd>
-                <b>{formatHp(p.bossHpPct)}</b>
-                {best !== null && same.length > 1 && <span className="muted"> · melhor {formatHp(best)}</span>}
-              </dd>
-            </>
-          )}
-          <dt>1ª morte</dt>
-          <dd>
-            {p.firstDeath ? (
+        <>
+          <div className="ps-hero">
+            {p.result === 'wipe' ? (
               <>
-                <b>{p.firstDeath.name}</b> · {p.firstDeath.ability}{' '}
-                <span className="muted">({formatDuration(p.firstDeath.offsetMs)})</span>
+                <span className="ps-hp">{formatHp(p.bossHpPct)}</span>
+                <span className="muted">
+                  {best === null ? 'de vida no chefe' : p.bossHpPct !== null && p.bossHpPct <= best ? 'melhor tentativa até agora' : `melhor: ${formatHp(best)}`}
+                </span>
               </>
             ) : (
-              <span className="muted">ninguém morreu</span>
+              <span className="ps-kill">Chefe derrotado</span>
             )}
-          </dd>
-          <dt>Mortes</dt>
-          <dd>{p.deathCount}</dd>
-          {p.topMechanic && (
-            <>
-              <dt>Mecânica</dt>
-              <dd>
-                {p.topMechanic.ability} <span className="muted">({p.topMechanic.players} jogadores)</span>
-              </dd>
-            </>
+          </div>
+          {points.length > 0 && (
+            <ul className="ps-points">
+              {points.map((x, i) => (
+                <li key={i} className={x.tone}>
+                  {x.text}
+                </li>
+              ))}
+            </ul>
           )}
-          <dt>Kicks perdidos</dt>
-          <dd className={p.missedInterrupts > 0 ? 'ps-bad' : ''}>{p.missedInterrupts}</dd>
-        </dl>
+          <div className="panel-footer ps-footer">
+            <span>
+              {p.deathCount} {p.deathCount === 1 ? 'morte' : 'mortes'}
+            </span>
+            <span className={p.missedInterrupts > 0 ? 'ps-bad' : ''}>
+              {p.missedInterrupts} {p.missedInterrupts === 1 ? 'kick perdido' : 'kicks perdidos'}
+            </span>
+          </div>
+        </>
       )}
     </div>
   )
