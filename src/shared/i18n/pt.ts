@@ -332,6 +332,12 @@ export const pt = {
     done: 'Concluir'
   },
   common: { loading: 'Carregando…' },
+  pro: {
+    title: 'WoWverlay Pro',
+    badge: 'em breve',
+    text: 'Tudo o que existe hoje continua grátis. O Pro vai trazer histórico na nuvem, evolução entre semanas, resumo automático no Discord e ferramentas para a guilda.',
+    button: 'Conhecer e entrar na lista'
+  },
   charts: {
     progress: {
       aria: 'Vida do chefe ao fim de cada tentativa',

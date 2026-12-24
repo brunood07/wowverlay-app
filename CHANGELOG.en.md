@@ -2,6 +2,14 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.0.7 - 2026-12-26
+
+### What's new
+- **WoWverlay Pro (coming soon)** card in Settings, with the planned plans and the waitlist on the website. Everything that exists today stays free.
+
+### Behind the scenes
+- Automatic updates now come from a public releases-only repository. Nothing changes for you: the app keeps updating itself.
+
 ## 0.0.6 - 2026-12-25
 
 ### Fixes

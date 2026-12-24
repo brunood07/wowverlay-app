@@ -331,6 +331,12 @@ export const en: Dict = {
     done: 'Done'
   },
   common: { loading: 'Loading…' },
+  pro: {
+    title: 'WoWverlay Pro',
+    badge: 'coming soon',
+    text: 'Everything that exists today stays free. Pro will bring cloud history, progress across weeks, automatic Discord summaries and guild tools.',
+    button: 'Learn more and join the list'
+  },
   charts: {
     progress: {
       aria: 'Boss health at the end of each attempt',

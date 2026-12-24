@@ -331,6 +331,12 @@ export const es: Dict = {
     done: 'Listo'
   },
   common: { loading: 'Cargando…' },
+  pro: {
+    title: 'WoWverlay Pro',
+    badge: 'próximamente',
+    text: 'Todo lo que existe hoy sigue siendo gratis. El Pro traerá historial en la nube, evolución entre semanas, resumen automático en Discord y herramientas para la hermandad.',
+    button: 'Conocer y unirse a la lista'
+  },
   charts: {
     progress: {
       aria: 'Vida del jefe al final de cada intento',

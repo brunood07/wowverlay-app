@@ -2,6 +2,14 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.0.7 - 2026-12-26
+
+### Novedades
+- Tarjeta **WoWverlay Pro (próximamente)** en la Configuración, con los planes previstos y la lista de espera en el sitio. Todo lo que existe hoy sigue siendo gratis.
+
+### Detrás de escena
+- Las actualizaciones automáticas ahora vienen de un repositorio público solo de versiones. Para ti no cambia nada: la app sigue actualizándose sola.
+
 ## 0.0.6 - 2026-12-25
 
 ### Correcciones

@@ -39,7 +39,8 @@ const api: OverlayApi = {
   copyText: (text) => ipcRenderer.invoke('share:copy-text', text),
   shareImage: (target, action) => ipcRenderer.invoke('share:image', target, action),
   cardReady: (size) => ipcRenderer.send('card:ready', size),
-  setTitleBarColors: (colors) => ipcRenderer.send('window:titlebar', colors)
+  setTitleBarColors: (colors) => ipcRenderer.send('window:titlebar', colors),
+  openPro: () => ipcRenderer.invoke('app:open-pro')
 }
 
 contextBridge.exposeInMainWorld('api', api)

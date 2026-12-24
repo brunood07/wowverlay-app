@@ -14,7 +14,7 @@ import type {
 } from '../../shared/types'
 import { FIGHT_EVENT_KINDS, WIDGET_IDS } from '../../shared/types'
 import { COLUMN_LABEL, DEFAULT_WIDGETS, FIGHT_EVENT_LABEL, ROW_OPTIONS, WIDGET_META } from '../../shared/widgets'
-import { LogsCard, SystemCard } from './SystemCards'
+import { LogsCard, ProCard, SystemCard } from './SystemCards'
 import { UpdatesTab } from './UpdatesTab'
 import { Tabs } from './report/Report'
 import { Rich } from './Rich'
@@ -196,6 +196,8 @@ export function Settings() {
       {running && <LogsCard config={config} update={update} />}
 
       <SystemCard />
+
+      <ProCard />
 
       {running && <Diagnostics status={status} />}
         </>

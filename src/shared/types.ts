@@ -500,4 +500,6 @@ export interface OverlayApi {
   cardReady(size: { width: number; height: number }): void
   /** Cor da área dos botões minimizar/maximizar/fechar (barra de título própria) */
   setTitleBarColors(colors: { color: string; symbolColor: string }): void
+  /** Abre a seção do WoWverlay Pro no site */
+  openPro(): Promise<void>
 }

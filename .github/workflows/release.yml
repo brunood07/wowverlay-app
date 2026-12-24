@@ -77,6 +77,19 @@ jobs:
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
+      # O app (>= 0.0.7) busca atualizações em brunood07/wowverlay-releases: sem o token para publicar lá,
+      # a versão sairia sem atualização automática. O token só aparece aqui e no passo de publicar
+      # (nunca no npm ci nem no build).
+      - name: Token do repositório de releases
+        shell: bash
+        env:
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$RELEASES_TOKEN" ]; then
+            echo "::error::Falta o segredo RELEASES_TOKEN (token com Contents: read and write em brunood07/wowverlay-releases)."
+            exit 1
+          fi
+
       - name: Código
         uses: actions/checkout@v5
         with:
@@ -129,6 +142,25 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ needs.prepare.outputs.ref }}
+          name: WoWverlay ${{ env.VERSION }}
+          body_path: release-notes.md
+          fail_on_unmatched_files: false
+          files: |
+            dist/WoWverlay-Setup-${{ env.VERSION }}.exe
+            dist/WoWverlay-Setup-${{ env.VERSION }}.exe.blockmap
+            dist/latest.yml
+
+      # Repositório público só de releases (brunood07/wowverlay-releases): é de onde o app (>= 0.0.7)
+      # busca atualizações e o site baixa o instalador. Permite tornar o código privado sem quebrar nada.
+      # Durante a transição a release também sai neste repositório (passo anterior), para quem está
+      # na 0.0.6 ou antes, que ainda busca atualizações aqui.
+      - name: Publicar no repositório de releases
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: brunood07/wowverlay-releases
+          token: ${{ secrets.RELEASES_TOKEN }}
+          tag_name: ${{ env.TAG }}
+          target_commitish: main
           name: WoWverlay ${{ env.VERSION }}
           body_path: release-notes.md
           fail_on_unmatched_files: false

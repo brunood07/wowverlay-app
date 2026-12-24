@@ -45,6 +45,25 @@ export function SystemCard() {
   )
 }
 
+/** WoWverlay Pro (em breve): leva para a seção do site com os planos e a lista de espera. */
+export function ProCard() {
+  return (
+    <section className="card pro-card">
+      <div className="addon-row">
+        <div>
+          <h2>
+            {t('pro.title')} <span className="pro-badge">{t('pro.badge')}</span>
+          </h2>
+          <p className="muted small" style={{ margin: 0 }}>
+            {t('pro.text')}
+          </p>
+        </div>
+        <button onClick={() => void window.api.openPro()}>{t('pro.button')}</button>
+      </div>
+    </section>
+  )
+}
+
 /** Tamanho da pasta Logs e limpeza dos arquivos antigos (vão para a Lixeira). */
 export function LogsCard({ config, update }: { config: AppConfig; update: (p: ConfigPatch) => Promise<void> }) {
   const { days, auto } = config.logCleanup

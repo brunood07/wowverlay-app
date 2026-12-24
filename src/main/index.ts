@@ -1,9 +1,9 @@
-import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from 'electron'
 import { existsSync, promises as fsp } from 'node:fs'
 import { join } from 'node:path'
 import { CombatTracker, parseLine } from '../shared/combatLog'
 import { PullAnalyzer } from '../shared/raidAnalysis'
-import { localeFromSystem, setLocale, t } from '../shared/i18n'
+import { getLocale, localeFromSystem, setLocale, t } from '../shared/i18n'
 import type { ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
@@ -20,6 +20,7 @@ app.setName('WoWverlay')
 app.setPath('userData', join(app.getPath('appData'), 'wow-overlay'))
 if (process.platform === 'win32') app.setAppUserModelId('dev.local.wow-overlay')
 
+const SITE_URL = 'https://wowverlay.brunolabs.tech'
 const EDIT_SHORTCUT = 'CommandOrControl+Shift+O'
 const OVERLAY_SHORTCUT = 'CommandOrControl+Shift+H'
 /** Argumento da entrada "iniciar com o Windows" (abre direto na bandeja). */
@@ -365,6 +366,11 @@ function registerIpc(): void {
     if (win && !win.isDestroyed() && /^#[0-9a-f]{6}$/i.test(colors.color) && /^#[0-9a-f]{6}$/i.test(colors.symbolColor)) {
       win.setTitleBarOverlay({ ...colors, height: TITLEBAR_HEIGHT })
     }
+  })
+  // Página do WoWverlay Pro no site, no idioma do app (endereço fixo: a página não escolhe a URL)
+  ipcMain.handle('app:open-pro', () => {
+    const path = { 'pt-BR': '', en: 'en/', es: 'es/' }[getLocale()]
+    return shell.openExternal(`${SITE_URL}/${path}#pro`)
   })
   ipcMain.handle('share:copy-text', (_e, text: string) => clipboard.writeText(text))
   ipcMain.handle('share:image', (_e, target: ShareTarget, action: 'copy' | 'save') => shareImage(target, action))

@@ -6,6 +6,14 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.0.7 - 2026-12-26
+
+### Novidades
+- Cartão **WoWverlay Pro (em breve)** nas Configurações, com os planos previstos e a lista de espera no site. Tudo o que existe hoje continua grátis.
+
+### Bastidores
+- As atualizações automáticas passam a vir de um repositório público só de releases. Para você nada muda: o app continua se atualizando sozinho.
+
 ## 0.0.6 - 2026-12-25
 
 ### Correções

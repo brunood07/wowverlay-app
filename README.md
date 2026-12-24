@@ -27,6 +27,14 @@ npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa 
    Para refazer uma versão existente: Actions › Release › Run workflow, informando a tag.
 3. No site (`../wowverlay-site`): `npm run release` e push.
 
+### Repositório de releases
+
+Os instaladores e o `latest.yml` saem em **`brunood07/wowverlay-releases`** (público, só releases), de onde o app
+(>= 0.0.7) busca atualizações e o site baixa o instalador. Assim o código deste repositório pode ficar privado.
+O workflow precisa do segredo **`RELEASES_TOKEN`**: um token *fine-grained* com acesso só a `wowverlay-releases` e
+permissão **Contents: Read and write**. Sem ele, a release nem começa (para não sair uma versão sem atualização).
+Durante a transição a release também sai neste repositório, para quem ainda está na 0.0.6 ou antes.
+
 ### Atualização automática
 
 O app instalado (a partir da 0.0.2) usa o `electron-updater` (`src/main/updater.ts`): 15 s depois de abrir e a
