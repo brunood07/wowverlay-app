@@ -63,7 +63,7 @@ export interface PrepSummary {
 }
 
 export function summarizePrep(combatants: Combatant[]): PrepSummary {
-  const players = combatants.map((c) => ({ c, prep: playerPrep(c) }))
+  const players = [...combatants].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({ c, prep: playerPrep(c) }))
   const classes = new Set(combatants.map((c) => SPECS[c.specId]?.classId).filter(Boolean))
   const ilvls = combatants.map((c) => c.ilvl).filter((x): x is number => x !== null)
   return {

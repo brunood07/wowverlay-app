@@ -1575,3 +1575,177 @@ html[data-route='report'] #root {
 .logs-row {
   margin-top: 4px;
 }
+
+/* ---------- Compartilhar ---------- */
+.share-btn {
+  margin-top: 8px;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px;
+  background: rgba(5, 6, 9, 0.66);
+  overflow: auto;
+}
+.modal {
+  width: min(1040px, 100%);
+  padding: 18px 20px 20px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.modal-header h2 {
+  margin: 0;
+}
+.share-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.share-previews {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 16px;
+}
+.share-previews h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+/* Cartão de 800 px mostrado em tamanho reduzido */
+.share-preview-image {
+  zoom: 0.62;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.share-preview-text {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+@media (max-width: 900px) {
+  .share-previews {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cartão (imagem) */
+html[data-route='card'],
+html[data-route='card'] body {
+  overflow: hidden;
+}
+.card-page {
+  width: 800px;
+}
+.share-card {
+  width: 800px;
+  box-sizing: border-box;
+  padding: 22px 26px 18px;
+  background: var(--bg);
+  color: var(--text);
+}
+.share-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.share-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.share-brand img {
+  width: 22px;
+  height: 22px;
+}
+.share-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.share-title h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.share-tiles {
+  margin-top: 12px;
+  justify-content: flex-start;
+}
+.share-card .verdict {
+  margin-top: 14px;
+}
+.share-section {
+  margin-top: 16px;
+}
+.share-section h2 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.share-section p {
+  margin: 2px 0;
+}
+.share-deaths {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.7;
+  columns: 2;
+  column-gap: 28px;
+}
+.share-deaths .tag {
+  margin-left: 6px;
+}
+.share-bosses td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.share-footer {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--panel-border);
+  text-align: right;
+}
+.share-bosses td:first-child {
+  width: 1%;
+  padding-right: 12px;
+}
+.share-bosses td:nth-child(2) {
+  white-space: nowrap;
+  padding-right: 16px;
+}

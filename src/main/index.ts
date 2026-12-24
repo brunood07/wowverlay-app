@@ -1,13 +1,14 @@
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
-import { existsSync } from 'node:fs'
+import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
+import { existsSync, promises as fsp } from 'node:fs'
 import { join } from 'node:path'
 import { CombatTracker, parseLine } from '../shared/combatLog'
 import { PullAnalyzer } from '../shared/raidAnalysis'
-import type { ConfigPatch } from '../shared/types'
+import type { ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
 import { loadConfig, updateConfig } from './config'
 import { cleanupLogs, logsInfo } from './logFiles'
+import { cardWindowOptions, renderCard } from './shareImage'
 import { loadPulls, loadRuns, loadSpellNames, savePulls, saveRuns, saveSpellNames } from './pullStore'
 import { checkForUpdates, installUpdate, startUpdater, updateStatus } from './updater'
 import { DEFAULT_WOW_PATH, validateWowPath } from './wow'
@@ -52,7 +53,7 @@ const webPreferences = {
   sandbox: true
 }
 
-function loadRoute(win: BrowserWindow, route: 'setup' | 'overlay' | 'report'): void {
+function loadRoute(win: BrowserWindow, route: string): void {
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   if (!app.isPackaged && devUrl) void win.loadURL(`${devUrl}#/${route}`)
   else void win.loadFile(join(__dirname, '../renderer/index.html'), { hash: `/${route}` })
@@ -344,9 +345,45 @@ function registerIpc(): void {
     return launchAtLogin()
   })
 
+  ipcMain.handle('share:copy-text', (_e, text: string) => clipboard.writeText(text))
+  ipcMain.handle('share:image', (_e, target: ShareTarget, action: 'copy' | 'save') => shareImage(target, action))
+
   ipcMain.handle('update:status', () => updateStatus())
   ipcMain.handle('update:check', () => checkForUpdates())
   ipcMain.handle('update:install', () => installUpdate())
+}
+
+/** Desenha o cartão do pull/run numa janela fora da tela e copia ou salva o PNG. */
+async function shareImage(target: ShareTarget, action: 'copy' | 'save'): Promise<ShareImageResult> {
+  const name = target.kind === 'pull' ? analyzer.get(target.id)?.encounterName : analyzer.getRun(target.id)?.name
+  if (!name) return { ok: false, message: 'Pull ou run não encontrado.' }
+  // Na hora de salvar, pergunta antes de gerar (cancelar não custa nada)
+  let file: string | undefined
+  if (action === 'save') {
+    const parent = reportWin ?? undefined
+    const opts: Electron.SaveDialogOptions = {
+      title: 'Salvar imagem',
+      defaultPath: `WoWverlay - ${name.replace(/[\\/:*?"<>|]/g, '')}.png`,
+      filters: [{ name: 'Imagem PNG', extensions: ['png'] }]
+    }
+    const res = parent ? await dialog.showSaveDialog(parent, opts) : await dialog.showSaveDialog(opts)
+    if (res.canceled || !res.filePath) return { ok: false }
+    file = res.filePath
+  }
+  try {
+    const win = new BrowserWindow(cardWindowOptions(webPreferences))
+    loadRoute(win, `card?kind=${target.kind}&id=${encodeURIComponent(target.id)}`)
+    const image = await renderCard(win)
+    if (image.isEmpty()) return { ok: false, message: 'A imagem saiu vazia.' }
+    if (file) {
+      await fsp.writeFile(file, image.toPNG())
+      return { ok: true, path: file }
+    }
+    clipboard.writeImage(image)
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : String(e) }
+  }
 }
 
 let notifiedUpdate: string | null = null

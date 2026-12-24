@@ -8,15 +8,21 @@ const MARK_LABEL: Record<TimelineMark['kind'], string> = { lust: 'Lust', raidcd:
 export function VerdictCard({
   report,
   attempts,
-  best
+  best,
+  includePrep = true
 }: {
   report: PullReport
   /** Tentativas do mesmo chefe e dificuldade */
   attempts: PullSummary[]
   /** Melhor tentativa (outra), para comparar a curva */
   best: PullReport | null
+  /** Mostra a frase de preparação (sem flask/comida) */
+  includePrep?: boolean
 }) {
-  const verdict = useMemo(() => buildVerdict(report, attempts), [report, attempts])
+  const verdict = useMemo(() => {
+    const v = buildVerdict(report, attempts)
+    return includePrep ? v : { ...v, points: v.points.filter((p) => !p.text.startsWith('Preparação:')) }
+  }, [report, attempts, includePrep])
   return (
     <section className={`verdict ${report.result}`}>
       <p className="verdict-headline">{verdict.headline}</p>

@@ -10,6 +10,7 @@ import { PerformanceTab } from './PerformanceTab'
 import { PlayersTab } from './PlayersTab'
 import { PrepTab, prepIssues } from './PrepTab'
 import { VerdictCard } from './VerdictCard'
+import { ShareButton } from '../share/ShareDialog'
 import { byDay, logTime, SideHeader, Tabs, Tile, useLatestSelection } from './Report'
 
 type Tab = 'deaths' | 'performance' | 'mechanics' | 'casts' | 'prep' | 'players' | 'attempts'
@@ -218,6 +219,7 @@ function PullHeader({ report }: { report: PullReport }) {
         <p className="muted small">
           {difficultyName(report.difficultyId)} · {report.players.length} jogadores · {logTime(report.startedAt)}
         </p>
+        {report.result !== 'inProgress' && <ShareButton target={{ kind: 'pull', id: report.id }} />}
       </div>
       <div className="stat-tiles">
         <Tile label="Resultado" value={<span className={`badge big ${res.cls}`}>{res.text}</span>} />

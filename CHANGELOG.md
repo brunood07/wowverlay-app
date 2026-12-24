@@ -4,6 +4,16 @@ Cada versão começa com `## <versão> - <data>`. O app mostra este arquivo na a
 workflow de release usa a seção da versão como descrição da release no GitHub (é o texto que o app
 exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens.
 
+## 0.0.4 - 2026-12-24
+
+### Novidades
+- Botão **Compartilhar** em cada pull de chefe, noite de raide e run de dungeon, para colar no Discord:
+  - **Copiar imagem**: cartão com o resultado, o veredito, a linha do tempo e as mortes (ou a sequência de chefes da noite/run).
+  - **Copiar texto**: resumo em Markdown do Discord, dentro do limite de 2000 caracteres.
+  - **Salvar PNG** para guardar ou enviar por outro lugar.
+- Opção **Ocultar nomes**, que troca os jogadores por função e número (Tanque 1, Cura 2, DPS 3), e opção de incluir ou não a preparação (sem flask/comida).
+- Pré-visualização do texto e da imagem antes de copiar. Nada é enviado pela internet: tudo vai para a área de transferência ou para um arquivo.
+
 ## 0.0.3 - 2026-12-24
 
 ### Novidades

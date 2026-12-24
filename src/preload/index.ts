@@ -35,7 +35,10 @@ const api: OverlayApi = {
   getLogsInfo: (days) => ipcRenderer.invoke('logs:info', days),
   cleanupLogs: (days) => ipcRenderer.invoke('logs:cleanup', days),
   getLaunchAtLogin: () => ipcRenderer.invoke('app:login-get'),
-  setLaunchAtLogin: (enabled) => ipcRenderer.invoke('app:login-set', enabled)
+  setLaunchAtLogin: (enabled) => ipcRenderer.invoke('app:login-set', enabled),
+  copyText: (text) => ipcRenderer.invoke('share:copy-text', text),
+  shareImage: (target, action) => ipcRenderer.invoke('share:image', target, action),
+  cardReady: (size) => ipcRenderer.send('card:ready', size)
 }
 
 contextBridge.exposeInMainWorld('api', api)

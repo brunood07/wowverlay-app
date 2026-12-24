@@ -98,6 +98,8 @@ pulls de chefe da noite.
 mortes com local (chefe/trash), mecânicas, casts e a visão por jogador. Correr de fantasma para fora e voltar em até
 15 min continua a mesma run.
 
+**Compartilhar** (topo do pull e da run): copia um resumo em Markdown do Discord ou uma imagem do cartão (`src/renderer/src/share`), com opção de ocultar nomes. A imagem é desenhada numa janela offscreen (`src/main/shareImage.ts`, rota `#/card`) e capturada em 2x. Nada sai do computador.
+
 "Evitável" é heurística: sem corpo a corpo e, nos chefes, sem mecânicas que acertam ≥80% do grupo em média
 (agrupadas pelo nome da habilidade). O histórico fica em `%APPDATA%/wow-overlay/pulls.json` (últimos 200 pulls)
 e `runs.json` (últimas 50 runs). O widget **Resumo do pull** mostra

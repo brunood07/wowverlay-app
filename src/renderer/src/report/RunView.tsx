@@ -10,6 +10,7 @@ import { PerformanceTab } from './PerformanceTab'
 import { PlayersTab } from './PlayersTab'
 import { byDay, logTime, SideHeader, Tabs, Tile, useLatestSelection } from './Report'
 import { SequenceTab } from './SequenceTab'
+import { ShareButton } from '../share/ShareDialog'
 
 type Tab = 'sequence' | 'players' | 'performance' | 'deaths' | 'mechanics' | 'casts'
 
@@ -188,6 +189,7 @@ function RunHeader({ run, kind }: { run: RunReport; kind: RunKind }) {
         <p className="muted small">
           {difficultyName(run.difficultyId)} · {run.players.length} jogadores · {logTime(run.startedAt)}
         </p>
+        <ShareButton target={{ kind: 'run', id: run.id }} />
       </div>
       <div className="stat-tiles">
         <Tile label="Resultado" value={<span className={`badge big ${res.cls}`}>{res.text}</span>} />

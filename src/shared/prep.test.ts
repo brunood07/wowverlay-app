@@ -58,7 +58,7 @@ describe('preparação', () => {
     const by = Object.fromEntries(s.buffs.map((b) => [b.buff.key, b]))
     expect(by.int.available).toBe(true)
     expect(by.int.missing.map((c) => c.name)).toEqual(['Guerreiro'])
-    expect(by.ap.missing.map((c) => c.name)).toEqual(['Mago', 'Ladino'])
+    expect(by.ap.missing.map((c) => c.name)).toEqual(['Ladino', 'Mago'])
     expect(by.stam.available).toBe(false) // sem sacerdote
     expect(by.stam.missing).toEqual([])
     expect(s.noFlask).toHaveLength(3)

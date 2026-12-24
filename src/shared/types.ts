@@ -52,6 +52,8 @@ export interface AppConfig {
   overlayEnabled: boolean
   /** Limpeza dos combat logs antigos (vão para a Lixeira) */
   logCleanup: LogCleanupConfig
+  /** Opções de "Compartilhar" (texto e imagem para o Discord) */
+  share: ShareConfig
   appearance: Appearance
   widgets: Record<WidgetId, WidgetConfig>
 }
@@ -60,8 +62,29 @@ export interface ConfigPatch {
   wowPath?: string | null
   overlayEnabled?: boolean
   logCleanup?: Partial<LogCleanupConfig>
+  share?: Partial<ShareConfig>
   appearance?: Partial<Appearance>
   widgets?: Partial<Record<WidgetId, WidgetPatch>>
+}
+
+export interface ShareConfig {
+  /** Troca os nomes dos jogadores por função + número */
+  hideNames: boolean
+  /** Inclui quem estava sem flask/comida */
+  includePrep: boolean
+}
+
+/** O que compartilhar: um pull de chefe ou uma run (noite de raide / dungeon). */
+export interface ShareTarget {
+  kind: 'pull' | 'run'
+  id: string
+}
+
+export interface ShareImageResult {
+  ok: boolean
+  /** Arquivo salvo (ação "save") */
+  path?: string
+  message?: string
 }
 
 export interface LogCleanupConfig {
@@ -465,4 +488,9 @@ export interface OverlayApi {
   cleanupLogs(days: number): Promise<LogsCleanupResult | null>
   getLaunchAtLogin(): Promise<LaunchAtLogin>
   setLaunchAtLogin(enabled: boolean): Promise<LaunchAtLogin>
+  copyText(text: string): Promise<void>
+  /** Gera a imagem do cartão e copia para a área de transferência ou salva em PNG */
+  shareImage(target: ShareTarget, action: 'copy' | 'save'): Promise<ShareImageResult>
+  /** Usado pela página do cartão: avisa que terminou de desenhar */
+  cardReady(size: { width: number; height: number }): void
 }

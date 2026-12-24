@@ -174,6 +174,10 @@ export function normalizeConfig(stored: any): AppConfig {
   return {
     wowPath: typeof stored?.wowPath === 'string' ? stored.wowPath : null,
     overlayEnabled: typeof stored?.overlayEnabled === 'boolean' ? stored.overlayEnabled : true,
+    share: {
+      hideNames: stored?.share?.hideNames === true,
+      includePrep: stored?.share?.includePrep !== false
+    },
     logCleanup: {
       auto: stored?.logCleanup?.auto === true,
       days: LOG_CLEANUP_DAYS.includes(stored?.logCleanup?.days) ? stored.logCleanup.days : 30
@@ -203,6 +207,7 @@ export function applyPatch(cfg: AppConfig, patch: ConfigPatch): AppConfig {
     ...('wowPath' in patch ? { wowPath: patch.wowPath } : {}),
     ...(typeof patch.overlayEnabled === 'boolean' ? { overlayEnabled: patch.overlayEnabled } : {}),
     logCleanup: { ...cfg.logCleanup, ...patch.logCleanup },
+    share: { ...cfg.share, ...patch.share },
     appearance: { ...cfg.appearance, ...patch.appearance },
     widgets
   })
