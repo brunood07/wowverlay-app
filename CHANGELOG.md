@@ -18,6 +18,9 @@ Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão
   - Barras dentro das tabelas: jogadores atingidos por mecânica, acertos evitáveis por jogador e interrompidas × passaram em cada magia.
 - Todos os gráficos têm tooltip ao passar o mouse.
 
+### Visual
+- Visual mais moderno: fonte Inter, cartões com relevo sutil, cantos mais arredondados, abas e seletores em pílula, item ativo destacado na barra lateral, cabeçalho das tabelas fixo ao rolar e números maiores nos blocos de resumo.
+
 ## 0.0.4 - 2026-12-24
 
 ### Novidades

@@ -14,6 +14,9 @@ Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha
   - Barras dentro de las tablas: jugadores alcanzados por mecánica, golpes evitables por jugador e interrumpidos × pasaron en cada hechizo.
 - Todos los gráficos tienen tooltip al pasar el ratón.
 
+### Visual
+- Un aspecto más moderno: fuente Inter, tarjetas con relieve sutil, esquinas más redondeadas, pestañas y selectores tipo píldora, el elemento activo destacado en la barra lateral, encabezado de las tablas fijo al desplazarse y números más grandes en los bloques de resumen.
+
 ## 0.0.4 - 2026-12-24
 
 ### Novedades

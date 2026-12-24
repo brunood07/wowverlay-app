@@ -2244,3 +2244,319 @@ button {
 .heat-cell.strong {
   color: var(--accent-contrast);
 }
+
+/* ======================================================================
+   Visual 0.0.5: tipografia Inter, superfícies com relevo sutil, cantos
+   maiores, abas e seletores em pílula, tabelas mais limpas.
+   (Fica no fim do arquivo de propósito: redefine os componentes acima.)
+   ====================================================================== */
+:root {
+  --font: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--font);
+  font-feature-settings: 'cv11', 'ss01';
+  /* Bordas menos tingidas pela classe; o relevo vem do fundo e da sombra */
+  --panel: color-mix(in oklab, var(--class) 9%, #171a21);
+  --panel-2: color-mix(in oklab, var(--class) 11%, #1c2029);
+  --panel-border: color-mix(in oklab, var(--class) 16%, #262b35);
+  --hairline: rgba(255, 255, 255, 0.06);
+  --btn: color-mix(in oklab, var(--class) 10%, #222631);
+  --btn-border: color-mix(in oklab, var(--class) 18%, #313746);
+  --btn-hover: color-mix(in oklab, var(--class) 16%, #2a2f3c);
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 16px;
+  --lift: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --ring: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* Botões */
+button {
+  border-radius: var(--r-sm);
+  font-weight: 500;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+button.primary {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 88%, #fff), var(--accent));
+  border-color: color-mix(in oklab, var(--accent) 80%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px -6px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+button.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+button.link {
+  font-weight: 500;
+}
+
+/* Cartões e blocos */
+.card,
+.chart-card,
+.verdict,
+.tile,
+.prep-stat,
+.perf-card {
+  border-color: var(--panel-border);
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  box-shadow: var(--lift);
+}
+.card {
+  padding: 18px 20px;
+}
+.card h2 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.settings {
+  gap: 16px;
+  padding-top: 26px;
+}
+.settings h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+code.path {
+  border-radius: var(--r-sm);
+}
+
+/* Números em destaque */
+.tile {
+  padding: 10px 14px;
+}
+.tile-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.tile-value {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variant-numeric: normal;
+}
+.tile.bad {
+  border-color: var(--panel-border);
+  box-shadow: var(--lift), inset 3px 0 0 var(--error);
+}
+
+/* Abas em pílula */
+.tabs {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--panel-border);
+  border-radius: calc(var(--r-sm) + 4px);
+  background: color-mix(in oklab, var(--bg) 70%, #000);
+  width: fit-content;
+  max-width: 100%;
+}
+.tab {
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.tab:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.04);
+}
+.tab.active {
+  border: none;
+  background: color-mix(in oklab, var(--accent) 16%, var(--panel-2));
+  color: var(--text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.tab-count {
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+/* Seletor Chefes / Dungeons / Raides */
+.mode-switch {
+  padding: 4px;
+  gap: 4px;
+  border-radius: calc(var(--r-sm) + 4px);
+  background: color-mix(in oklab, var(--bg) 70%, #000);
+}
+.mode-switch button {
+  border-radius: var(--r-sm);
+  padding: 7px 2px;
+  font-weight: 500;
+}
+.mode-switch button.active {
+  background: color-mix(in oklab, var(--accent) 16%, var(--panel-2));
+  color: var(--text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Barra lateral do relatório */
+.report-side {
+  background: color-mix(in oklab, var(--panel) 85%, var(--bg));
+  border-right-color: var(--hairline);
+}
+.side-top {
+  padding: 14px 12px 12px;
+  border-bottom-color: var(--hairline);
+}
+.side-list {
+  padding: 4px 8px 12px;
+}
+.side-day-title {
+  padding: 12px 8px 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  background: color-mix(in oklab, var(--panel) 85%, var(--bg));
+}
+.side-group {
+  margin-bottom: 6px;
+}
+.side-group-title {
+  padding: 4px 8px;
+}
+.side-row,
+.side-run {
+  position: relative;
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+}
+.side-row.active,
+.side-run.active {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.side-row:hover:not(.active),
+.side-run:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+/* Área principal */
+.report-main {
+  padding: 22px 28px 36px;
+}
+.pull-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.verdict {
+  padding: 16px 18px;
+  border-left-width: 1px;
+}
+.verdict.wipe {
+  border-left-color: var(--panel-border);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--error) 9%, var(--panel-2)), var(--panel) 45%);
+  box-shadow: var(--lift), inset 3px 0 0 var(--error);
+}
+.verdict.kill {
+  border-left-color: var(--panel-border);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--ok) 8%, var(--panel-2)), var(--panel) 45%);
+  box-shadow: var(--lift), inset 3px 0 0 var(--ok);
+}
+.verdict-headline {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+/* Tabelas */
+.rtable {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.rtable th {
+  position: sticky;
+  top: -22px;
+  z-index: 2;
+  padding: 9px 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  background: var(--bg);
+  border-bottom: 1px solid var(--panel-border);
+}
+.rtable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+.rtable tbody tr {
+  transition: background 0.12s ease;
+}
+.rtable tbody tr:hover > td {
+  background: rgba(255, 255, 255, 0.025);
+}
+.rtable tbody tr:hover > td:first-child {
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
+}
+.rtable tbody tr:hover > td:last-child {
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.rtable.inner th {
+  position: static;
+  background: transparent;
+}
+.detail-row > td {
+  background: color-mix(in oklab, var(--bg) 60%, #000);
+}
+
+/* Selos */
+.badge {
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.tag,
+.pchip {
+  border-radius: 999px;
+}
+.status-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Barra de título e janelas de diálogo */
+.titlebar {
+  border-bottom-color: var(--hairline);
+}
+.modal {
+  border-radius: var(--r-lg);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Widgets do overlay */
+.panel {
+  border-radius: 14px;
+  font-family: var(--font);
+}
+.panel-header {
+  padding: 7px 11px;
+}
+.panel.pull-summary {
+  border-left-width: 1px;
+}
+.panel.pull-summary.wipe {
+  border-left-color: var(--w-border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 3px 0 0 var(--error);
+}
+.panel.pull-summary.kill {
+  border-left-color: var(--w-border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 3px 0 0 var(--ok);
+}
+
+/* Cartão de compartilhar (imagem) acompanha o visual */
+.share-card {
+  font-family: var(--font);
+}
+.report-main .tabs {
+  margin-top: 18px;
+}

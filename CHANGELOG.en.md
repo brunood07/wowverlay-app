@@ -14,6 +14,9 @@ Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`;
   - Bars inside the tables: players hit per mechanic, avoidable hits per player and interrupted × went through for each spell.
 - Every chart has a tooltip on hover.
 
+### Visual
+- A more modern look: Inter font, cards with subtle depth, rounder corners, pill-style tabs and switches, the active item highlighted in the sidebar, sticky table headers and larger numbers in the summary tiles.
+
 ## 0.0.4 - 2026-12-24
 
 ### What's new
