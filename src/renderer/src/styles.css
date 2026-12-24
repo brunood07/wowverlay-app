@@ -739,15 +739,6 @@ html[data-route='report'] #root {
 .side-top .brand {
   margin-bottom: 12px;
 }
-.side-follow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--muted);
-  cursor: pointer;
-}
 .side-list {
   flex: 1;
   overflow-y: auto;

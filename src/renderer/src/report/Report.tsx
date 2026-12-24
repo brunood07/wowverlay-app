@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Brand } from '../Brand'
 import { BossView } from './BossView'
 import { RunView } from './RunView'
@@ -74,26 +74,33 @@ export function logTime(t: number): string {
   return new Date(t).toLocaleString('pt-BR', { timeZone: 'UTC', dateStyle: 'short', timeStyle: 'short' })
 }
 
-/** Topo da barra lateral: marca, seletor Chefes/Dungeons e "seguir o mais recente". */
-export function SideHeader({
-  switcher,
-  follow,
-  onFollow
-}: {
-  switcher: ReactNode
-  follow: boolean
-  onFollow: (v: boolean) => void
-}) {
+/** Topo da barra lateral: marca e seletor Chefes/Dungeons/Raides. */
+export function SideHeader({ switcher }: { switcher: ReactNode }) {
   return (
     <div className="side-top">
       <Brand subtitle="Relatório" />
       {switcher}
-      <label className="side-follow" title="Seleciona automaticamente o mais recente quando ele terminar">
-        <input type="checkbox" checked={follow} onChange={(e) => onFollow(e.target.checked)} />
-        Seguir o mais recente
-      </label>
     </div>
   )
+}
+
+/**
+ * Seleção da lista lateral: começa no item mais recente e pula para o novo sempre que um aparece
+ * (pull ou run que acabou de terminar). Um clique num item antigo vale até o próximo chegar.
+ * @param hold não mexe na seleção agora (ex.: abrindo um pull vindo de outra tela)
+ */
+export function useLatestSelection(ids: string[], hold = false): [string | null, (id: string) => void] {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const seenLatest = useRef<string | undefined>(undefined)
+  const latest = ids[0]
+  useEffect(() => {
+    if (!latest) return
+    const isNew = latest !== seenLatest.current
+    seenLatest.current = latest
+    if (hold) return
+    if (isNew || !selectedId || !ids.includes(selectedId)) setSelectedId(latest)
+  }, [latest, ids, selectedId, hold])
+  return [selectedId, setSelectedId]
 }
 
 /** "Hoje", "Ontem" ou "ter., 23/12" a partir do tempo do log. */

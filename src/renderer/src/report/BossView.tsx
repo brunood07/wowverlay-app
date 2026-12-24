@@ -10,7 +10,7 @@ import { PerformanceTab } from './PerformanceTab'
 import { PlayersTab } from './PlayersTab'
 import { PrepTab, prepIssues } from './PrepTab'
 import { VerdictCard } from './VerdictCard'
-import { byDay, logTime, SideHeader, Tabs, Tile } from './Report'
+import { byDay, logTime, SideHeader, Tabs, Tile, useLatestSelection } from './Report'
 
 type Tab = 'deaths' | 'performance' | 'mechanics' | 'casts' | 'prep' | 'players' | 'attempts'
 
@@ -25,8 +25,8 @@ export function BossView({
   onFocused?: () => void
 }) {
   const [pulls, setPulls] = useState<PullSummary[]>([])
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [follow, setFollow] = useState(true)
+  const pullIds = useMemo(() => pulls.map((p) => p.id), [pulls])
+  const [selectedId, setSelectedId] = useLatestSelection(pullIds, !!focusId)
   const [report, setReport] = useState<PullReport | null>(null)
   const [breakdown, setBreakdown] = useState<PlayerBreakdown | null>(null)
   const [best, setBest] = useState<PullReport | null>(null)
@@ -37,19 +37,12 @@ export function BossView({
     return window.api.onPullsChanged(setPulls)
   }, [])
 
-  // Veio de um clique na sequência de uma run: abre aquele pull e para de seguir o mais recente
+  // Veio de um clique na sequência de uma run: abre aquele pull (até o próximo pull terminar)
   useEffect(() => {
     if (!focusId || !pulls.some((p) => p.id === focusId)) return
-    setFollow(false)
     setSelectedId(focusId)
     onFocused?.()
   }, [focusId, pulls])
-
-  // "Seguir último pull": seleciona automaticamente o mais recente
-  useEffect(() => {
-    if (pulls.length === 0 || focusId) return
-    if (follow || !selectedId || !pulls.some((p) => p.id === selectedId)) setSelectedId(pulls[0].id)
-  }, [pulls, follow, selectedId])
 
   // Recarrega o detalhe quando a seleção ou a lista muda (pull em andamento evolui)
   useEffect(() => {
@@ -92,15 +85,12 @@ export function BossView({
 
   const days = useMemo(() => byDay(pulls).map((d) => ({ label: d.label, groups: groupByEncounter(d.items) })), [pulls])
 
-  function select(id: string) {
-    setSelectedId(id)
-    setFollow(id === pulls[0]?.id)
-  }
+  const select = setSelectedId
 
   return (
     <div className="report">
       <aside className="report-side">
-        <SideHeader switcher={switcher} follow={follow} onFollow={setFollow} />
+        <SideHeader switcher={switcher} />
         <div className="side-list">
           {pulls.length === 0 && (
             <p className="muted small side-empty">

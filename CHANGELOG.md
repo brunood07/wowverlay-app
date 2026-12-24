@@ -12,6 +12,7 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 - Aba **Preparação** em cada pull: especialização, item level, flask, comida e runa de cada jogador, quem trocou de talentos e quais buffs de raide estavam faltando.
 - Atalho **Ctrl+Shift+H** para mostrar ou ocultar o overlay.
 - Opção **Iniciar com o Windows**, abrindo direto na bandeja.
+- O relatório sempre abre no pull (ou run) mais recente e pula sozinho para o próximo quando ele termina; a opção "Seguir o mais recente" saiu.
 - Limpeza dos combat logs antigos: mostra o tamanho da pasta Logs e manda para a Lixeira os arquivos mais antigos que 7, 14, 30 ou 90 dias, na hora ou ao abrir o app.
 
 ## 0.0.2 - 2026-12-24

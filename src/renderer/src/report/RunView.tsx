@@ -8,7 +8,7 @@ import { DeathsTab } from './DeathsTab'
 import { MechanicsTab } from './MechanicsTab'
 import { PerformanceTab } from './PerformanceTab'
 import { PlayersTab } from './PlayersTab'
-import { byDay, logTime, SideHeader, Tabs, Tile } from './Report'
+import { byDay, logTime, SideHeader, Tabs, Tile, useLatestSelection } from './Report'
 import { SequenceTab } from './SequenceTab'
 
 type Tab = 'sequence' | 'players' | 'performance' | 'deaths' | 'mechanics' | 'casts'
@@ -47,22 +47,17 @@ export function RunView({
   onOpenPull: (pullId: string) => void
 }) {
   const [all, setAll] = useState<RunSummary[]>([])
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [follow, setFollow] = useState(true)
   const [run, setRun] = useState<RunReport | null>(null)
   const [tab, setTab] = useState<Tab>(TEXT[kind].tabs[0])
   const [raidBreakdown, setRaidBreakdown] = useState<PlayerBreakdown | null>(null)
   const runs = useMemo(() => all.filter((r) => kindOf(r) === kind), [all, kind])
+  const runIds = useMemo(() => runs.map((r) => r.id), [runs])
+  const [selectedId, select] = useLatestSelection(runIds)
 
   useEffect(() => {
     void window.api.listRuns().then(setAll)
     return window.api.onRunsChanged(setAll)
   }, [])
-
-  useEffect(() => {
-    if (runs.length === 0) return
-    if (follow || !selectedId || !runs.some((r) => r.id === selectedId)) setSelectedId(runs[0].id)
-  }, [runs, follow, selectedId])
 
   useEffect(() => {
     if (!selectedId) return setRun(null)
@@ -94,10 +89,6 @@ export function RunView({
     [kind, run]
   )
 
-  function select(id: string) {
-    setSelectedId(id)
-    setFollow(id === runs[0]?.id)
-  }
 
   const labels: Record<Tab, string> = {
     sequence: kind === 'raid' ? 'Sequência de chefes' : 'Chefes',
@@ -111,7 +102,7 @@ export function RunView({
   return (
     <div className="report">
       <aside className="report-side">
-        <SideHeader switcher={switcher} follow={follow} onFollow={setFollow} />
+        <SideHeader switcher={switcher} />
         <div className="side-list">
           {runs.length === 0 && <p className="muted small side-empty">{TEXT[kind].empty}</p>}
           {byDay(runs).map((d) => (
