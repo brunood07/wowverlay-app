@@ -6,6 +6,7 @@ Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha
 
 ### Novedades
 - Tarjeta **WoWverlay Pro (próximamente)** en la Configuración, con los planes previstos y la lista de espera en el sitio. Todo lo que existe hoy sigue siendo gratis.
+- Preparación para **WoWverlay Pro**: entrar con Discord, suscribirse y el **resumen automático en el canal de Discord**. Aparece en la Configuración en cuanto el servicio abra; hasta entonces, nada cambia.
 
 ### Detrás de escena
 - Las actualizaciones automáticas ahora vienen de un repositorio público solo de versiones. Para ti no cambia nada: la app sigue actualizándose sola.

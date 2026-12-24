@@ -5,16 +5,17 @@ import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { t } from '../shared/i18n'
 import type { AccountState } from '../shared/types'
-import { AccountClient, type StoredSession } from './accountClient'
+import { AccountClient, accountsOpen, type StoredSession } from './accountClient'
 
 /**
- * Contas ficam escondidas até a API estar no ar. Para testar antes, rode com
- * WOWVERLAY_API_URL=http://127.0.0.1:3000 (ou o endereço da API de testes).
+ * As contas aparecem quando a API diz que estão abertas (GET /features → accounts: true).
+ * Para testar antes, rode com WOWVERLAY_API_URL=<endereço da API> (liga sem perguntar).
  */
-const ACCOUNTS_LAUNCHED = false
 const PRODUCTION_API = 'https://api.wowverlay.brunolabs.tech'
-
-const apiUrl = (process.env.WOWVERLAY_API_URL ?? (ACCOUNTS_LAUNCHED ? PRODUCTION_API : '')).replace(/\/+$/, '')
+const OVERRIDE = process.env.WOWVERLAY_API_URL?.replace(/\/+$/, '')
+const apiUrl = OVERRIDE || PRODUCTION_API
+/** Enquanto fechadas, pergunta de novo a cada 30 min (o app costuma ficar aberto a noite toda) */
+const RECHECK_MS = 30 * 60 * 1000
 const ALLOWED_EXTERNAL = (url: string): boolean =>
   url.startsWith(`${apiUrl}/auth/discord/start?`) || url.startsWith('https://checkout.stripe.com/') || url.startsWith('https://billing.stripe.com/')
 
@@ -58,9 +59,26 @@ main{max-width:420px;padding:32px;text-align:center}h1{font-size:22px;margin:0 0
 
 let client: AccountClient | null = null
 
-/** Cria o cliente (só se contas estiverem ativas). `onChange` avisa as janelas. */
+/**
+ * Liga as contas se: há API de teste (WOWVERLAY_API_URL), já existe sessão salva neste PC,
+ * ou a API diz que estão abertas. Senão, pergunta de novo mais tarde. `onChange` avisa as janelas.
+ */
 export function initAccount(onChange: (state: AccountState) => void): void {
-  if (!apiUrl) return
+  if (OVERRIDE || existsSync(SESSION_FILE())) {
+    enable(onChange)
+    return
+  }
+  const check = async () => {
+    if (client) return
+    if (await accountsOpen(apiUrl)) {
+      enable(onChange)
+      onChange(client!.state())
+    } else setTimeout(() => void check(), RECHECK_MS).unref()
+  }
+  void check()
+}
+
+function enable(onChange: (state: AccountState) => void): void {
   client = new AccountClient({
     apiUrl,
     // Só estes endereços saem daqui para o navegador: o login da nossa API e as páginas do Stripe

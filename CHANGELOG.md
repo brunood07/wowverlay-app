@@ -10,6 +10,7 @@ Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão
 
 ### Novidades
 - Cartão **WoWverlay Pro (em breve)** nas Configurações, com os planos previstos e a lista de espera no site. Tudo o que existe hoje continua grátis.
+- Preparação para o **WoWverlay Pro**: entrar com o Discord, assinar e o **resumo automático no canal do Discord**. Aparece nas Configurações assim que o serviço abrir; até lá, nada muda.
 
 ### Bastidores
 - As atualizações automáticas passam a vir de um repositório público só de releases. Para você nada muda: o app continua se atualizando sozinho.

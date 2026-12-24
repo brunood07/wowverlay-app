@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { AccountClient, type AccountDeps, type StoredSession } from './accountClient'
+import { AccountClient, accountsOpen, type AccountDeps, type StoredSession } from './accountClient'
 
 const API = 'https://api.test'
 const USER = { id: 'u1', discordUsername: 'raidleader', displayName: 'Raid Leader', avatarUrl: 'https://cdn.discordapp.com/avatars/1/a.png', plan: 'free' }
@@ -78,6 +78,17 @@ function makeClient(api: ReturnType<typeof fakeApi>, extra: Partial<AccountDeps>
   })
   return { client, stored: () => stored }
 }
+
+describe('accountsOpen', () => {
+  const reply = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch
+  it('só abre com accounts === true', async () => {
+    expect(await accountsOpen(API, reply({ accounts: true }))).toBe(true)
+    expect(await accountsOpen(API, reply({ accounts: false }))).toBe(false)
+    expect(await accountsOpen(API, reply({ accounts: 'true' }))).toBe(false)
+    expect(await accountsOpen(API, reply({ accounts: true }, 500))).toBe(false)
+    expect(await accountsOpen(API, (async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe(false)
+  })
+})
 
 describe('AccountClient', () => {
   it('login completo: navegador → servidor local → tokens → perfil salvo', async () => {

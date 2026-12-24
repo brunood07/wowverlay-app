@@ -6,6 +6,7 @@ Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`;
 
 ### What's new
 - **WoWverlay Pro (coming soon)** card in Settings, with the planned plans and the waitlist on the website. Everything that exists today stays free.
+- Groundwork for **WoWverlay Pro**: sign in with Discord, subscribe and the **automatic summary in your Discord channel**. It shows up in Settings as soon as the service opens; until then, nothing changes.
 
 ### Behind the scenes
 - Automatic updates now come from a public releases-only repository. Nothing changes for you: the app keeps updating itself.

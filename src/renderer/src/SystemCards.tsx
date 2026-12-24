@@ -50,6 +50,8 @@ export function ProCard() {
   const [accounts, setAccounts] = useState(false)
   useEffect(() => {
     void window.api.getAccount().then((a) => setAccounts(a.enabled))
+    // As contas podem abrir com o app já aberto
+    return window.api.onAccountChanged((a) => setAccounts(a.enabled))
   }, [])
   // Com contas ativas, assinar fica no cartão da conta
   if (accounts) return null

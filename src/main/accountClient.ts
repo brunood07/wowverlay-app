@@ -44,6 +44,18 @@ export class AccountError extends Error {
   }
 }
 
+/** A API abriu as contas ao público? Qualquer falha (offline, resposta estranha) conta como não. */
+export async function accountsOpen(apiUrl: string, fetchImpl: typeof fetch = globalThis.fetch): Promise<boolean> {
+  try {
+    const res = await fetchImpl(`${apiUrl}/features`, { signal: AbortSignal.timeout(8000) })
+    if (!res.ok) return false
+    const body = (await res.json()) as { accounts?: unknown }
+    return body.accounts === true
+  } catch {
+    return false
+  }
+}
+
 export function pkcePair(): { verifier: string; challenge: string } {
   const verifier = randomBytes(32).toString('base64url')
   return { verifier, challenge: createHash('sha256').update(verifier).digest('base64url') }
