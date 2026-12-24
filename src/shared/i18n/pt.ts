@@ -345,6 +345,7 @@ export const pt = {
       title: 'Progresso da noite',
       sub: 'Cada pull na ordem da noite, agrupado por chefe. Clique numa barra para abrir o pull em Chefes.'
     },
+    run: { title: 'Chefes da run', sub: 'Cada pull de chefe na ordem da run. Clique numa barra para abrir o pull em Chefes.' },
     hp: { aria: 'Vida do jogador antes da morte', death: 'morte', hit: 'Golpe', heal: 'Cura' },
     heat: {
       title: 'Quem tomou o quê',

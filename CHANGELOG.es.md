@@ -2,6 +2,14 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.0.6 - 2026-12-25
+
+### Correcciones
+- Espaciado revisado en todo el informe: el texto de introducción, las opciones, los gráficos, las tablas y los títulos de sección de cada pestaña ya no quedan pegados.
+- Tarjetas de gráficos y de la Configuración con espacio entre el título, la explicación y el contenido.
+- Etiquetas dentro de las tablas separadas del texto ("mejor" en la pestaña Intentos) y entre sí (mecánicas principales en la pestaña Jugadores).
+- En las runs de mazmorra, el gráfico de la pestaña Jefes tiene título propio y solo aparece cuando hubo wipe.
+
 ## 0.0.5 - 2026-12-25
 
 ### Novedades

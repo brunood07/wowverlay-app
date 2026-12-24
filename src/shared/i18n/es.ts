@@ -344,6 +344,7 @@ export const es: Dict = {
       title: 'Progreso de la noche',
       sub: 'Cada pull en el orden de la noche, agrupado por jefe. Haz clic en una barra para abrir el pull en Jefes.'
     },
+    run: { title: 'Jefes de la run', sub: 'Cada pull de jefe en el orden de la run. Haz clic en una barra para abrir el pull en Jefes.' },
     hp: { aria: 'Vida del jugador antes de morir', death: 'muerte', hit: 'Golpe', heal: 'Sanación' },
     heat: {
       title: 'Quién recibió qué',

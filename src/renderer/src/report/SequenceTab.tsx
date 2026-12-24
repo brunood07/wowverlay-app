@@ -13,6 +13,7 @@ import { logTime } from './Report'
 export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (pullId: string) => void }) {
   if (run.bosses.length === 0) return <p className="muted">{t('sequence.none')}</p>
   const groups = consecutive(run.bosses)
+  const raid = (run.kind ?? 'dungeon') === 'raid'
   // Para o gráfico: posição de cada pull na noite e o melhor wipe de cada chefe
   const bestWipe = new Map<string, string>()
   for (const g of groups) {
@@ -29,10 +30,11 @@ export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (
 
   return (
     <>
-      {run.bosses.length > 1 && (
+      {/* Só vale a pena com algum wipe: só kills de primeira viram uma fileira de ✓ */}
+      {run.bosses.length > 1 && run.bosses.some((b) => b.result === 'wipe') && (
         <section className="chart-card">
-          <h3>{t('charts.night.title')}</h3>
-          <p className="muted small chart-sub">{t('charts.night.sub')}</p>
+          <h3>{t(raid ? 'charts.night.title' : 'charts.run.title')}</h3>
+          <p className="muted small chart-sub">{t(raid ? 'charts.night.sub' : 'charts.run.sub')}</p>
           <ProgressChart
             groups={chartGroups}
             items={run.bosses.map((p) => ({

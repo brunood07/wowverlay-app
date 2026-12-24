@@ -2,6 +2,14 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.0.6 - 2026-12-25
+
+### Fixes
+- Spacing reviewed across the whole report: the intro text, options, charts, tables and section titles of each tab no longer run into each other.
+- Chart and Settings cards have space between the title, the explanation and the content.
+- Tags inside tables are separated from the text ("best" in the Attempts tab) and from each other (top mechanics in the Players tab).
+- In dungeon runs, the chart in the Bosses tab has its own title and only shows up when there was a wipe.
+
 ## 0.0.5 - 2026-12-25
 
 ### What's new

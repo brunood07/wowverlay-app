@@ -2560,3 +2560,110 @@ code.path {
 .report-main .tabs {
   margin-top: 18px;
 }
+
+/* ======================================================================
+   Espaçamento: um ritmo único entre os blocos de cada aba do relatório
+   (texto de introdução, barra de opções, gráficos, tabelas, seções).
+   ====================================================================== */
+.tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tab-body > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+/* Título de seção: respiro maior acima, a explicação logo abaixo dele */
+.tab-body > .section-h {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.tab-body > .section-h + p {
+  margin-top: -10px;
+}
+/* Texto de introdução e barra de opções */
+.tab-body > p.muted,
+.tab-toolbar p {
+  margin: 0;
+  line-height: 1.55;
+  max-width: 80ch;
+}
+.tab-toolbar {
+  align-items: center;
+}
+.tab-toolbar .chip {
+  white-space: nowrap;
+}
+/* Cartões de gráfico: título, explicação e conteúdo com espaço próprio */
+.chart-card {
+  margin: 0;
+  padding: 16px 18px 14px;
+}
+.chart-card h3 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.chart-card .chart-sub {
+  margin: 4px 0 14px;
+  line-height: 1.5;
+  max-width: 90ch;
+}
+.chart-legend {
+  margin-top: 10px;
+}
+/* Faixas de números dentro das abas */
+.tab-body > .stat-tiles {
+  margin: 0;
+}
+.callout {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  line-height: 1.5;
+}
+/* Verdict e cabeçalho */
+.verdict-points {
+  margin-top: 10px;
+}
+.verdict-points li + li {
+  margin-top: 3px;
+}
+/* Configurações: título do cartão e conteúdo */
+.card > h2:first-child,
+.card > .section-title:first-child {
+  margin: 0 0 12px;
+}
+.card > p.muted.small {
+  line-height: 1.55;
+}
+.widget-group-title {
+  margin: 0 0 10px;
+}
+.theme-label {
+  margin-bottom: 10px;
+}
+.sliders {
+  margin-top: 16px;
+}
+.changelog-head {
+  margin-bottom: 4px;
+}
+/* Recap da morte dentro da tabela */
+.detail-row > td {
+  padding: 12px 14px 14px;
+}
+.recap-chart {
+  margin: 0 0 12px;
+}
+/* Selos dentro de células: separados do texto ao lado e entre si quando quebram linha */
+.rtable td .tag {
+  margin-left: 6px;
+}
+.rtable td .tag:first-child {
+  margin-left: 0;
+}
+.rtable td .pchip {
+  display: inline-block;
+  margin: 2px 6px 2px 0;
+}

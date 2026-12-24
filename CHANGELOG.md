@@ -6,6 +6,14 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.0.6 - 2026-12-25
+
+### Correções
+- Espaçamento revisado em todo o relatório: o texto de introdução, as opções, os gráficos, as tabelas e os títulos de seção de cada aba não ficam mais colados.
+- Cartões de gráfico e das Configurações com espaço entre título, explicação e conteúdo.
+- Selos dentro das tabelas separados do texto ("melhor" na aba Tentativas) e entre si (principais mecânicas na aba Jogadores).
+- Na run de dungeon, o gráfico da aba Chefes tem título próprio e só aparece quando houve wipe.
+
 ## 0.0.5 - 2026-12-25
 
 ### Novidades

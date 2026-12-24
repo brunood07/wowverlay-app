@@ -344,6 +344,7 @@ export const en: Dict = {
       title: 'Progress over the night',
       sub: 'Every pull in night order, grouped by boss. Click a bar to open the pull in Bosses.'
     },
+    run: { title: 'Bosses in the run', sub: 'Every boss pull in run order. Click a bar to open the pull in Bosses.' },
     hp: { aria: 'Player health before death', death: 'death', hit: 'Hit', heal: 'Heal' },
     heat: {
       title: 'Who took what',
