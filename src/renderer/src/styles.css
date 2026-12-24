@@ -2756,3 +2756,35 @@ button.link.danger {
   border-color: transparent;
   color: color-mix(in oklab, #ff6b6b 85%, var(--text));
 }
+
+/* Plano na conta e resumo no Discord */
+.account-plan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--panel-border);
+}
+.discord-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.discord-auto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 0 26px;
+}
+.webhook-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}

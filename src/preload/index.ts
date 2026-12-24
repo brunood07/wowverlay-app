@@ -46,7 +46,16 @@ const api: OverlayApi = {
   cancelSignIn: () => ipcRenderer.invoke('account:cancel'),
   signOut: () => ipcRenderer.invoke('account:sign-out'),
   deleteAccount: () => ipcRenderer.invoke('account:delete'),
-  onAccountChanged: (cb) => subscribe('account:changed', cb)
+  onAccountChanged: (cb) => subscribe('account:changed', cb),
+  refreshAccount: () => ipcRenderer.invoke('account:refresh'),
+  openBilling: (kind, plan) => ipcRenderer.invoke('account:billing', kind, plan),
+  getDiscordWebhook: () => ipcRenderer.invoke('discord:get'),
+  setDiscordWebhook: (url) => ipcRenderer.invoke('discord:set', url),
+  removeDiscordWebhook: () => ipcRenderer.invoke('discord:remove'),
+  testDiscord: () => ipcRenderer.invoke('discord:test'),
+  getDiscordStatus: () => ipcRenderer.invoke('discord:status'),
+  onDiscordStatus: (cb) => subscribe('discord:status', cb),
+  shareToDiscord: (target) => ipcRenderer.invoke('share:discord', target)
 }
 
 contextBridge.exposeInMainWorld('api', api)

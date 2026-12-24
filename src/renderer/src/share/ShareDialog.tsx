@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ShareConfig, ShareTarget } from '../../../shared/types'
 import { applyShareOptions, loadShareData, shareText, type ShareData } from './data'
 import { ShareCard } from './ShareCard'
+import { apiError } from '../DiscordCard'
 
 type Feedback = { ok: boolean; text: string } | null
 
@@ -28,10 +29,29 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
   const [busy, setBusy] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<Feedback>(null)
 
+  // Pro com canal conectado: mostra "Enviar ao Discord"
+  const [discordName, setDiscordName] = useState<string | null>(null)
+
   useEffect(() => {
     void loadShareData(target).then(setRaw)
     void window.api.getConfig().then((c) => setOpts(c.share))
   }, [target.kind, target.id])
+
+  useEffect(() => {
+    void window.api.getAccount().then(async (a) => {
+      if (a.status !== 'signed-in' || (a.user?.plan !== 'pro' && a.user?.plan !== 'guild')) return
+      const r = await window.api.getDiscordWebhook()
+      if (r.ok && r.value.configured) setDiscordName(r.value.name ?? 'Discord')
+    })
+  }, [])
+
+  async function sendDiscord() {
+    setBusy('discord')
+    setFeedback(null)
+    const r = await window.api.shareToDiscord(target)
+    setBusy(null)
+    setFeedback(r.ok ? { ok: true, text: t('share.discordSent', { name: discordName ?? 'Discord' }) } : { ok: false, text: apiError(r.error) })
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -105,6 +125,11 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
               <button onClick={() => void image('save')} disabled={busy !== null}>
                 {busy === 'save' ? t('share.generating') : t('share.savePng')}
               </button>
+              {discordName && (
+                <button className="discord" onClick={() => void sendDiscord()} disabled={busy !== null} title={discordName}>
+                  {busy === 'discord' ? t('share.generating') : t('share.sendDiscord')}
+                </button>
+              )}
             </div>
             {feedback && <p className={feedback.ok ? 'ok' : 'error'}>{feedback.text}</p>}
 

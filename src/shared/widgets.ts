@@ -162,6 +162,11 @@ export function normalizeConfig(stored: any): AppConfig {
       hideNames: stored?.share?.hideNames === true,
       includePrep: stored?.share?.includePrep !== false
     },
+    discordAuto: {
+      enabled: stored?.discordAuto?.enabled === true,
+      pulls: ['all', 'kills', 'none'].includes(stored?.discordAuto?.pulls) ? stored.discordAuto.pulls : 'all',
+      runs: stored?.discordAuto?.runs !== false
+    },
     logCleanup: {
       auto: stored?.logCleanup?.auto === true,
       days: LOG_CLEANUP_DAYS.includes(stored?.logCleanup?.days) ? stored.logCleanup.days : 30
@@ -193,6 +198,7 @@ export function applyPatch(cfg: AppConfig, patch: ConfigPatch): AppConfig {
     ...(typeof patch.overlayEnabled === 'boolean' ? { overlayEnabled: patch.overlayEnabled } : {}),
     logCleanup: { ...cfg.logCleanup, ...patch.logCleanup },
     share: { ...cfg.share, ...patch.share },
+    discordAuto: { ...cfg.discordAuto, ...patch.discordAuto },
     appearance: { ...cfg.appearance, ...patch.appearance },
     widgets
   })

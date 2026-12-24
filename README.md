@@ -31,7 +31,9 @@ npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa 
 
 Ainda escondida: o cartão só aparece quando `ACCOUNTS_LAUNCHED` (em `src/main/account.ts`) for `true`, ou
 rodando com `WOWVERLAY_API_URL` apontando para uma API ([wowverlay-api](../wowverlay-api)). Ex.:
-`WOWVERLAY_API_URL=http://127.0.0.1:3000 npm run dev`. A sessão fica em `account.bin`, criptografada pelo Windows
+`WOWVERLAY_API_URL=http://127.0.0.1:3000 npm run dev`. Com a conta, o cartão mostra **Assinar Pro/Guilda** (checkout do Stripe no navegador) ou **Gerenciar assinatura**
+(portal do cliente), e o cartão **Resumo no Discord** (Pro): o resumo de cada pull/run vai ao canal pela API, que confere
+o plano; o link do webhook fica só no servidor. A sessão fica em `account.bin`, criptografada pelo Windows
 (`safeStorage`); só o token de renovação é salvo.
 
 ### Repositório de releases

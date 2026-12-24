@@ -15,6 +15,9 @@ const ACCOUNTS_LAUNCHED = false
 const PRODUCTION_API = 'https://api.wowverlay.brunolabs.tech'
 
 const apiUrl = (process.env.WOWVERLAY_API_URL ?? (ACCOUNTS_LAUNCHED ? PRODUCTION_API : '')).replace(/\/+$/, '')
+const ALLOWED_EXTERNAL = (url: string): boolean =>
+  url.startsWith(`${apiUrl}/auth/discord/start?`) || url.startsWith('https://checkout.stripe.com/') || url.startsWith('https://billing.stripe.com/')
+
 const SESSION_FILE = (): string => join(app.getPath('userData'), 'account.bin')
 
 /** Sessão salva criptografada pelo Windows (DPAPI): só este usuário, neste PC, consegue ler. */
@@ -60,8 +63,8 @@ export function initAccount(onChange: (state: AccountState) => void): void {
   if (!apiUrl) return
   client = new AccountClient({
     apiUrl,
-    // Só o endereço da API configurada sai daqui para o navegador
-    openExternal: (url) => (url.startsWith(`${apiUrl}/auth/discord/start?`) ? shell.openExternal(url) : Promise.reject(new Error('url'))),
+    // Só estes endereços saem daqui para o navegador: o login da nossa API e as páginas do Stripe
+    openExternal: (url) => (ALLOWED_EXTERNAL(url) ? shell.openExternal(url) : Promise.reject(new Error('url'))),
     loadSession,
     saveSession,
     callbackPage,
@@ -78,4 +81,6 @@ export const accountState = (): AccountState => client?.state() ?? DISABLED
 export const accountSignIn = (): Promise<AccountState> => client?.signIn() ?? Promise.resolve(DISABLED)
 export const accountCancel = (): void => client?.cancel()
 export const accountSignOut = (): Promise<AccountState> => client?.signOut() ?? Promise.resolve(DISABLED)
+export const accountClient = (): AccountClient | null => client
+export const accountRefresh = (): Promise<AccountState> => client?.refreshProfile() ?? Promise.resolve(DISABLED)
 export const accountDelete = (): Promise<AccountState> => client?.deleteAccount() ?? Promise.resolve(DISABLED)

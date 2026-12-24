@@ -5,7 +5,8 @@ import { CombatTracker, parseLine } from '../shared/combatLog'
 import { PullAnalyzer } from '../shared/raidAnalysis'
 import { getLocale, localeFromSystem, setLocale, t } from '../shared/i18n'
 import type { ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
-import { accountCancel, accountDelete, accountSignIn, accountSignOut, accountState, initAccount } from './account'
+import { accountCancel, accountClient, accountDelete, accountRefresh, accountSignIn, accountSignOut, accountState, initAccount } from './account'
+import { createDiscordPoster } from './discordPost'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
 import { loadConfig, updateConfig } from './config'
@@ -41,6 +42,18 @@ let autoCleanupDone = false
 let tracker: CombatTracker | null = null
 /** O analisador vive por toda a execução (o histórico não some ao trocar a pasta). */
 const analyzer = new PullAnalyzer()
+
+// Recurso Pro: resumo no Discord (automático ou pelo diálogo de compartilhar)
+const discordPoster = createDiscordPoster({
+  source: { getPull: (id) => analyzer.get(id), listPulls: () => analyzer.list(), getRun: (id) => analyzer.getRun(id) },
+  client: accountClient,
+  config: loadConfig,
+  renderImage: async (target) => {
+    const image = await renderShareImage(target)
+    return image.isEmpty() ? null : image.toPNG()
+  },
+  onStatus: (status) => broadcast('discord:status', status)
+})
 let sentPullsVersion = -1
 let broadcastTimer: NodeJS.Timeout | null = null
 let editMode = false
@@ -388,6 +401,24 @@ function registerIpc(): void {
   ipcMain.handle('account:cancel', () => accountCancel())
   ipcMain.handle('account:sign-out', () => accountSignOut())
   ipcMain.handle('account:delete', () => accountDelete())
+  ipcMain.handle('account:refresh', () => accountRefresh())
+  ipcMain.handle('account:billing', (_e, kind: unknown, plan: unknown) => {
+    const client = accountClient()
+    if (!client) return { ok: false, error: 'signed_out' }
+    return client.openBilling(kind === 'portal' ? 'portal' : 'checkout', plan === 'guild' ? 'guild' : 'pro')
+  })
+  // Resumo no Discord (Pro)
+  ipcMain.handle('discord:get', () => accountClient()?.getDiscordWebhook() ?? { ok: false, error: 'signed_out' })
+  ipcMain.handle('discord:set', (_e, url: unknown) =>
+    typeof url === 'string' && url.length < 300 ? (accountClient()?.setDiscordWebhook(url) ?? { ok: false, error: 'signed_out' }) : { ok: false, error: 'invalid_url' }
+  )
+  ipcMain.handle('discord:remove', () => accountClient()?.removeDiscordWebhook() ?? { ok: false, error: 'signed_out' })
+  ipcMain.handle('discord:test', () => accountClient()?.postDiscord(t('discordPost.testMessage')) ?? { ok: false, error: 'signed_out' })
+  ipcMain.handle('discord:status', () => discordPoster.lastStatus())
+  ipcMain.handle('share:discord', (_e, target: ShareTarget) => {
+    const label = target.kind === 'pull' ? analyzer.get(target.id)?.encounterName : analyzer.getRun(target.id)?.name
+    return label ? discordPoster.send(target, label) : { ok: false, error: 'not_found' }
+  })
   ipcMain.handle('share:copy-text', (_e, text: string) => clipboard.writeText(text))
   ipcMain.handle('share:image', (_e, target: ShareTarget, action: 'copy' | 'save') => shareImage(target, action))
 
@@ -397,6 +428,13 @@ function registerIpc(): void {
 }
 
 /** Desenha o cartão do pull/run numa janela fora da tela e copia ou salva o PNG. */
+/** Renderiza o cartão de compartilhamento numa janela invisível. */
+function renderShareImage(target: ShareTarget): Promise<Electron.NativeImage> {
+  const win = new BrowserWindow(cardWindowOptions(webPreferences))
+  loadRoute(win, `card?kind=${target.kind}&id=${encodeURIComponent(target.id)}`)
+  return renderCard(win)
+}
+
 async function shareImage(target: ShareTarget, action: 'copy' | 'save'): Promise<ShareImageResult> {
   const name = target.kind === 'pull' ? analyzer.get(target.id)?.encounterName : analyzer.getRun(target.id)?.name
   if (!name) return { ok: false, message: t('main.notFound') }
@@ -414,9 +452,7 @@ async function shareImage(target: ShareTarget, action: 'copy' | 'save'): Promise
     file = res.filePath
   }
   try {
-    const win = new BrowserWindow(cardWindowOptions(webPreferences))
-    loadRoute(win, `card?kind=${target.kind}&id=${encodeURIComponent(target.id)}`)
-    const image = await renderCard(win)
+    const image = await renderShareImage(target)
     if (image.isEmpty()) return { ok: false, message: t('main.emptyImage') }
     if (file) {
       await fsp.writeFile(file, image.toPNG())
@@ -458,11 +494,15 @@ if (!app.requestSingleInstanceLock()) {
     // Histórico de pulls de sessões anteriores
     analyzer.loadHistory(loadPulls(), loadRuns())
     analyzer.loadSpellNames(loadSpellNames())
-    analyzer.onComplete = () => {
+    analyzer.onComplete = (report) => {
       savePulls(analyzer.completed())
       saveSpellNames(analyzer.exportSpellNames())
+      discordPoster.onPullComplete(report)
     }
-    analyzer.onRunComplete = () => saveRuns(analyzer.completedRuns())
+    analyzer.onRunComplete = (run) => {
+      saveRuns(analyzer.completedRuns())
+      discordPoster.onRunComplete(run)
+    }
     registerIpc()
     initAccount((state) => broadcast('account:changed', state))
     tray = new Tray(createTrayIcon())

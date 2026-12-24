@@ -8,7 +8,7 @@
 //  5. guarda só o token de renovação (criptografado pelo Windows, ver account.ts); o de acesso fica na memória
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
-import type { AccountState, AccountUser } from '../shared/types'
+import type { AccountState, AccountUser, ApiResult, DiscordWebhookInfo } from '../shared/types'
 
 export interface StoredSession {
   refreshToken: string
@@ -169,7 +169,53 @@ export class AccountClient {
     return res
   }
 
+  /** Plano pago (assinatura ou cortesia), pelo último perfil conhecido */
+  isPaid(): boolean {
+    const plan = this.session?.user.plan
+    return plan === 'pro' || plan === 'guild'
+  }
+
+  /** Abre o checkout do Stripe (assinar) ou o portal do cliente (gerenciar) no navegador. */
+  async openBilling(kind: 'checkout' | 'portal', plan: 'pro' | 'guild' = 'pro'): Promise<ApiResult> {
+    const r = await this.call<{ url: string }>(kind === 'checkout' ? '/billing/checkout' : '/billing/portal', {
+      method: 'POST',
+      body: JSON.stringify(kind === 'checkout' ? { plan } : {})
+    })
+    if (!r.ok) return r
+    try {
+      await this.deps.openExternal(r.value.url)
+      return { ok: true, value: null }
+    } catch {
+      return { ok: false, error: 'server' }
+    }
+  }
+
+  getDiscordWebhook = (): Promise<ApiResult<DiscordWebhookInfo>> => this.call('/discord/webhook', { method: 'GET' })
+  setDiscordWebhook = (url: string): Promise<ApiResult<DiscordWebhookInfo>> =>
+    this.call('/discord/webhook', { method: 'PUT', body: JSON.stringify({ url }) })
+  removeDiscordWebhook = (): Promise<ApiResult> => this.call('/discord/webhook', { method: 'DELETE' })
+  /** Envia o resumo (texto + PNG) ao webhook do usuário, pela API (que confere o plano) */
+  postDiscord = (content: string, png?: Buffer): Promise<ApiResult> =>
+    this.call('/discord/post', { method: 'POST', body: JSON.stringify({ content, image: png?.toString('base64') }) })
+
   // ---------- internos ----------
+
+  private async call<T>(path: string, init: RequestInit): Promise<ApiResult<T>> {
+    if (!this.session) return { ok: false, error: 'signed_out' }
+    try {
+      const res = await this.authorized(path, init.body ? { ...init, headers: { 'content-type': 'application/json' } } : init)
+      if (res.ok) return { ok: true, value: (res.status === 204 ? null : await res.json()) as T }
+      const body = (await res.json().catch(() => ({}))) as { error?: string }
+      if (res.status === 401) {
+        this.clearLocal('session_expired')
+        return { ok: false, error: 'session_expired' }
+      }
+      return { ok: false, error: typeof body.error === 'string' ? body.error.slice(0, 40) : `http_${res.status}` }
+    } catch (e) {
+      if (e instanceof AccountError && e.code === 'session_expired') this.clearLocal('session_expired')
+      return { ok: false, error: e instanceof AccountError ? e.code : 'network' }
+    }
+  }
 
   private clearLocal(error?: string) {
     this.session = null
@@ -214,7 +260,9 @@ export class AccountClient {
       discordUsername: String(me.discordUsername),
       displayName: me.displayName ? String(me.displayName) : null,
       avatarUrl: typeof me.avatarUrl === 'string' && me.avatarUrl.startsWith('https://cdn.discordapp.com/') ? me.avatarUrl : null,
-      plan: String(me.plan)
+      plan: String(me.plan),
+      compUntil: typeof me.compUntil === 'string' ? me.compUntil : null,
+      hasBilling: me.hasBilling === true
     }
   }
 

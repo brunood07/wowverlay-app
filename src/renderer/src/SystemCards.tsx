@@ -47,6 +47,12 @@ export function SystemCard() {
 
 /** WoWverlay Pro (em breve): leva para a seção do site com os planos e a lista de espera. */
 export function ProCard() {
+  const [accounts, setAccounts] = useState(false)
+  useEffect(() => {
+    void window.api.getAccount().then((a) => setAccounts(a.enabled))
+  }, [])
+  // Com contas ativas, assinar fica no cartão da conta
+  if (accounts) return null
   return (
     <section className="card pro-card">
       <div className="addon-row">

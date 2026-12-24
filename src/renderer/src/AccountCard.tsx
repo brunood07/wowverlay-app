@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { t, tMaybe } from '../../shared/i18n'
+import { formatDate, t, tMaybe } from '../../shared/i18n'
+import { apiError } from './DiscordCard'
 import type { AccountState } from '../../shared/types'
 
 /** Conta WoWverlay (login com Discord). Só aparece quando as contas estão ativas. */
@@ -7,11 +8,32 @@ export function AccountCard() {
   const [account, setAccount] = useState<AccountState | null>(null)
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [billingError, setBillingError] = useState<string | null>(null)
 
   useEffect(() => {
     void window.api.getAccount().then(setAccount)
-    return window.api.onAccountChanged(setAccount)
+    const off = window.api.onAccountChanged(setAccount)
+    // Voltou do navegador (checkout/portal)? Atualiza o plano (no máximo a cada 20 s)
+    let lastRefresh = 0
+    const onFocus = () => {
+      if (Date.now() - lastRefresh < 20_000) return
+      lastRefresh = Date.now()
+      void window.api.refreshAccount()
+    }
+    window.addEventListener('focus', onFocus)
+    return () => {
+      off()
+      window.removeEventListener('focus', onFocus)
+    }
   }, [])
+
+  const billing = async (kind: 'checkout' | 'portal', plan?: 'pro' | 'guild') => {
+    setBillingError(null)
+    setBusy(true)
+    const r = await window.api.openBilling(kind, plan)
+    setBusy(false)
+    if (!r.ok) setBillingError(apiError(r.error))
+  }
 
   if (!account?.enabled) return null
 
@@ -56,6 +78,38 @@ export function AccountCard() {
               )}
             </div>
           </div>
+          <div className="account-plan">
+            {user.plan === 'free' ? (
+              <>
+                <span className="muted small">{t('account.freeHint')}</span>
+                <div className="account-actions">
+                  <button className="primary" disabled={busy} onClick={() => void billing('checkout', 'pro')}>
+                    {t('account.subscribePro')}
+                  </button>
+                  <button disabled={busy} onClick={() => void billing('checkout', 'guild')}>
+                    {t('account.subscribeGuild')}
+                  </button>
+                  <button className="link" onClick={() => void window.api.openPro()}>
+                    {t('account.seePlans')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <span className="muted small">
+                  {user.compUntil ? t('account.compUntil', { date: formatDate(user.compUntil) }) : t('account.thanks')}
+                </span>
+                {user.hasBilling && (
+                  <div className="account-actions">
+                    <button disabled={busy} onClick={() => void billing('portal')}>
+                      {t('account.manage')}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          {billingError && <p className="error small" style={{ margin: '8px 0 0' }}>{billingError}</p>}
           {confirmDelete && (
             <div className="account-confirm">
               <p className="small">{t('account.deleteConfirm')}</p>

@@ -58,8 +58,18 @@ export interface AppConfig {
   logCleanup: LogCleanupConfig
   /** Opções de "Compartilhar" (texto e imagem para o Discord) */
   share: ShareConfig
+  /** Pro: envio automático do resumo ao Discord */
+  discordAuto: DiscordAutoConfig
   appearance: Appearance
   widgets: Record<WidgetId, WidgetConfig>
+}
+
+export interface DiscordAutoConfig {
+  enabled: boolean
+  /** Pulls de chefe: todos (kills e wipes), só kills, ou nenhum */
+  pulls: 'all' | 'kills' | 'none'
+  /** Resumo da run ao fim da dungeon / noite */
+  runs: boolean
 }
 
 export interface ConfigPatch {
@@ -68,6 +78,7 @@ export interface ConfigPatch {
   overlayEnabled?: boolean
   logCleanup?: Partial<LogCleanupConfig>
   share?: Partial<ShareConfig>
+  discordAuto?: Partial<DiscordAutoConfig>
   appearance?: Partial<Appearance>
   widgets?: Partial<Record<WidgetId, WidgetPatch>>
 }
@@ -127,6 +138,26 @@ export interface AccountUser {
   displayName: string | null
   avatarUrl: string | null
   plan: string
+  /** Plano vem de cortesia até esta data (ISO) */
+  compUntil?: string | null
+  /** Já assinou pelo Stripe: o portal do cliente está disponível */
+  hasBilling?: boolean
+}
+
+/** Resultado de uma chamada à API (erro = código curto, traduzido na interface) */
+export type ApiResult<T = null> = { ok: true; value: T } | { ok: false; error: string }
+
+export interface DiscordWebhookInfo {
+  configured: boolean
+  name: string | null
+}
+
+/** Último envio ao Discord (automático ou manual) */
+export interface DiscordPostStatus {
+  at: number
+  ok: boolean
+  error?: string
+  label: string
 }
 
 export interface AccountState {
@@ -526,4 +557,13 @@ export interface OverlayApi {
   signOut(): Promise<AccountState>
   deleteAccount(): Promise<AccountState>
   onAccountChanged(cb: (state: AccountState) => void): () => void
+  refreshAccount(): Promise<AccountState>
+  openBilling(kind: 'checkout' | 'portal', plan?: 'pro' | 'guild'): Promise<ApiResult>
+  getDiscordWebhook(): Promise<ApiResult<DiscordWebhookInfo>>
+  setDiscordWebhook(url: string): Promise<ApiResult<DiscordWebhookInfo>>
+  removeDiscordWebhook(): Promise<ApiResult>
+  testDiscord(): Promise<ApiResult>
+  getDiscordStatus(): Promise<DiscordPostStatus | null>
+  onDiscordStatus(cb: (status: DiscordPostStatus) => void): () => void
+  shareToDiscord(target: ShareTarget): Promise<ApiResult>
 }

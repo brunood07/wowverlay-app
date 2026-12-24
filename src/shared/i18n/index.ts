@@ -90,6 +90,16 @@ export function formatInt(n: number): string {
   return n.toLocaleString(intlTag(), { maximumFractionDigits: 0 })
 }
 
+/** Hora curta (21:14 / 9:14 PM) */
+export function formatTime(ms: number): string {
+  return new Date(ms).toLocaleTimeString(intlTag(), { hour: '2-digit', minute: '2-digit' })
+}
+
+/** Data curta (24/12/2026) */
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(intlTag())
+}
+
 /** Porcentagem com até 1 casa: 34,2% / 34.2% */
 export function formatPct(x: number): string {
   return `${x.toLocaleString(intlTag(), { maximumFractionDigits: 1 })}%`
