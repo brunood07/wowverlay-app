@@ -16,6 +16,15 @@ npm run dist       # gera o instalador Windows em dist/
 npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa o Edge instalado)
 ```
 
+### Lançar uma versão
+
+1. Aumente `version` no `package.json` e faça commit.
+2. `git tag v<versão>` e `git push origin main v<versão>`.
+3. O workflow **Release** (`.github/workflows/release.yml`) compila no Windows, roda testes e typecheck,
+   confere se a tag bate com a versão e anexa `WoWverlay-Setup-<versão>.exe`, `.blockmap` e `latest.yml`
+   na release da tag. Para refazer uma versão existente: Actions › Release › Run workflow, informando a tag.
+4. No site (`../wowverlay-site`): `npm run release` e push.
+
 ### Ícone
 
 A fonte é `resources/icons/icon.svg` (app) e `tray.svg` (bandeja). `npm run icons` gera `build/icon.ico` e

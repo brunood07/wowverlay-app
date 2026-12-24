@@ -1,0 +1,85 @@
+# Compila o instalador Windows e publica na release do GitHub.
+#
+# Automático: ao enviar uma tag de versão
+#   1. aumente "version" no package.json (ex.: 0.0.2) e faça commit
+#   2. git tag v0.0.2 && git push origin main v0.0.2
+#
+# Manual (Actions › Release › Run workflow): recompila uma tag já existente e
+# anexa os arquivos na release dela (útil para refazer uma versão).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag a compilar e publicar (ex.: v0.0.1)'
+        required: true
+
+permissions:
+  contents: write # criar a release e anexar arquivos
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Código da tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Tag confere com a versão do package.json
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne $env:TAG) {
+            Write-Error "A tag $env:TAG não bate com a versão $version do package.json. Ajuste um dos dois."
+            exit 1
+          }
+          "VERSION=$version" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Testes e tipos
+        run: |
+          npm test
+          npm run typecheck
+
+      - name: Instalador
+        run: npm run dist -- --publish never
+
+      - name: Arquivos gerados
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -File | Format-Table Name, Length
+          # O instalador é obrigatório; latest.yml/.blockmap (atualização automática) só existem
+          # a partir das versões com "publish" no package.json
+          if (-not (Test-Path "dist/WoWverlay-Setup-$env:VERSION.exe")) {
+            Write-Error "Instalador dist/WoWverlay-Setup-$env:VERSION.exe não foi gerado."
+            exit 1
+          }
+
+      - name: Publicar na release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: WoWverlay ${{ env.VERSION }}
+          fail_on_unmatched_files: false
+          files: |
+            dist/WoWverlay-Setup-${{ env.VERSION }}.exe
+            dist/WoWverlay-Setup-${{ env.VERSION }}.exe.blockmap
+            dist/latest.yml
