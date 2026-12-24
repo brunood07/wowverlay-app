@@ -30,13 +30,23 @@ jobs:
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
+      - name: Tag existe
+        shell: pwsh
+        run: |
+          $remote = "https://github.com/${{ github.repository }}"
+          if (-not (git ls-remote --tags $remote "refs/tags/$env:TAG")) {
+            $tags = (git ls-remote --tags $remote) -replace '.*refs/tags/', '' -replace '\^\{\}$', '' | Sort-Object -Unique
+            Write-Error "A tag '$env:TAG' não existe. Tags disponíveis: $($tags -join ', ')"
+            exit 1
+          }
+
       - name: Código da tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ env.TAG }}
 
       - name: Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
