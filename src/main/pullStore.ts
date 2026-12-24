@@ -19,7 +19,7 @@ function load<T>(name: string): T[] {
   }
 }
 
-function save(name: string, data: unknown[]): void {
+function save(name: string, data: unknown): void {
   try {
     const p = storePath(name)
     mkdirSync(dirname(p), { recursive: true })
@@ -35,3 +35,16 @@ export const loadPulls = () => load<PullReport>('pulls.json')
 export const savePulls = (pulls: PullReport[]) => save('pulls.json', pulls)
 export const loadRuns = () => load<RunReport>('runs.json')
 export const saveRuns = (runs: RunReport[]) => save('runs.json', runs)
+
+/** Nomes das auras do COMBATANT_INFO (o log só traz o ID), acumulados entre sessões. */
+export function loadSpellNames(): Record<string, string> {
+  try {
+    const p = storePath('spellNames.json')
+    if (!existsSync(p)) return {}
+    const data = JSON.parse(readFileSync(p, 'utf8'))
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {}
+  } catch {
+    return {}
+  }
+}
+export const saveSpellNames = (names: Record<string, string>) => save('spellNames.json', names)

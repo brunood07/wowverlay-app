@@ -31,7 +31,11 @@ const api: OverlayApi = {
   getUpdateStatus: () => ipcRenderer.invoke('update:status'),
   checkForUpdates: () => ipcRenderer.invoke('update:check'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
-  onUpdateStatus: (cb) => subscribe('update:status', cb)
+  onUpdateStatus: (cb) => subscribe('update:status', cb),
+  getLogsInfo: (days) => ipcRenderer.invoke('logs:info', days),
+  cleanupLogs: (days) => ipcRenderer.invoke('logs:cleanup', days),
+  getLaunchAtLogin: () => ipcRenderer.invoke('app:login-get'),
+  setLaunchAtLogin: (enabled) => ipcRenderer.invoke('app:login-set', enabled)
 }
 
 contextBridge.exposeInMainWorld('api', api)

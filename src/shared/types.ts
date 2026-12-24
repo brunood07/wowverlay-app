@@ -50,6 +50,8 @@ export interface AppConfig {
   wowPath: string | null
   /** Overlay visível. Desligado, o log continua sendo lido (relatórios seguem funcionando). */
   overlayEnabled: boolean
+  /** Limpeza dos combat logs antigos (vão para a Lixeira) */
+  logCleanup: LogCleanupConfig
   appearance: Appearance
   widgets: Record<WidgetId, WidgetConfig>
 }
@@ -57,8 +59,37 @@ export interface AppConfig {
 export interface ConfigPatch {
   wowPath?: string | null
   overlayEnabled?: boolean
+  logCleanup?: Partial<LogCleanupConfig>
   appearance?: Partial<Appearance>
   widgets?: Partial<Record<WidgetId, WidgetPatch>>
+}
+
+export interface LogCleanupConfig {
+  /** Limpa sozinho ao abrir o app */
+  auto: boolean
+  /** Idade mínima, em dias, dos arquivos levados à Lixeira */
+  days: number
+}
+
+export interface LogsInfo {
+  files: number
+  totalBytes: number
+  /** Arquivos que a limpeza com `days` levaria */
+  oldFiles: number
+  oldBytes: number
+  days: number
+}
+
+export interface LogsCleanupResult {
+  removed: number
+  bytes: number
+  failed: number
+}
+
+export interface LaunchAtLogin {
+  /** Só no app instalado */
+  available: boolean
+  enabled: boolean
 }
 
 export interface AppState {
@@ -289,7 +320,39 @@ export interface StatsBlock {
   performance?: PlayerPerformance[]
 }
 
-export interface PullReport extends PullSummary, StatsBlock {}
+/** Jogador no início do pull (COMBATANT_INFO). */
+export interface Combatant {
+  guid: string
+  name: string
+  specId: number
+  /** Item level médio do equipamento (16 slots, arma de duas mãos conta 2x) */
+  ilvl: number | null
+  /** Talentos diferentes do pull anterior do mesmo jogador */
+  talentsChanged: boolean
+  /** Auras ativas no pull: [spellId, nome (null se o log ainda não mostrou)] */
+  auras: [number, string | null][]
+}
+
+export interface TimelineMark {
+  kind: 'lust' | 'raidcd' | 'bres'
+  /** ms desde o início do pull */
+  offsetMs: number
+  name: string
+  ability: string
+  target?: string
+}
+
+export interface PullTimeline {
+  /** Amostras da vida do chefe: [ms desde o início, % de vida] */
+  bossHp: [number, number][]
+  marks: TimelineMark[]
+}
+
+export interface PullReport extends PullSummary, StatsBlock {
+  /** Ausentes em pulls salvos antes da 0.0.3 */
+  combatants?: Combatant[]
+  timeline?: PullTimeline
+}
 
 // ---------- Run de dungeon ----------
 
@@ -398,4 +461,8 @@ export interface OverlayApi {
   checkForUpdates(): Promise<void>
   installUpdate(): Promise<void>
   onUpdateStatus(cb: (status: UpdateStatus) => void): () => void
+  getLogsInfo(days: number): Promise<LogsInfo | null>
+  cleanupLogs(days: number): Promise<LogsCleanupResult | null>
+  getLaunchAtLogin(): Promise<LaunchAtLogin>
+  setLaunchAtLogin(enabled: boolean): Promise<LaunchAtLogin>
 }

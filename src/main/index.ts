@@ -7,7 +7,8 @@ import type { ConfigPatch } from '../shared/types'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
 import { loadConfig, updateConfig } from './config'
-import { loadPulls, loadRuns, savePulls, saveRuns } from './pullStore'
+import { cleanupLogs, logsInfo } from './logFiles'
+import { loadPulls, loadRuns, loadSpellNames, savePulls, saveRuns, saveSpellNames } from './pullStore'
 import { checkForUpdates, installUpdate, startUpdater, updateStatus } from './updater'
 import { DEFAULT_WOW_PATH, validateWowPath } from './wow'
 
@@ -18,6 +19,9 @@ app.setPath('userData', join(app.getPath('appData'), 'wow-overlay'))
 if (process.platform === 'win32') app.setAppUserModelId('dev.local.wow-overlay')
 
 const EDIT_SHORTCUT = 'CommandOrControl+Shift+O'
+const OVERLAY_SHORTCUT = 'CommandOrControl+Shift+H'
+/** Argumento da entrada "iniciar com o Windows" (abre direto na bandeja). */
+const AUTOSTART_ARG = '--autostart'
 /** Intervalo mínimo entre envios para a tela quando chegam linhas novas. */
 const PUSH_THROTTLE_MS = 100
 /** Atualização periódica (duração do combate, estado "ao vivo", status do log). */
@@ -28,6 +32,8 @@ let reportWin: BrowserWindow | null = null
 let overlayWin: BrowserWindow | null = null
 let tray: Tray | null = null
 let watcher: CombatLogWatcher | null = null
+let logsDir: string | null = null
+let autoCleanupDone = false
 let tracker: CombatTracker | null = null
 /** O analisador vive por toda a execução (o histórico não some ao trocar a pasta). */
 const analyzer = new PullAnalyzer()
@@ -154,10 +160,11 @@ function setEditMode(enabled: boolean): void {
 
 // ---------- Leitura do combat log ----------
 
-function startTracking(logsDir: string): void {
+function startTracking(dir: string): void {
   stopTracking()
+  logsDir = dir
   tracker = new CombatTracker()
-  watcher = new CombatLogWatcher(logsDir)
+  watcher = new CombatLogWatcher(dir)
   watcher.on('lines', (lines: string[]) => {
     for (const l of lines) {
       const ev = parseLine(l)
@@ -169,6 +176,23 @@ function startTracking(logsDir: string): void {
   })
   watcher.start()
   broadcastTimer = setInterval(push, TICK_MS)
+  void autoCleanup()
+}
+
+/** Limpeza automática dos logs antigos, uma vez por execução (se ligada). */
+async function autoCleanup(): Promise<void> {
+  const { logCleanup } = loadConfig()
+  if (autoCleanupDone || !logCleanup.auto || !logsDir) return
+  autoCleanupDone = true
+  const r = await cleanupLogs(logsDir, logCleanup.days, watcher?.status().file ?? null)
+  if (r.removed > 0) console.log(`[wow-overlay] ${r.removed} logs antigos movidos para a Lixeira`)
+}
+
+function launchAtLogin() {
+  return {
+    available: app.isPackaged,
+    enabled: app.isPackaged && app.getLoginItemSettings({ args: [AUTOSTART_ARG] }).openAtLogin
+  }
 }
 
 let pushTimer: NodeJS.Timeout | null = null
@@ -227,7 +251,7 @@ function refreshTrayMenu(): void {
           ]
         : []),
       {
-        label: 'Mostrar overlay',
+        label: 'Mostrar overlay (Ctrl+Shift+H)',
         type: 'checkbox' as const,
         checked: loadConfig().overlayEnabled,
         enabled: watcher !== null,
@@ -307,6 +331,19 @@ function registerIpc(): void {
   ipcMain.handle('runs:get', (_e, id: string) => analyzer.getRun(id))
   ipcMain.handle('app:open-report', () => openReportWindow())
 
+  ipcMain.handle('logs:info', (_e, days: number) =>
+    logsDir ? logsInfo(logsDir, days, watcher?.status().file ?? null) : null
+  )
+  ipcMain.handle('logs:cleanup', (_e, days: number) =>
+    logsDir ? cleanupLogs(logsDir, days, watcher?.status().file ?? null) : null
+  )
+  ipcMain.handle('app:login-get', () => launchAtLogin())
+  ipcMain.handle('app:login-set', (_e, enabled: boolean) => {
+    // No dev registraria o electron.exe: só no app instalado
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: enabled, args: [AUTOSTART_ARG] })
+    return launchAtLogin()
+  })
+
   ipcMain.handle('update:status', () => updateStatus())
   ipcMain.handle('update:check', () => checkForUpdates())
   ipcMain.handle('update:install', () => installUpdate())
@@ -337,7 +374,11 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     // Histórico de pulls de sessões anteriores
     analyzer.loadHistory(loadPulls(), loadRuns())
-    analyzer.onComplete = () => savePulls(analyzer.completed())
+    analyzer.loadSpellNames(loadSpellNames())
+    analyzer.onComplete = () => {
+      savePulls(analyzer.completed())
+      saveSpellNames(analyzer.exportSpellNames())
+    }
     analyzer.onRunComplete = () => saveRuns(analyzer.completedRuns())
     registerIpc()
     tray = new Tray(createTrayIcon())
@@ -349,6 +390,9 @@ if (!app.requestSingleInstanceLock()) {
     if (!globalShortcut.register(EDIT_SHORTCUT, () => overlayWin && setEditMode(!editMode))) {
       // ASCII de propósito: o console do Windows (cp850) corrompe acentos
       console.warn(`[wow-overlay] Atalho ${EDIT_SHORTCUT} indisponivel (em uso por outro programa?)`)
+    }
+    if (!globalShortcut.register(OVERLAY_SHORTCUT, () => watcher && setOverlayEnabled(!loadConfig().overlayEnabled))) {
+      console.warn(`[wow-overlay] Atalho ${OVERLAY_SHORTCUT} indisponivel (em uso por outro programa?)`)
     }
 
     const { wowPath } = loadConfig()

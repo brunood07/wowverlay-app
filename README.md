@@ -82,6 +82,10 @@ de encontros de chefe (`ENCOUNTER_START` → `ENCOUNTER_END`). Abra pelo ícone 
 | Mecânicas | dano recebido por habilidade: quantos jogadores atingidos, por jogador, mortes causadas; debuffs aplicados por inimigos |
 | Casts | magias de inimigos com conjuração: iniciadas, interrompidas (e por quem) e as que passaram |
 | Tentativas | histórico do chefe: resultado, % de vida no wipe, melhor tentativa, 1ª morte recorrente |
+| Preparação | `COMBATANT_INFO` do início do pull: especialização, item level, flask/comida/runa, troca de talentos e buffs de raide faltando |
+
+No topo de cada pull ficam o **veredito** ("Por que wipou?", `src/shared/verdict.ts`) e a **linha do tempo**
+(vida do chefe, mortes, lust, CDs de raide e b-res, com a melhor tentativa por baixo).
 
 | Jogadores | por chefe (todas as tentativas): mortes, 1ª morte, mortes sem defensivo, kicks e acertos em mecânicas evitáveis |
 

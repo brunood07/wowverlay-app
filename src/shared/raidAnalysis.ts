@@ -1,7 +1,9 @@
 import { aggregatePlayers } from './aggregate'
 import { parseLine, shortName, splitCsv, type LogEvent } from './combatLog'
-import { DEFENSIVE_IDS } from './notableSpells'
+import { parseCombatantInfo } from './combatantInfo'
+import { DEFENSIVE_IDS, NOTABLE_SPELLS } from './notableSpells'
 import type {
+  Combatant,
   DebuffStat,
   EnemyCastStat,
   MechanicStat,
@@ -16,7 +18,8 @@ import type {
   RunReport,
   RunResult,
   RunSummary,
-  StatsBlock
+  StatsBlock,
+  TimelineMark
 } from './types'
 
 /**
@@ -41,6 +44,8 @@ const DEFENSIVE_WINDOW_MS = 30000
 const RECAP_BUFFER = 40
 const MAX_REPORTS = 200
 const MAX_RUNS = 50
+/** Intervalo mínimo entre amostras da vida do chefe na linha do tempo. */
+const HP_SAMPLE_MS = 1000
 /** Sem dano envolvendo o grupo por esse tempo, termina um "pull" de trash. */
 const COMBAT_GAP_MS = 6000
 /** Sair da instância (ex.: correr de fantasma) e voltar dentro desse tempo continua a mesma run. */
@@ -241,6 +246,10 @@ interface PullState {
   groupSize: number
   attempt: number
   acc: StatsAcc
+  /** COMBATANT_INFO do início do pull */
+  combatants: Map<string, { specId: number; ilvl: number | null; talentsChanged: boolean; auraIds: number[] }>
+  bossHp: [number, number][]
+  marks: TimelineMark[]
 }
 
 interface RunState {
@@ -274,6 +283,11 @@ export class PullAnalyzer {
   private playerHp = new Map<string, number>()
   private meGuid: string | null = null
   private interruptible = new Set<string>()
+  /** Nomes de magias vistos em auras (o COMBATANT_INFO só traz o ID) */
+  private spellNames = new Map<number, string>()
+  /** IDs de auras que já apareceram em algum COMBATANT_INFO (só esses nomes são salvos) */
+  private combatantAuraIds = new Set<number>()
+  private lastTalents = new Map<string, string>()
   private pull: PullState | null = null
   private run: RunState | null = null
   private reports: PullReport[] = []
@@ -326,6 +340,18 @@ export class PullAnalyzer {
         if (this.active().length) this.onCastSuccess(ev, f)
         return
       }
+      case 'SPELL_AURA_APPLIED': {
+        const f = splitCsv(ev.body)
+        // Nomes valem mesmo fora de combate (comida e flask costumam ser usados antes do pull)
+        const id = Number(f[9])
+        if (id > 0 && f[10] && f[10] !== 'nil') this.spellNames.set(id, f[10])
+        if (this.active().length) this.onAuraApplied(ev, f)
+        return
+      }
+      case 'COMBATANT_INFO':
+        return this.onCombatantInfo(ev)
+      case 'SPELL_RESURRECT':
+        return this.onResurrect(ev, splitCsv(ev.body))
     }
     if (this.active().length === 0) return
 
@@ -334,8 +360,6 @@ export class PullAnalyzer {
         return this.onCastStart(splitCsv(ev.body))
       case 'SPELL_INTERRUPT':
         return this.onInterrupt(splitCsv(ev.body))
-      case 'SPELL_AURA_APPLIED':
-        return this.onAuraApplied(ev, splitCsv(ev.body))
       case 'UNIT_DIED':
         return this.onUnitDied(ev, splitCsv(ev.body))
       case 'SPELL_ABSORBED':
@@ -419,7 +443,10 @@ export class PullAnalyzer {
       difficultyId,
       groupSize: num(f[4]),
       attempt,
-      acc: new StatsAcc(ev.time)
+      acc: new StatsAcc(ev.time),
+      combatants: new Map(),
+      bossHp: [],
+      marks: []
     }
     this.version++
   }
@@ -573,7 +600,7 @@ export class PullAnalyzer {
     const dstFlags = hex(f[7])
     for (const a of accs) a.touch(ev.time)
 
-    if (adv) this.trackHp(f, p, srcFlags, dstFlags)
+    if (adv) this.trackHp(f, p, srcFlags, dstFlags, ev.time)
     this.notePlayers(f, srcFlags, dstFlags, accs)
 
     // Grupo (inclui pets) batendo em inimigo, ou inimigo batendo no grupo = em combate
@@ -622,7 +649,7 @@ export class PullAnalyzer {
     const s = adv ? p + this.advancedCount : p
     const amount = num(f[s])
     const overheal = num(f[s + (f.length - s >= 5 ? 2 : 1)])
-    if (adv) this.trackHp(f, p, hex(f[3]), dstFlags)
+    if (adv) this.trackHp(f, p, hex(f[3]), dstFlags, ev.time)
     if (f[9] === '6262') this.pushDefensive(f[5], ev.time, f[9], f[10])
     const effective = Math.max(0, amount - overheal)
     const healer = this.resolveSource(f, adv, p, hex(f[3]))
@@ -691,6 +718,35 @@ export class PullAnalyzer {
     }
   }
 
+  private onCombatantInfo(ev: LogEvent): void {
+    if (!this.pull) return
+    const c = parseCombatantInfo(ev.body)
+    if (!c) return
+    const prev = this.lastTalents.get(c.guid)
+    this.lastTalents.set(c.guid, c.talentHash)
+    for (const id of c.auraIds) this.combatantAuraIds.add(id)
+    this.pull.combatants.set(c.guid, {
+      specId: c.specId,
+      ilvl: c.ilvl,
+      talentsChanged: prev !== undefined && prev !== c.talentHash,
+      auraIds: c.auraIds
+    })
+  }
+
+  /** Ressurreição durante um pull de chefe = b-res. */
+  private onResurrect(ev: LogEvent, f: string[]): void {
+    if (!this.pull || !isGroupPlayer(hex(f[3]))) return
+    this.noteName(f[1], f[2])
+    this.noteName(f[5], f[6])
+    this.pull.marks.push({
+      kind: 'bres',
+      offsetMs: Math.max(0, ev.time - this.pull.acc.start),
+      name: this.nameOf(f[1]),
+      ability: f[10] || '?',
+      target: this.nameOf(f[5])
+    })
+  }
+
   private onCastStart(f: string[]): void {
     if (!isHostileNpc(hex(f[3]))) return
     for (const a of this.active()) a.cast(f[9], f[10], f[2]).started++
@@ -698,6 +754,15 @@ export class PullAnalyzer {
 
   private onCastSuccess(ev: LogEvent, f: string[]): void {
     const srcFlags = hex(f[3])
+    const notable = NOTABLE_SPELLS.get(Number(f[9]))
+    if (notable && this.pull && isGroupPlayer(srcFlags) && this.noteName(f[1], f[2])) {
+      this.pull.marks.push({
+        kind: notable,
+        offsetMs: Math.max(0, ev.time - this.pull.acc.start),
+        name: this.nameOf(f[1]),
+        ability: f[10] || '?'
+      })
+    }
     if (isGroupPlayer(srcFlags) && DEFENSIVE_IDS.has(Number(f[9]))) {
       this.pushDefensive(f[1], ev.time, f[9], f[10])
     } else if (isHostileNpc(srcFlags)) {
@@ -762,7 +827,7 @@ export class PullAnalyzer {
   // ---------- Helpers ----------
 
   /** Bloco avançado: [infoGUID, ownerGUID, currentHP, maxHP, ...] — descreve a fonte OU o alvo. */
-  private trackHp(f: string[], p: number, srcFlags: number, dstFlags: number): void {
+  private trackHp(f: string[], p: number, srcFlags: number, dstFlags: number, time: number): void {
     const info = f[p]
     const hp = num(f[p + 2])
     const max = num(f[p + 3])
@@ -778,7 +843,18 @@ export class PullAnalyzer {
     } else return
 
     if (isGroupPlayer(flags)) this.playerHp.set(info, Math.round((hp / max) * 1000) / 10)
-    else if (isHostileNpc(flags) && this.pull) this.pull.acc.trackBoss(info, name, hp, max)
+    else if (isHostileNpc(flags) && this.pull) {
+      const pull = this.pull
+      const before = pull.acc.boss?.guid
+      pull.acc.trackBoss(info, name, hp, max)
+      const boss = pull.acc.boss
+      if (!boss || boss.guid !== info) return
+      // Trocou de "chefe" (apareceu unidade com mais vida): as amostras anteriores eram de outra unidade
+      if (before !== undefined && before !== info) pull.bossHp = []
+      const offset = Math.max(0, time - pull.acc.start)
+      const last = pull.bossHp[pull.bossHp.length - 1]
+      if (!last || offset - last[0] >= HP_SAMPLE_MS) pull.bossHp.push([offset, Math.round((hp / max) * 1000) / 10])
+    }
   }
 
   /** Quem recebe o crédito: o jogador, ou o dono do pet/guardião. */
@@ -855,7 +931,21 @@ export class PullAnalyzer {
       firstDeath: first ? { name: first.name, ability: first.ability, offsetMs: first.offsetMs } : null,
       topMechanic: top ? { ability: top.ability, players: top.players.length } : null,
       missedInterrupts: missed(block.casts),
-      ...block
+      ...block,
+      combatants: [...pull.combatants].map(
+        ([guid, c]): Combatant => ({
+          guid,
+          name: this.nameOf(guid),
+          specId: c.specId,
+          ilvl: c.ilvl,
+          talentsChanged: c.talentsChanged,
+          auras: c.auraIds.map((id) => [id, this.spellNames.get(id) ?? null])
+        })
+      ),
+      timeline: {
+        bossHp: endSample(pull.bossHp, pull.acc.end - pull.acc.start, result === 'kill' ? 0 : boss ? (boss.hp / boss.maxHp) * 100 : null),
+        marks: [...pull.marks]
+      }
     }
   }
 
@@ -891,7 +981,27 @@ export class PullAnalyzer {
 
   private refreshPull(r: PullReport): PullReport {
     const casts = this.refreshCasts(r.casts)
-    return { ...r, casts, missedInterrupts: missed(casts) }
+    // Nomes de auras que o log só mostrou depois (ou que vieram de sessões anteriores)
+    const combatants = r.combatants?.map((c) => ({
+      ...c,
+      auras: c.auras.map(([id, name]): [number, string | null] => [id, name ?? this.spellNames.get(id) ?? null])
+    }))
+    return { ...r, casts, missedInterrupts: missed(casts), ...(combatants ? { combatants } : {}) }
+  }
+
+  /** Nomes das auras de COMBATANT_INFO, para salvar entre sessões. */
+  exportSpellNames(): Record<string, string> {
+    const out: Record<string, string> = {}
+    for (const id of this.combatantAuraIds) {
+      const name = this.spellNames.get(id)
+      if (name) out[id] = name
+    }
+    return out
+  }
+
+  loadSpellNames(names: Record<string, string>): void {
+    for (const [id, name] of Object.entries(names)) if (!this.spellNames.has(Number(id))) this.spellNames.set(Number(id), name)
+    for (const r of this.reports) for (const c of r.combatants ?? []) for (const [id] of c.auras) this.combatantAuraIds.add(id)
   }
 
   private refreshRun(r: RunReport): RunReport {
@@ -908,6 +1018,17 @@ function upsert<T extends { id: string; startedAt: number }>(list: T[], item: T,
     list.sort((a, b) => a.startedAt - b.startedAt)
   }
   while (list.length > max) list.shift()
+}
+
+/** Fecha a curva de vida do chefe no fim do pull (0% no kill). */
+function endSample(samples: [number, number][], endMs: number, endPct: number | null): [number, number][] {
+  const out = [...samples]
+  const last = out[out.length - 1]
+  if (endPct === null) return out
+  const end: [number, number] = [Math.max(0, endMs), Math.round(endPct * 10) / 10]
+  if (last && end[0] <= last[0]) out[out.length - 1] = [last[0], end[1]]
+  else out.push(end)
+  return out
 }
 
 function summaryOfPull(r: PullReport): PullSummary {

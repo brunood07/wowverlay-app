@@ -149,6 +149,9 @@ const clamp = (v: unknown, min: number, max: number, fallback: number): number =
 
 /** Converte qualquer JSON salvo (inclusive versões antigas) numa config completa e válida. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+/** Opções de idade da limpeza de logs, em dias. */
+export const LOG_CLEANUP_DAYS = [7, 14, 30, 90]
+
 export function normalizeConfig(stored: any): AppConfig {
   const widgets = {} as Record<WidgetId, WidgetConfig>
   for (const id of WIDGET_IDS) {
@@ -171,6 +174,10 @@ export function normalizeConfig(stored: any): AppConfig {
   return {
     wowPath: typeof stored?.wowPath === 'string' ? stored.wowPath : null,
     overlayEnabled: typeof stored?.overlayEnabled === 'boolean' ? stored.overlayEnabled : true,
+    logCleanup: {
+      auto: stored?.logCleanup?.auto === true,
+      days: LOG_CLEANUP_DAYS.includes(stored?.logCleanup?.days) ? stored.logCleanup.days : 30
+    },
     appearance: {
       scale: clamp(stored?.appearance?.scale, 0.7, 1.5, DEFAULT_APPEARANCE.scale),
       opacity: clamp(stored?.appearance?.opacity, 0.3, 1, DEFAULT_APPEARANCE.opacity),
@@ -195,6 +202,7 @@ export function applyPatch(cfg: AppConfig, patch: ConfigPatch): AppConfig {
     ...cfg,
     ...('wowPath' in patch ? { wowPath: patch.wowPath } : {}),
     ...(typeof patch.overlayEnabled === 'boolean' ? { overlayEnabled: patch.overlayEnabled } : {}),
+    logCleanup: { ...cfg.logCleanup, ...patch.logCleanup },
     appearance: { ...cfg.appearance, ...patch.appearance },
     widgets
   })

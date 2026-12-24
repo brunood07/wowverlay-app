@@ -14,6 +14,7 @@ import type {
 import { FIGHT_EVENT_KINDS, WIDGET_IDS } from '../../shared/types'
 import { COLUMN_LABEL, DEFAULT_WIDGETS, FIGHT_EVENT_LABEL, ROW_OPTIONS, WIDGET_META } from '../../shared/widgets'
 import { Brand } from './Brand'
+import { LogsCard, SystemCard } from './SystemCards'
 import { UpdatesTab } from './UpdatesTab'
 import { Tabs } from './report/Report'
 
@@ -182,7 +183,8 @@ export function Settings() {
               Ative <b>Advanced Combat Logging</b> em Opções › Rede (melhora a atribuição de pets).
             </li>
             <li>
-              <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> alterna o modo de edição para mover os widgets.
+              <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> alterna o modo de edição para mover os widgets;{' '}
+              <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> mostra ou oculta o overlay.
             </li>
           </ul>
         </details>
@@ -195,6 +197,10 @@ export function Settings() {
           onInstalled={() => void validate(path)}
         />
       )}
+
+      {running && <LogsCard config={config} update={update} />}
+
+      <SystemCard />
 
       {running && <Diagnostics status={status} />}
         </>

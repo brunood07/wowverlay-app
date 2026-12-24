@@ -4,6 +4,16 @@ Cada versão começa com `## <versão> - <data>`. O app mostra este arquivo na a
 workflow de release usa a seção da versão como descrição da release no GitHub (é o texto que o app
 exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens.
 
+## 0.0.3 - 2026-12-24
+
+### Novidades
+- **Por que wipou?**: no topo de cada pull, um resumo do que decidiu a tentativa (quando o pull desmoronou, a 1ª morte, a mecânica que mais matou, mortes sem defensivo, kicks perdidos e comparação com a melhor tentativa).
+- **Linha do tempo do pull**: vida do chefe ao longo da luta, com mortes, lust, CDs de raide e b-res marcados, e a curva da melhor tentativa por baixo para comparar.
+- Aba **Preparação** em cada pull: especialização, item level, flask, comida e runa de cada jogador, quem trocou de talentos e quais buffs de raide estavam faltando.
+- Atalho **Ctrl+Shift+H** para mostrar ou ocultar o overlay.
+- Opção **Iniciar com o Windows**, abrindo direto na bandeja.
+- Limpeza dos combat logs antigos: mostra o tamanho da pasta Logs e manda para a Lixeira os arquivos mais antigos que 7, 14, 30 ou 90 dias, na hora ou ao abrir o app.
+
 ## 0.0.2 - 2026-12-24
 
 ### Novidades

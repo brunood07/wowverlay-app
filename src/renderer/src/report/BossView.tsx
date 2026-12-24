@@ -8,9 +8,11 @@ import { DeathsTab } from './DeathsTab'
 import { MechanicsTab } from './MechanicsTab'
 import { PerformanceTab } from './PerformanceTab'
 import { PlayersTab } from './PlayersTab'
+import { PrepTab, prepIssues } from './PrepTab'
+import { VerdictCard } from './VerdictCard'
 import { byDay, logTime, SideHeader, Tabs, Tile } from './Report'
 
-type Tab = 'deaths' | 'performance' | 'mechanics' | 'casts' | 'players' | 'attempts'
+type Tab = 'deaths' | 'performance' | 'mechanics' | 'casts' | 'prep' | 'players' | 'attempts'
 
 export function BossView({
   switcher,
@@ -27,6 +29,7 @@ export function BossView({
   const [follow, setFollow] = useState(true)
   const [report, setReport] = useState<PullReport | null>(null)
   const [breakdown, setBreakdown] = useState<PlayerBreakdown | null>(null)
+  const [best, setBest] = useState<PullReport | null>(null)
   const [tab, setTab] = useState<Tab>('deaths')
 
   useEffect(() => {
@@ -68,6 +71,24 @@ export function BossView({
       alive = false
     }
   }, [report?.encounterId, report?.difficultyId, tab, pulls])
+
+  const attempts = useMemo(
+    () => (report ? pulls.filter((p) => p.encounterId === report.encounterId && p.difficultyId === report.difficultyId) : []),
+    [pulls, report?.encounterId, report?.difficultyId]
+  )
+  // Melhor tentativa (menor vida do chefe), para comparar a curva na linha do tempo
+  const bestId = useMemo(() => {
+    const wipes = attempts.filter((p) => p.id !== report?.id && p.result === 'wipe' && p.bossHpPct !== null)
+    return wipes.sort((a, b) => a.bossHpPct! - b.bossHpPct!)[0]?.id ?? null
+  }, [attempts, report?.id])
+  useEffect(() => {
+    if (!bestId || report?.result === 'kill') return setBest(null)
+    let alive = true
+    void window.api.getPull(bestId).then((r) => alive && setBest(r))
+    return () => {
+      alive = false
+    }
+  }, [bestId, report?.result])
 
   const days = useMemo(() => byDay(pulls).map((d) => ({ label: d.label, groups: groupByEncounter(d.items) })), [pulls])
 
@@ -140,6 +161,7 @@ export function BossView({
         ) : (
           <>
             <PullHeader report={report} />
+            <VerdictCard report={report} attempts={attempts} best={best} />
             <Tabs
               active={tab}
               onChange={setTab}
@@ -148,6 +170,7 @@ export function BossView({
                 { id: 'performance', label: 'Dano e cura' },
                 { id: 'mechanics', label: 'Mecânicas' },
                 { id: 'casts', label: 'Casts', count: report.missedInterrupts, bad: true },
+                { id: 'prep', label: 'Preparação', count: prepIssues(report.combatants), bad: true },
                 { id: 'players', label: 'Jogadores' },
                 { id: 'attempts', label: 'Tentativas' }
               ]}
@@ -159,10 +182,11 @@ export function BossView({
               )}
               {tab === 'mechanics' && <MechanicsTab block={report} />}
               {tab === 'casts' && <CastsTab block={report} />}
+              {tab === 'prep' && <PrepTab combatants={report.combatants} />}
               {tab === 'players' && <PlayersTab breakdown={breakdown} scope="boss" />}
               {tab === 'attempts' && (
                 <AttemptsTab
-                  pulls={pulls.filter((p) => p.encounterId === report.encounterId && p.difficultyId === report.difficultyId)}
+                  pulls={attempts}
                   selectedId={report.id}
                   onSelect={select}
                 />

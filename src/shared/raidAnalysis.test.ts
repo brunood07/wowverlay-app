@@ -352,3 +352,59 @@ describe('runs de dungeon', () => {
     expect(a.listRuns().map((r) => r.name)).toEqual(['Scarlet Monastery'])
   })
 })
+
+describe('preparação e linha do tempo do pull', () => {
+  const info = (guid: string, spec: number, talents: string, auras: string) =>
+    `COMBATANT_INFO,${guid},1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,${spec},[${talents}],(0,0,0,0),[],[${auras}],0,0,0,0`
+
+  it('guarda especialização, auras com nome, troca de talentos, marcas e a curva de vida do chefe', () => {
+    const a = new PullAnalyzer()
+    // Comida aplicada antes do pull: o nome vem daqui
+    a.handleLine(at(0, `SPELL_AURA_APPLIED,${dps},${dps},1305154,"Well Fed",0x1,BUFF`))
+    base += 10
+    pull(a, false, 900, [
+      at(0.1, info(DPS, 64, '(1,2,1)', `${DPS},1305154,1,${HEAL},21562,1`)),
+      at(0.2, info(TANK, 73, '(1,2,1)', '')),
+      at(2, `SPELL_CAST_SUCCESS,${dps},${none},80353,"Time Warp",0x40,${adv(DPS, 100, 100)}`),
+      at(3, `SPELL_DAMAGE,${dps},${boss},585,"Smite",0x2,${adv(BOSS, 700, 1000)},${dmg(200)}`),
+      at(3.5, `SPELL_DAMAGE,${dps},${boss},585,"Smite",0x2,${adv(BOSS, 650, 1000)},${dmg(50)}`), // < 1 s: sem nova amostra
+      at(5, `SPELL_RESURRECT,${heal},${tank},20484,"Rebirth",0x8`),
+      at(6, `SPELL_DAMAGE,${dps},${boss},585,"Smite",0x2,${adv(BOSS, 500, 1000)},${dmg(150)}`)
+    ])
+    const r = a.get(a.list()[0].id)!
+    expect(r.combatants).toHaveLength(2)
+    const me = r.combatants!.find((c) => c.guid === DPS)!
+    expect(me).toMatchObject({ name: 'Eu', specId: 64, talentsChanged: false })
+    expect(me.auras).toEqual([
+      [1305154, 'Well Fed'],
+      [21562, null]
+    ])
+    expect(r.timeline!.marks.map((m) => [m.kind, m.name, m.ability, m.target])).toEqual([
+      ['lust', 'Eu', 'Time Warp', undefined],
+      ['bres', 'Curador', 'Rebirth', 'Tanque']
+    ])
+    expect(r.timeline!.bossHp).toEqual([
+      [1000, 90],
+      [3000, 70],
+      [6000, 50]
+    ])
+
+    // Próximo pull com outros talentos para o DPS
+    pull(a, false, 800, [at(0.1, info(DPS, 64, '(1,3,1)', '')), at(0.2, info(TANK, 73, '(1,2,1)', ''))])
+    const next = a.get(a.list()[0].id)!
+    expect(next.combatants!.find((c) => c.guid === DPS)!.talentsChanged).toBe(true)
+    expect(next.combatants!.find((c) => c.guid === TANK)!.talentsChanged).toBe(false)
+
+    // Nomes são exportados só para auras de COMBATANT_INFO e reaproveitados depois
+    expect(a.exportSpellNames()).toEqual({ 1305154: 'Well Fed' })
+    const b = new PullAnalyzer(a.completed())
+    b.loadSpellNames({ 21562: 'Power Word: Fortitude' })
+    expect(b.get(r.id)!.combatants!.find((c) => c.guid === DPS)!.auras[1]).toEqual([21562, 'Power Word: Fortitude'])
+  })
+
+  it('no kill a curva termina em 0%', () => {
+    const a = new PullAnalyzer()
+    pull(a, true, 0)
+    expect(a.get(a.list()[0].id)!.timeline!.bossHp.at(-1)).toEqual([2000, 0])
+  })
+})

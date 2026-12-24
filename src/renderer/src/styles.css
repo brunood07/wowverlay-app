@@ -1319,3 +1319,268 @@ html[data-route='report'] #root {
 .changelog-older .changelog-notes {
   margin: 8px 0 0 14px;
 }
+
+/* ---------- Sistema e logs ---------- */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+.check-row.disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.shortcut-list {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  line-height: 1.9;
+}
+.logs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Veredito do pull ("Por que wipou?") ---------- */
+.verdict {
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--muted);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.verdict.wipe {
+  border-left-color: var(--error);
+}
+.verdict.kill {
+  border-left-color: var(--ok);
+}
+.verdict-headline {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.verdict-points {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.55;
+}
+.verdict-points li {
+  position: relative;
+  padding-left: 16px;
+}
+.verdict-points li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.verdict-points li.bad::before {
+  background: var(--error);
+}
+.verdict-points li.warn::before {
+  background: #f5c542;
+}
+.verdict-points li.good::before {
+  background: var(--ok);
+}
+
+/* Linha do tempo */
+.timeline {
+  margin-top: 14px;
+}
+.timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 6px;
+}
+.lg::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.lg-line::before {
+  width: 16px;
+  border-top: 2px solid var(--accent);
+}
+.lg-dashed::before {
+  width: 16px;
+  border-top: 2px dashed var(--muted);
+}
+.lg-dot::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.lg-bar::before {
+  width: 3px;
+  height: 11px;
+}
+.lg.death::before,
+.tl-death {
+  background: var(--error);
+}
+.lg.lust::before,
+.tl-mark.lust {
+  background: #f5c542;
+}
+.lg.raidcd::before,
+.tl-mark.raidcd {
+  background: #5b8def;
+}
+.lg.bres::before,
+.tl-mark.bres {
+  background: var(--ok);
+}
+.timeline-plot {
+  position: relative;
+  height: 130px;
+  border-bottom: 1px solid var(--panel-border);
+  cursor: crosshair;
+}
+.timeline-plot svg {
+  position: absolute;
+  inset: 0 0 10px;
+  width: 100%;
+  height: calc(100% - 10px);
+  overflow: visible;
+}
+.timeline-plot .grid {
+  stroke: var(--panel-border);
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+.timeline-plot .hp {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.timeline-plot .hp.best {
+  stroke: var(--muted);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+.tl-mark {
+  position: absolute;
+  top: 0;
+  bottom: 10px;
+  width: 2px;
+  margin-left: -1px;
+  opacity: 0.75;
+}
+.tl-mark:hover {
+  opacity: 1;
+  width: 4px;
+  margin-left: -2px;
+}
+.tl-death {
+  position: absolute;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--panel);
+}
+.tl-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.tl-readout {
+  position: absolute;
+  top: -2px;
+  transform: translateX(8px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--panel-border);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tl-readout.left {
+  transform: translateX(calc(-100% - 8px));
+}
+.timeline-axis {
+  position: relative;
+  height: 18px;
+  margin-top: 4px;
+}
+.timeline-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.timeline-axis span:first-child {
+  transform: none;
+}
+.timeline-axis span:last-child {
+  transform: translateX(-100%);
+}
+
+/* ---------- Preparação ---------- */
+.prep-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.prep-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.prep-stat b {
+  font-size: 18px;
+}
+.bad-text {
+  color: var(--error);
+}
+.prep-buffs {
+  line-height: 2;
+}
+.pchip.bad {
+  border-color: color-mix(in srgb, var(--error) 50%, transparent);
+  color: var(--error);
+}
+.class-name {
+  color: var(--cc, inherit);
+}
+.prep-name {
+  display: inline-block;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.check-row,
+.logs-row {
+  font-size: 13px;
+}
+.logs-row {
+  margin-top: 4px;
+}
