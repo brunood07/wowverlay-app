@@ -1,0 +1,323 @@
+import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, Tray } from 'electron'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { CombatTracker, parseLine } from '../shared/combatLog'
+import { PullAnalyzer } from '../shared/raidAnalysis'
+import type { ConfigPatch } from '../shared/types'
+import { installAddon } from './addon'
+import { CombatLogWatcher } from './combatLogWatcher'
+import { loadConfig, updateConfig } from './config'
+import { loadPulls, loadRuns, savePulls, saveRuns } from './pullStore'
+import { DEFAULT_WOW_PATH, validateWowPath } from './wow'
+
+// Nome exibido e pasta de dados fixos. A pasta continua sendo %APPDATA%/wow-overlay (nome antigo)
+// para não perder config/pulls/runs ao renomear o app, e é a mesma no dev e na versão instalada.
+app.setName('WoWverlay')
+app.setPath('userData', join(app.getPath('appData'), 'wow-overlay'))
+if (process.platform === 'win32') app.setAppUserModelId('dev.local.wow-overlay')
+
+const EDIT_SHORTCUT = 'CommandOrControl+Shift+O'
+/** Intervalo mínimo entre envios para a tela quando chegam linhas novas. */
+const PUSH_THROTTLE_MS = 100
+/** Atualização periódica (duração do combate, estado "ao vivo", status do log). */
+const TICK_MS = 500
+
+let setupWin: BrowserWindow | null = null
+let reportWin: BrowserWindow | null = null
+let overlayWin: BrowserWindow | null = null
+let tray: Tray | null = null
+let watcher: CombatLogWatcher | null = null
+let tracker: CombatTracker | null = null
+/** O analisador vive por toda a execução (o histórico não some ao trocar a pasta). */
+const analyzer = new PullAnalyzer()
+let sentPullsVersion = -1
+let broadcastTimer: NodeJS.Timeout | null = null
+let editMode = false
+
+/** resources/icons no dev; resources/icons empacotado junto do app instalado. */
+function iconPath(file: string): string {
+  return app.isPackaged ? join(process.resourcesPath, 'icons', file) : join(app.getAppPath(), 'resources', 'icons', file)
+}
+
+const webPreferences = {
+  preload: join(__dirname, '../preload/index.js'),
+  contextIsolation: true,
+  sandbox: true
+}
+
+function loadRoute(win: BrowserWindow, route: 'setup' | 'overlay' | 'report'): void {
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  if (!app.isPackaged && devUrl) void win.loadURL(`${devUrl}#/${route}`)
+  else void win.loadFile(join(__dirname, '../renderer/index.html'), { hash: `/${route}` })
+}
+
+// ---------- Janelas ----------
+
+function openSetupWindow(): void {
+  if (setupWin) {
+    setupWin.show()
+    setupWin.focus()
+    return
+  }
+  setupWin = new BrowserWindow({
+    width: 760,
+    height: 820,
+    minWidth: 600,
+    minHeight: 500,
+    autoHideMenuBar: true,
+    title: 'WoWverlay: Configurações',
+    icon: iconPath('icon.png'),
+    backgroundColor: '#14161c',
+    show: false,
+    webPreferences
+  })
+  setupWin.once('ready-to-show', () => setupWin?.show())
+  setupWin.on('closed', () => (setupWin = null))
+  loadRoute(setupWin, 'setup')
+}
+
+function openReportWindow(): void {
+  if (reportWin) {
+    reportWin.show()
+    reportWin.focus()
+    return
+  }
+  reportWin = new BrowserWindow({
+    width: 1200,
+    height: 820,
+    minWidth: 820,
+    minHeight: 520,
+    autoHideMenuBar: true,
+    title: 'WoWverlay: Relatório de pulls',
+    icon: iconPath('icon.png'),
+    backgroundColor: '#14161c',
+    show: false,
+    webPreferences
+  })
+  reportWin.once('ready-to-show', () => reportWin?.show())
+  reportWin.on('closed', () => (reportWin = null))
+  loadRoute(reportWin, 'report')
+}
+
+function createOverlayWindow(): void {
+  if (overlayWin) return
+  const { bounds } = screen.getPrimaryDisplay()
+  overlayWin = new BrowserWindow({
+    ...bounds,
+    transparent: true,
+    frame: false,
+    resizable: false,
+    movable: false,
+    skipTaskbar: true,
+    focusable: false,
+    hasShadow: false,
+    alwaysOnTop: true,
+    backgroundColor: '#00000000',
+    show: false,
+    webPreferences
+  })
+  // 'screen-saver' é o nível mais alto: fica acima do WoW em "Janela (tela cheia)".
+  overlayWin.setAlwaysOnTop(true, 'screen-saver')
+  overlayWin.setIgnoreMouseEvents(true, { forward: true })
+  overlayWin.once('ready-to-show', () => overlayWin?.showInactive())
+  overlayWin.webContents.on('did-finish-load', () => overlayWin?.webContents.send('overlay:edit-mode', editMode))
+  overlayWin.on('closed', () => (overlayWin = null))
+  loadRoute(overlayWin, 'overlay')
+}
+
+function setEditMode(enabled: boolean): void {
+  editMode = enabled
+  if (overlayWin) {
+    overlayWin.setIgnoreMouseEvents(!enabled, { forward: true })
+    overlayWin.webContents.send('overlay:edit-mode', enabled)
+  }
+  refreshTrayMenu()
+}
+
+// ---------- Leitura do combat log ----------
+
+function startTracking(logsDir: string): void {
+  stopTracking()
+  tracker = new CombatTracker()
+  watcher = new CombatLogWatcher(logsDir)
+  watcher.on('lines', (lines: string[]) => {
+    for (const l of lines) {
+      const ev = parseLine(l)
+      if (!ev) continue
+      tracker?.handleEvent(ev)
+      analyzer.handleEvent(ev)
+    }
+    schedulePush()
+  })
+  watcher.start()
+  broadcastTimer = setInterval(push, TICK_MS)
+}
+
+let pushTimer: NodeJS.Timeout | null = null
+let lastPushAt = 0
+
+/** Envia logo que chegam dados, sem passar de um envio a cada PUSH_THROTTLE_MS. */
+function schedulePush(): void {
+  if (pushTimer) return
+  const wait = Math.max(0, PUSH_THROTTLE_MS - (Date.now() - lastPushAt))
+  pushTimer = setTimeout(() => {
+    pushTimer = null
+    push()
+  }, wait)
+}
+
+function push(): void {
+  if (!tracker || !watcher) return
+  lastPushAt = Date.now()
+  tracker.expireIfIdle(watcher.msSinceLastLine)
+  if (overlayWin && !overlayWin.isDestroyed()) overlayWin.webContents.send('combat:update', tracker.snapshot())
+  broadcast('log:status', watcher.status())
+  if (analyzer.version !== sentPullsVersion) {
+    sentPullsVersion = analyzer.version
+    broadcast('pulls:changed', analyzer.list())
+    broadcast('runs:changed', analyzer.listRuns())
+  }
+}
+
+function stopTracking(): void {
+  watcher?.stop()
+  watcher = null
+  tracker = null
+  if (broadcastTimer) clearInterval(broadcastTimer)
+  broadcastTimer = null
+  if (pushTimer) clearTimeout(pushTimer)
+  pushTimer = null
+}
+
+// ---------- Bandeja ----------
+
+function createTrayIcon(): Electron.NativeImage {
+  // tray.png (16 px) + tray@2x.png (32 px) são escolhidos conforme a escala do monitor
+  const img = nativeImage.createFromPath(iconPath('tray.png'))
+  return img.isEmpty() ? nativeImage.createFromPath(iconPath('icon.png')).resize({ width: 16, height: 16 }) : img
+}
+
+function refreshTrayMenu(): void {
+  if (!tray) return
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      {
+        label: editMode ? 'Concluir edição (Ctrl+Shift+O)' : 'Mover widgets (Ctrl+Shift+O)',
+        enabled: overlayWin !== null,
+        click: () => setEditMode(!editMode)
+      },
+      { label: 'Relatório de pulls…', click: openReportWindow },
+      { label: 'Configurações…', click: openSetupWindow },
+      { type: 'separator' },
+      { label: 'Sair', click: () => app.quit() }
+    ])
+  )
+}
+
+// ---------- IPC ----------
+
+function broadcast(channel: string, payload: unknown): void {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send(channel, payload)
+  }
+}
+
+function registerIpc(): void {
+  ipcMain.handle('config:get', () => loadConfig())
+
+  // Toda alteração de configuração é salva e enviada às janelas abertas (efeito imediato no overlay).
+  ipcMain.handle('config:update', (_e, patch: ConfigPatch) => {
+    const cfg = updateConfig(patch)
+    broadcast('config:changed', cfg)
+    return cfg
+  })
+
+  ipcMain.handle('app:state', () => ({ overlayRunning: overlayWin !== null }))
+
+  ipcMain.handle('wow:choose-folder', async () => {
+    const opts: Electron.OpenDialogOptions = {
+      title: 'Selecione a pasta do World of Warcraft',
+      properties: ['openDirectory'],
+      defaultPath: existsSync(DEFAULT_WOW_PATH) ? DEFAULT_WOW_PATH : undefined
+    }
+    const res = setupWin ? await dialog.showOpenDialog(setupWin, opts) : await dialog.showOpenDialog(opts)
+    return res.canceled ? null : (res.filePaths[0] ?? null)
+  })
+
+  ipcMain.handle('wow:validate', (_e, path: string) => validateWowPath(path))
+
+  ipcMain.handle('addon:install', async (_e, path: string) => {
+    const v = await validateWowPath(path)
+    if (!v.ok || !v.retailDir) {
+      return { ok: false, message: v.message, status: { installed: false, upToDate: false, version: null } }
+    }
+    return installAddon(v.retailDir)
+  })
+
+  ipcMain.handle('app:start-overlay', async (_e, path: string) => {
+    const v = await validateWowPath(path)
+    if (!v.ok || !v.logsDir) return v
+    broadcast('config:changed', updateConfig({ wowPath: path }))
+    startTracking(v.logsDir)
+    createOverlayWindow()
+    refreshTrayMenu()
+    return v
+  })
+
+  ipcMain.handle('overlay:toggle-edit', () => setEditMode(!editMode))
+
+  ipcMain.handle('pulls:list', () => analyzer.list())
+  ipcMain.handle('pulls:get', (_e, id: string) => analyzer.get(id))
+  ipcMain.handle('pulls:boss-breakdown', (_e, encounterId: number, difficultyId: number) =>
+    analyzer.bossBreakdown(encounterId, difficultyId)
+  )
+  ipcMain.handle('runs:list', () => analyzer.listRuns())
+  ipcMain.handle('runs:get', (_e, id: string) => analyzer.getRun(id))
+  ipcMain.handle('app:open-report', () => openReportWindow())
+}
+
+// ---------- Ciclo de vida ----------
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', openSetupWindow)
+
+  app.whenReady().then(async () => {
+    // Histórico de pulls de sessões anteriores
+    analyzer.loadHistory(loadPulls(), loadRuns())
+    analyzer.onComplete = () => savePulls(analyzer.completed())
+    analyzer.onRunComplete = () => saveRuns(analyzer.completedRuns())
+    registerIpc()
+    tray = new Tray(createTrayIcon())
+    tray.setToolTip('WoWverlay')
+    tray.on('double-click', openSetupWindow)
+    refreshTrayMenu()
+
+    if (!globalShortcut.register(EDIT_SHORTCUT, () => overlayWin && setEditMode(!editMode))) {
+      // ASCII de propósito: o console do Windows (cp850) corrompe acentos
+      console.warn(`[wow-overlay] Atalho ${EDIT_SHORTCUT} indisponivel (em uso por outro programa?)`)
+    }
+
+    const { wowPath } = loadConfig()
+    const v = wowPath ? await validateWowPath(wowPath) : null
+    if (v?.ok && v.logsDir) {
+      startTracking(v.logsDir)
+      createOverlayWindow()
+      refreshTrayMenu()
+    } else {
+      openSetupWindow()
+    }
+  })
+
+  // Fechar a janela de configuração não encerra o app se o overlay estiver ativo.
+  app.on('window-all-closed', () => {
+    if (!overlayWin) app.quit()
+  })
+
+  app.on('will-quit', () => {
+    globalShortcut.unregisterAll()
+    stopTracking()
+    analyzer.flush() // salva a run em aberto (onRunComplete grava runs.json)
+  })
+}

@@ -1,0 +1,105 @@
+# WoWverlay
+
+Overlay desktop (Electron + React + TypeScript) para World of Warcraft Retail.
+Lê o combat log do jogo em tempo real e exibe widgets transparentes, sempre no topo, que deixam os cliques passarem para o jogo.
+
+Não lê memória nem injeta nada no jogo: usa apenas o arquivo `WoWCombatLog-*.txt` que o próprio WoW grava.
+
+## Desenvolvimento
+
+```bash
+npm install
+npm run dev        # app com hot reload
+npm test           # testes do parser do combat log
+npm run typecheck
+npm run dist       # gera o instalador Windows em dist/
+npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa o Edge instalado)
+```
+
+### Ícone
+
+A fonte é `resources/icons/icon.svg` (app) e `tray.svg` (bandeja). `npm run icons` gera `build/icon.ico` e
+`build/icon.png` (executável e instalador) e `resources/icons/*.png` (janelas e bandeja).
+
+**`npm run dist` falhando com "Cannot create symbolic link"**: o pacote `winCodeSign` do electron-builder traz
+links de arquivos de macOS que o Windows só cria com Modo de Desenvolvedor ativo ou como administrador. Sem ele o
+`.exe` sai com o ícone padrão do Electron. Alternativa sem privilégio: extrair o pacote uma vez em
+`%LOCALAPPDATA%\electron-builder\Cache\winCodeSign\winCodeSign-2.6.0` com o `7za.exe` de `node_modules/7zip-bin`
+(os dois erros de `.dylib` podem ser ignorados).
+
+## Uso
+
+1. Na primeira execução, escolha a pasta `World of Warcraft` (ou `_retail_`).
+2. No jogo: modo de tela **Janela (tela cheia)**, digite `/combatlog` e, de preferência, ative **Advanced Combat Logging**.
+3. `Ctrl+Shift+O` alterna o modo de edição para arrastar os widgets.
+4. Configurações e saída ficam no ícone da bandeja.
+
+## Estrutura
+
+```
+src/
+├─ main/                 processo principal (Node)
+│  ├─ index.ts           janelas, overlay, bandeja, atalho, IPC
+│  ├─ combatLogWatcher.ts  "tail -f" do combat log
+│  ├─ config.ts          config.json em %APPDATA%/wow-overlay
+│  └─ wow.ts             validação da pasta do WoW
+├─ preload/index.ts      API segura exposta ao React (window.api)
+├─ shared/
+│  ├─ combatLog.ts       parser + medidor de dano (segmentos, pets, encontros)
+│  └─ types.ts
+└─ renderer/src/         UI React (Setup, Overlay, DpsMeter, Draggable)
+```
+
+## Relatório de pulls (raid leader)
+
+O WoW só grava o combat log no disco **ao fim do combate**, então o foco do app é a análise pós-pull
+de encontros de chefe (`ENCOUNTER_START` → `ENCOUNTER_END`). Abra pelo ícone da bandeja ou pelas Configurações.
+
+| Aba | O que mostra |
+|---|---|
+| Mortes | ordem das mortes, golpe final e overkill, recap dos últimos 10 s (golpes, curas e vida), defensivos usados nos 30 s anteriores |
+| Mecânicas | dano recebido por habilidade: quantos jogadores atingidos, por jogador, mortes causadas; debuffs aplicados por inimigos |
+| Casts | magias de inimigos com conjuração: iniciadas, interrompidas (e por quem) e as que passaram |
+| Tentativas | histórico do chefe: resultado, % de vida no wipe, melhor tentativa, 1ª morte recorrente |
+
+| Jogadores | por chefe (todas as tentativas): mortes, 1ª morte, mortes sem defensivo, kicks e acertos em mecânicas evitáveis |
+
+**Raides:** cada noite de raide (entrada → saída da instância) mostra a sequência de chefes na ordem em que foram
+puxados, com wipes, % de vida e kill; clicar num pull abre o detalhe em Chefes. A aba Jogadores soma todos os
+pulls de chefe da noite.
+
+**Dungeons:** o seletor no topo da barra lateral alterna para runs inteiras (entrada → saída da instância, ou
+`CHALLENGE_MODE_START` → `END` em Mítica+), com trash incluído: duração, tempo em combate, pulls de trash, chefes,
+mortes com local (chefe/trash), mecânicas, casts e a visão por jogador. Correr de fantasma para fora e voltar em até
+15 min continua a mesma run.
+
+"Evitável" é heurística: sem corpo a corpo e, nos chefes, sem mecânicas que acertam ≥80% do grupo em média
+(agrupadas pelo nome da habilidade). O histórico fica em `%APPDATA%/wow-overlay/pulls.json` (últimos 200 pulls)
+e `runs.json` (últimas 50 runs). O widget **Resumo do pull** mostra
+o essencial no overlay ao fim de cada pull. Defensivos reconhecidos ficam em `src/shared/notableSpells.ts`.
+
+## Widgets
+
+Todos podem ser ligados/desligados em **Configurações** (ícone da bandeja), com número de linhas, colunas
+(total, por segundo, %, crítico) e filtro "só meu personagem". Tamanho e opacidade são globais.
+
+| Widget | Fonte no log |
+|---|---|
+| Dano causado / DPS | `SWING/SPELL/SPELL_PERIODIC/RANGE_DAMAGE`, `DAMAGE_SHIELD` |
+| Cura / HPS | `SPELL_HEAL`, `SPELL_PERIODIC_HEAL` (sem overheal) + `SPELL_ABSORBED` |
+| Dano recebido / DTPS | dano de fora do grupo em jogadores + `ENVIRONMENTAL_DAMAGE` |
+| Interrupções | `SPELL_INTERRUPT` |
+| Dispels | `SPELL_DISPEL`, `SPELL_STOLEN` |
+| Mortes | `UNIT_DIED` + último golpe recebido (até 10 s antes) |
+| Minhas habilidades | dano por habilidade (e pets) do seu personagem, com % de crítico |
+| Eventos da luta | pull (primeiro contato com inimigo), lust e CDs de raide (`SPELL_CAST_SUCCESS` por ID), b-res (`SPELL_RESURRECT` em combate), mortes |
+
+Lust e CDs de raide são reconhecidos pelo **ID da magia** (o nome no log vem no idioma do cliente).
+A lista fica em `src/shared/notableSpells.ts`: para acompanhar outra habilidade, basta incluir o ID.
+
+## Como o medidor funciona
+
+- Conta ações de jogadores do seu grupo/raide (flags de afiliação) e atribui pets/guardiões ao dono.
+- Cura, dispels e interrupções só contam durante um combate (iniciado por dano causado ou recebido).
+- Segmentos: `ENCOUNTER_START/END` definem lutas de chefe (com vitória/wipe); fora disso, 6 s sem dano encerram o segmento.
+- DPS = dano / duração ativa do segmento. Pode diferir um pouco do Details!, que usa outras regras de tempo e conta absorções.

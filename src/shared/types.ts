@@ -1,0 +1,378 @@
+export interface WidgetPosition {
+  x: number
+  y: number
+}
+
+export const WIDGET_IDS = [
+  'pullSummary',
+  'fightEvents',
+  'damage',
+  'healing',
+  'damageTaken',
+  'interrupts',
+  'dispels',
+  'deaths',
+  'mySpells'
+] as const
+export type WidgetId = (typeof WIDGET_IDS)[number]
+
+export type Column = 'total' | 'perSecond' | 'percent' | 'crit'
+
+export const FIGHT_EVENT_KINDS = ['pull', 'lust', 'bres', 'raidcd', 'death'] as const
+export type FightEventKind = (typeof FIGHT_EVENT_KINDS)[number]
+
+export interface WidgetConfig {
+  enabled: boolean
+  x: number
+  y: number
+  maxRows: number
+  onlyMe: boolean
+  columns: Record<Column, boolean>
+  /** Usado pelo widget de eventos da luta */
+  categories: Record<FightEventKind, boolean>
+}
+
+export type WidgetPatch = Partial<Omit<WidgetConfig, 'columns' | 'categories'>> & {
+  columns?: Partial<Record<Column, boolean>>
+  categories?: Partial<Record<FightEventKind, boolean>>
+}
+
+export interface Appearance {
+  /** 0.7 – 1.5 */
+  scale: number
+  /** 0.3 – 1 */
+  opacity: number
+  /** Tema de cor: 'default' ou a classe do jogador (ver shared/themes.ts) */
+  theme: string
+}
+
+export interface AppConfig {
+  wowPath: string | null
+  appearance: Appearance
+  widgets: Record<WidgetId, WidgetConfig>
+}
+
+export interface ConfigPatch {
+  wowPath?: string | null
+  appearance?: Partial<Appearance>
+  widgets?: Partial<Record<WidgetId, WidgetPatch>>
+}
+
+export interface AppState {
+  overlayRunning: boolean
+}
+
+export interface AddonStatus {
+  installed: boolean
+  upToDate: boolean
+  version: string | null
+}
+
+export interface WowValidation {
+  ok: boolean
+  retailDir: string | null
+  logsDir: string | null
+  latestLog: string | null
+  message: string
+  addon: AddonStatus | null
+}
+
+export interface AddonInstallResult {
+  ok: boolean
+  message: string
+  status: AddonStatus
+}
+
+// ---------- Estatísticas de combate ----------
+
+export interface ActorStats {
+  guid: string
+  name: string
+  isMe: boolean
+  damage: number
+  /** Cura efetiva (sem overheal) + escudos absorvidos */
+  healing: number
+  overhealing: number
+  damageTaken: number
+  interrupts: number
+  dispels: number
+  deaths: number
+}
+
+export interface DeathRecord {
+  guid: string
+  name: string
+  isMe: boolean
+  /** ms desde o início do segmento */
+  offsetMs: number
+  ability: string
+  source: string
+  amount: number
+}
+
+/** Morte guardada no histórico da sessão (sobrevive à troca de combate). */
+export interface SessionDeath extends DeathRecord {
+  segmentName: string
+  /** ms desde a morte, no tempo do log */
+  agoMs: number
+}
+
+export interface SpellStats {
+  key: string
+  name: string
+  damage: number
+  hits: number
+  crits: number
+}
+
+export interface FightEvent {
+  kind: FightEventKind
+  /** ms desde o início do segmento (negativo = pré-pull) */
+  offsetMs: number
+  name: string
+  isMe: boolean
+  /** Habilidade usada (nome vindo do log, no idioma do cliente) */
+  ability: string
+  /** Alvo, quando relevante (ex.: quem foi ressuscitado) */
+  target?: string
+}
+
+export interface MeterSegment {
+  name: string
+  durationMs: number
+  active: boolean
+  isEncounter: boolean
+  result: 'kill' | 'wipe' | null
+}
+
+export interface CombatSnapshot {
+  segment: MeterSegment | null
+  actors: ActorStats[]
+  deaths: DeathRecord[]
+  mySpells: SpellStats[]
+  /** Linha do tempo: pull, lust, b-res, CDs de raide e mortes, em ordem */
+  events: FightEvent[]
+  /** Mortes recentes da sessão, mais recentes primeiro */
+  recentDeaths: SessionDeath[]
+}
+
+// ---------- Análise de pulls (relatório para raid leader) ----------
+
+export interface RecapEntry {
+  /** ms antes da morte (negativo) */
+  offsetMs: number
+  kind: 'hit' | 'heal'
+  ability: string
+  source: string
+  amount: number
+  /** Vida do jogador após o evento, quando o log avançado informa */
+  hpPct: number | null
+}
+
+export interface DefensiveUse {
+  /** ms antes da morte (negativo) */
+  offsetMs: number
+  ability: string
+}
+
+export interface PullDeath {
+  order: number
+  guid: string
+  name: string
+  /** ms desde o início do pull (ou da run) */
+  offsetMs: number
+  /** Onde morreu: nome do chefe ou "Trash" (análise de run) */
+  context?: string
+  ability: string
+  source: string
+  amount: number
+  overkill: number
+  recap: RecapEntry[]
+  defensives: DefensiveUse[]
+}
+
+export interface MechanicPlayer {
+  guid: string
+  name: string
+  hits: number
+  damage: number
+}
+
+export interface MechanicStat {
+  spellId: string
+  ability: string
+  source: string
+  hits: number
+  damage: number
+  killingBlows: number
+  players: MechanicPlayer[]
+}
+
+export interface DebuffStat {
+  spellId: string
+  ability: string
+  source: string
+  applications: number
+  players: { guid: string; name: string; count: number }[]
+}
+
+export interface EnemyCastStat {
+  spellId: string
+  ability: string
+  caster: string
+  started: number
+  interrupted: number
+  completed: number
+  /** Foi interrompida ao menos uma vez na sessão (heurística de "interrompível") */
+  interruptible: boolean
+  interrupters: { guid: string; name: string; count: number }[]
+}
+
+export interface PullSummary {
+  id: string
+  encounterId: number
+  encounterName: string
+  difficultyId: number
+  groupSize: number
+  attempt: number
+  /** Timestamp do log (hora local tratada como UTC) */
+  startedAt: number
+  durationMs: number
+  result: 'kill' | 'wipe' | 'inProgress'
+  bossName: string | null
+  bossHpPct: number | null
+  deathCount: number
+  firstDeath: { name: string; ability: string; offsetMs: number } | null
+  topMechanic: { ability: string; players: number } | null
+  /** Casts de magias interrompíveis que passaram */
+  missedInterrupts: number
+}
+
+export interface PlayerPerformance {
+  guid: string
+  name: string
+  /** Dano causado em inimigos (pets e guardiões contam para o dono) */
+  damage: number
+  /** Cura efetiva (sem overheal) + escudos absorvidos */
+  healing: number
+  overhealing: number
+  damageTaken: number
+}
+
+/** Estatísticas acumuladas de um trecho de combate (pull de chefe ou run inteira). */
+export interface StatsBlock {
+  deaths: PullDeath[]
+  mechanics: MechanicStat[]
+  debuffs: DebuffStat[]
+  casts: EnemyCastStat[]
+  players: { guid: string; name: string }[]
+  /** Ausente em pulls salvos por versões antigas do app */
+  performance?: PlayerPerformance[]
+}
+
+export interface PullReport extends PullSummary, StatsBlock {}
+
+// ---------- Run de dungeon ----------
+
+export type RunResult = 'inProgress' | 'finished' | 'completed' | 'failed'
+
+export type RunKind = 'dungeon' | 'raid'
+
+export interface RunSummary {
+  id: string
+  /** Ausente em runs salvas antes do modo raide: tratar como 'dungeon' */
+  kind?: RunKind
+  instanceId: number
+  name: string
+  difficultyId: number
+  /** Nível da key (Mítica+), ou null */
+  keyLevel: number | null
+  startedAt: number
+  durationMs: number
+  result: RunResult
+  bossesKilled: number
+  bossPulls: number
+  deathCount: number
+  trashPulls: number
+  /** Tempo somado em combate (segmentos com dano envolvendo o grupo) */
+  combatMs: number
+  /** Run em andamento, mas o grupo saiu da instância (pode voltar em até 15 min) */
+  outside: boolean
+}
+
+export interface RunBoss {
+  pullId: string
+  name: string
+  attempt: number
+  result: PullSummary['result']
+  durationMs: number
+  /** Campos abaixo ausentes em runs salvas por versões antigas */
+  encounterId?: number
+  startedAt?: number
+  bossHpPct?: number | null
+  deathCount?: number
+}
+
+export interface RunReport extends RunSummary, StatsBlock {
+  bosses: RunBoss[]
+}
+
+// ---------- Visão por jogador ----------
+
+export interface PlayerAggregate {
+  guid: string
+  name: string
+  /** Em quantos pulls/runs o jogador participou */
+  pulls: number
+  deaths: number
+  firstDeaths: number
+  deathsNoDefensive: number
+  interrupts: number
+  /** Acertos em mecânicas evitáveis (sem melee e sem dano na raide toda) */
+  avoidableHits: number
+  avoidableDamage: number
+  topMechanics: { ability: string; hits: number }[]
+}
+
+export interface PlayerBreakdown {
+  blocks: number
+  players: PlayerAggregate[]
+  /** Mecânicas descartadas como inevitáveis (acertam ≥80% do grupo em média) */
+  raidWide: { ability: string; coveragePct: number }[]
+}
+
+export interface LogStatus {
+  logsDir: string
+  file: string | null
+  lastLineAt: number | null
+  error: string | null
+  /** Atraso entre o timestamp da última linha e o momento em que ela foi lida (ms) */
+  lagMs: number | null
+  /** Última vez que o arquivo cresceu (epoch ms) — detecta /combatlog desligado */
+  fileUpdatedAt: number | null
+  /** 0–1 enquanto relê o histórico do log ao abrir; null quando já está ao vivo */
+  replayProgress: number | null
+}
+
+export interface OverlayApi {
+  getConfig(): Promise<AppConfig>
+  updateConfig(patch: ConfigPatch): Promise<AppConfig>
+  getState(): Promise<AppState>
+  chooseWowFolder(): Promise<string | null>
+  validateWowPath(path: string): Promise<WowValidation>
+  startOverlay(path: string): Promise<WowValidation>
+  installAddon(path: string): Promise<AddonInstallResult>
+  listPulls(): Promise<PullSummary[]>
+  getPull(id: string): Promise<PullReport | null>
+  openReport(): Promise<void>
+  onPullsChanged(cb: (pulls: PullSummary[]) => void): () => void
+  getBossBreakdown(encounterId: number, difficultyId: number): Promise<PlayerBreakdown>
+  listRuns(): Promise<RunSummary[]>
+  getRun(id: string): Promise<RunReport | null>
+  onRunsChanged(cb: (runs: RunSummary[]) => void): () => void
+  toggleEditMode(): Promise<void>
+  onSnapshot(cb: (snapshot: CombatSnapshot) => void): () => void
+  onLogStatus(cb: (status: LogStatus) => void): () => void
+  onEditMode(cb: (enabled: boolean) => void): () => void
+  onConfigChanged(cb: (config: AppConfig) => void): () => void
+}

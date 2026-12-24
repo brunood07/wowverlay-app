@@ -1,0 +1,8 @@
+## Interface: 120107, 120200
+## Title: WoWverlay Logger
+## Notes: Liga o /combatlog automaticamente em dungeons, raides e cenarios para o WoWverlay.
+## Author: WoWverlay
+## Version: 0.1.1
+## SavedVariables: WowOverlayLoggerDB
+
+WowOverlayLogger.lua
