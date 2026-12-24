@@ -2689,3 +2689,70 @@ code.path {
   color: color-mix(in oklab, var(--accent) 70%, var(--text));
   background: color-mix(in oklab, var(--accent) 18%, transparent);
 }
+
+/* Conta WoWverlay (login com Discord) */
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.account-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+}
+.account-avatar.placeholder {
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.account-who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.account-confirm {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, #e5484d 40%, var(--panel-border));
+  background: color-mix(in oklab, #e5484d 8%, var(--panel));
+}
+.account-confirm p {
+  margin: 0 0 10px;
+}
+.account-confirm .account-actions {
+  margin-left: 0;
+}
+button.discord {
+  background: #5865f2;
+  border-color: #5865f2;
+  color: #fff;
+  white-space: nowrap;
+}
+button.discord:hover:not(:disabled) {
+  background: #4752c4;
+  border-color: #4752c4;
+}
+button.danger {
+  background: #c62f35;
+  border-color: #c62f35;
+  color: #fff;
+}
+button.link.danger {
+  background: none;
+  border-color: transparent;
+  color: color-mix(in oklab, #ff6b6b 85%, var(--text));
+}

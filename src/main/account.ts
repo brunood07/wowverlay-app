@@ -1,0 +1,81 @@
+// Conta WoWverlay no app: liga o AccountClient ao Electron (navegador, safeStorage, IPC).
+import { app, safeStorage, shell } from 'electron'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { hostname } from 'node:os'
+import { join } from 'node:path'
+import { t } from '../shared/i18n'
+import type { AccountState } from '../shared/types'
+import { AccountClient, type StoredSession } from './accountClient'
+
+/**
+ * Contas ficam escondidas até a API estar no ar. Para testar antes, rode com
+ * WOWVERLAY_API_URL=http://127.0.0.1:3000 (ou o endereço da API de testes).
+ */
+const ACCOUNTS_LAUNCHED = false
+const PRODUCTION_API = 'https://api.wowverlay.brunolabs.tech'
+
+const apiUrl = (process.env.WOWVERLAY_API_URL ?? (ACCOUNTS_LAUNCHED ? PRODUCTION_API : '')).replace(/\/+$/, '')
+const SESSION_FILE = (): string => join(app.getPath('userData'), 'account.bin')
+
+/** Sessão salva criptografada pelo Windows (DPAPI): só este usuário, neste PC, consegue ler. */
+function loadSession(): StoredSession | null {
+  try {
+    if (!safeStorage.isEncryptionAvailable() || !existsSync(SESSION_FILE())) return null
+    const s = JSON.parse(safeStorage.decryptString(readFileSync(SESSION_FILE()))) as StoredSession
+    return typeof s.refreshToken === 'string' && s.user ? s : null
+  } catch {
+    return null
+  }
+}
+
+function saveSession(session: StoredSession | null): void {
+  try {
+    if (!session) {
+      rmSync(SESSION_FILE(), { force: true })
+      return
+    }
+    // Sem criptografia disponível, a sessão vale só enquanto o app estiver aberto
+    if (!safeStorage.isEncryptionAvailable()) return
+    writeFileSync(SESSION_FILE(), safeStorage.encryptString(JSON.stringify(session)), { mode: 0o600 })
+  } catch (e) {
+    console.warn('[wow-overlay] Falha ao salvar a sessao', e)
+  }
+}
+
+const escapeHtml = (s: string): string => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+
+function callbackPage(ok: boolean): string {
+  const title = escapeHtml(t(ok ? 'account.browser.okTitle' : 'account.browser.failTitle'))
+  const text = escapeHtml(t(ok ? 'account.browser.okText' : 'account.browser.failText'))
+  return `<!doctype html><html><head><meta charset="utf-8"><title>WoWverlay</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1218;color:#e8eaf0;font:16px system-ui,sans-serif}
+main{max-width:420px;padding:32px;text-align:center}h1{font-size:22px;margin:0 0 8px;color:${ok ? '#f7931e' : '#ff8a80'}}p{color:#9aa3b2;margin:0}</style>
+</head><body><main><h1>${title}</h1><p>${text}</p></main></body></html>`
+}
+
+let client: AccountClient | null = null
+
+/** Cria o cliente (só se contas estiverem ativas). `onChange` avisa as janelas. */
+export function initAccount(onChange: (state: AccountState) => void): void {
+  if (!apiUrl) return
+  client = new AccountClient({
+    apiUrl,
+    // Só o endereço da API configurada sai daqui para o navegador
+    openExternal: (url) => (url.startsWith(`${apiUrl}/auth/discord/start?`) ? shell.openExternal(url) : Promise.reject(new Error('url'))),
+    loadSession,
+    saveSession,
+    callbackPage,
+    deviceName: hostname().slice(0, 80)
+  })
+  client.onChange = onChange
+  // Atualiza nome/avatar/plano em segundo plano
+  void client.refreshProfile()
+}
+
+const DISABLED: AccountState = { enabled: false, status: 'signed-out' }
+
+export const accountState = (): AccountState => client?.state() ?? DISABLED
+export const accountSignIn = (): Promise<AccountState> => client?.signIn() ?? Promise.resolve(DISABLED)
+export const accountCancel = (): void => client?.cancel()
+export const accountSignOut = (): Promise<AccountState> => client?.signOut() ?? Promise.resolve(DISABLED)
+export const accountDelete = (): Promise<AccountState> => client?.deleteAccount() ?? Promise.resolve(DISABLED)

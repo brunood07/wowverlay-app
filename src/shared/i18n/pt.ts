@@ -332,6 +332,32 @@ export const pt = {
     done: 'Concluir'
   },
   common: { loading: 'Carregando…' },
+  account: {
+    title: 'Conta WoWverlay',
+    signedOutText: 'Entre com o Discord para preparar o WoWverlay Pro. O app continua funcionando sem conta, e só lemos seu nome e avatar do Discord.',
+    signIn: 'Entrar com Discord',
+    signingIn: 'Continue no navegador para entrar com o Discord.',
+    cancel: 'Cancelar',
+    plan: { free: 'Grátis', pro: 'Pro', guild: 'Guilda' },
+    signOut: 'Sair',
+    delete: 'Apagar conta',
+    deleteConfirm: 'Apagar a conta remove seus dados do servidor. O histórico de pulls deste PC não é afetado.',
+    deleteYes: 'Apagar de vez',
+    keep: 'Manter',
+    errors: {
+      denied: 'Login cancelado no Discord.',
+      timeout: 'O login demorou demais. Tente de novo.',
+      network: 'Não foi possível falar com o servidor. Verifique a internet.',
+      server: 'O servidor recusou o login. Tente de novo.',
+      session_expired: 'Sua sessão expirou. Entre de novo.'
+    },
+    browser: {
+      okTitle: 'Pronto, você entrou!',
+      okText: 'Pode fechar esta aba e voltar para o WoWverlay.',
+      failTitle: 'Não foi possível entrar',
+      failText: 'Volte para o WoWverlay e tente de novo.'
+    }
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'em breve',

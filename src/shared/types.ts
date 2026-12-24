@@ -120,6 +120,24 @@ export interface LaunchAtLogin {
   enabled: boolean
 }
 
+/** Conta WoWverlay (login com Discord). */
+export interface AccountUser {
+  id: string
+  discordUsername: string
+  displayName: string | null
+  avatarUrl: string | null
+  plan: string
+}
+
+export interface AccountState {
+  /** false enquanto as contas não foram lançadas: o cartão nem aparece */
+  enabled: boolean
+  status: 'signed-out' | 'signing-in' | 'signed-in'
+  user?: AccountUser
+  /** Código do último erro (cancelled, denied, timeout, network, server, session_expired) */
+  error?: string
+}
+
 export interface AppState {
   overlayRunning: boolean
 }
@@ -502,4 +520,10 @@ export interface OverlayApi {
   setTitleBarColors(colors: { color: string; symbolColor: string }): void
   /** Abre a seção do WoWverlay Pro no site */
   openPro(): Promise<void>
+  getAccount(): Promise<AccountState>
+  signIn(): Promise<AccountState>
+  cancelSignIn(): Promise<void>
+  signOut(): Promise<AccountState>
+  deleteAccount(): Promise<AccountState>
+  onAccountChanged(cb: (state: AccountState) => void): () => void
 }

@@ -5,6 +5,7 @@ import { CombatTracker, parseLine } from '../shared/combatLog'
 import { PullAnalyzer } from '../shared/raidAnalysis'
 import { getLocale, localeFromSystem, setLocale, t } from '../shared/i18n'
 import type { ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
+import { accountCancel, accountDelete, accountSignIn, accountSignOut, accountState, initAccount } from './account'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
 import { loadConfig, updateConfig } from './config'
@@ -372,6 +373,21 @@ function registerIpc(): void {
     const path = { 'pt-BR': '', en: 'en/', es: 'es/' }[getLocale()]
     return shell.openExternal(`${SITE_URL}/${path}#pro`)
   })
+  // Conta (login com Discord)
+  ipcMain.handle('account:state', () => accountState())
+  ipcMain.handle('account:sign-in', async (e) => {
+    const state = await accountSignIn()
+    // Volta o foco para o app depois do navegador
+    const win = BrowserWindow.fromWebContents(e.sender)
+    if (win && !win.isDestroyed() && state.status === 'signed-in') {
+      if (win.isMinimized()) win.restore()
+      win.focus()
+    }
+    return state
+  })
+  ipcMain.handle('account:cancel', () => accountCancel())
+  ipcMain.handle('account:sign-out', () => accountSignOut())
+  ipcMain.handle('account:delete', () => accountDelete())
   ipcMain.handle('share:copy-text', (_e, text: string) => clipboard.writeText(text))
   ipcMain.handle('share:image', (_e, target: ShareTarget, action: 'copy' | 'save') => shareImage(target, action))
 
@@ -448,6 +464,7 @@ if (!app.requestSingleInstanceLock()) {
     }
     analyzer.onRunComplete = () => saveRuns(analyzer.completedRuns())
     registerIpc()
+    initAccount((state) => broadcast('account:changed', state))
     tray = new Tray(createTrayIcon())
     tray.setToolTip('WoWverlay')
     tray.on('double-click', openSetupWindow)

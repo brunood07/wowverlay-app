@@ -331,6 +331,32 @@ export const en: Dict = {
     done: 'Done'
   },
   common: { loading: 'Loading…' },
+  account: {
+    title: 'WoWverlay account',
+    signedOutText: 'Sign in with Discord to get ready for WoWverlay Pro. The app keeps working without an account, and we only read your Discord name and avatar.',
+    signIn: 'Sign in with Discord',
+    signingIn: 'Continue in your browser to sign in with Discord.',
+    cancel: 'Cancel',
+    plan: { free: 'Free', pro: 'Pro', guild: 'Guild' },
+    signOut: 'Sign out',
+    delete: 'Delete account',
+    deleteConfirm: 'Deleting the account removes your data from the server. The pull history on this PC is not affected.',
+    deleteYes: 'Delete for good',
+    keep: 'Keep',
+    errors: {
+      denied: 'Sign-in was cancelled on Discord.',
+      timeout: 'Sign-in took too long. Try again.',
+      network: 'Could not reach the server. Check your internet connection.',
+      server: 'The server rejected the sign-in. Try again.',
+      session_expired: 'Your session expired. Sign in again.'
+    },
+    browser: {
+      okTitle: "You're signed in!",
+      okText: 'You can close this tab and go back to WoWverlay.',
+      failTitle: 'Could not sign in',
+      failText: 'Go back to WoWverlay and try again.'
+    }
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'coming soon',

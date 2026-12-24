@@ -331,6 +331,32 @@ export const es: Dict = {
     done: 'Listo'
   },
   common: { loading: 'Cargando…' },
+  account: {
+    title: 'Cuenta WoWverlay',
+    signedOutText: 'Inicia sesión con Discord para prepararte para WoWverlay Pro. La app sigue funcionando sin cuenta, y solo leemos tu nombre y avatar de Discord.',
+    signIn: 'Entrar con Discord',
+    signingIn: 'Continúa en el navegador para entrar con Discord.',
+    cancel: 'Cancelar',
+    plan: { free: 'Gratis', pro: 'Pro', guild: 'Hermandad' },
+    signOut: 'Salir',
+    delete: 'Borrar cuenta',
+    deleteConfirm: 'Borrar la cuenta elimina tus datos del servidor. El historial de pulls de este PC no se ve afectado.',
+    deleteYes: 'Borrar definitivamente',
+    keep: 'Mantener',
+    errors: {
+      denied: 'Inicio de sesión cancelado en Discord.',
+      timeout: 'El inicio de sesión tardó demasiado. Inténtalo de nuevo.',
+      network: 'No se pudo contactar con el servidor. Revisa tu conexión.',
+      server: 'El servidor rechazó el inicio de sesión. Inténtalo de nuevo.',
+      session_expired: 'Tu sesión expiró. Vuelve a entrar.'
+    },
+    browser: {
+      okTitle: '¡Listo, entraste!',
+      okText: 'Puedes cerrar esta pestaña y volver a WoWverlay.',
+      failTitle: 'No se pudo entrar',
+      failText: 'Vuelve a WoWverlay e inténtalo de nuevo.'
+    }
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'próximamente',

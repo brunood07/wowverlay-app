@@ -27,6 +27,13 @@ npm run icons      # regenera os PNG/ICO a partir de resources/icons/*.svg (usa 
    Para refazer uma versão existente: Actions › Release › Run workflow, informando a tag.
 3. No site (`../wowverlay-site`): `npm run release` e push.
 
+### Conta (login com Discord)
+
+Ainda escondida: o cartão só aparece quando `ACCOUNTS_LAUNCHED` (em `src/main/account.ts`) for `true`, ou
+rodando com `WOWVERLAY_API_URL` apontando para uma API ([wowverlay-api](../wowverlay-api)). Ex.:
+`WOWVERLAY_API_URL=http://127.0.0.1:3000 npm run dev`. A sessão fica em `account.bin`, criptografada pelo Windows
+(`safeStorage`); só o token de renovação é salvo.
+
 ### Repositório de releases
 
 Os instaladores e o `latest.yml` saem em **`brunood07/wowverlay-releases`** (público, só releases), de onde o app

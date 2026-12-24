@@ -40,7 +40,13 @@ const api: OverlayApi = {
   shareImage: (target, action) => ipcRenderer.invoke('share:image', target, action),
   cardReady: (size) => ipcRenderer.send('card:ready', size),
   setTitleBarColors: (colors) => ipcRenderer.send('window:titlebar', colors),
-  openPro: () => ipcRenderer.invoke('app:open-pro')
+  openPro: () => ipcRenderer.invoke('app:open-pro'),
+  getAccount: () => ipcRenderer.invoke('account:state'),
+  signIn: () => ipcRenderer.invoke('account:sign-in'),
+  cancelSignIn: () => ipcRenderer.invoke('account:cancel'),
+  signOut: () => ipcRenderer.invoke('account:sign-out'),
+  deleteAccount: () => ipcRenderer.invoke('account:delete'),
+  onAccountChanged: (cb) => subscribe('account:changed', cb)
 }
 
 contextBridge.exposeInMainWorld('api', api)
