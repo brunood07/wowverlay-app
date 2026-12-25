@@ -74,6 +74,8 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.release == 'true'
     runs-on: windows-latest
+    # O RELEASES_TOKEN fica no environment PRD do wowverlay-app (só este job o recebe)
+    environment: PRD
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
