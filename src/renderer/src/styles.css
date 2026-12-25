@@ -1042,6 +1042,47 @@ html[data-route='report'] #root {
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   vertical-align: middle;
 }
+.pull-note {
+  position: relative;
+  margin: 10px 0 4px;
+}
+.pull-note textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--panel-border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92em;
+  resize: vertical;
+}
+.pull-note textarea:focus {
+  border-style: solid;
+  background: var(--bg);
+  outline: none;
+  border-color: color-mix(in oklab, var(--class) 55%, var(--panel-border));
+}
+.pull-note-status {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+}
+.sr-note {
+  margin-left: 4px;
+  color: var(--class);
+  font-size: 0.85em;
+}
+.seq-note td {
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+.seq-note-text {
+  color: var(--muted);
+  font-size: 0.88em;
+  white-space: pre-wrap;
+}
 .compare-pick {
   display: flex;
   align-items: center;

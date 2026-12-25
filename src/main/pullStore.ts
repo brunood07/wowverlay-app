@@ -48,3 +48,16 @@ export function loadSpellNames(): Record<string, string> {
   }
 }
 export const saveSpellNames = (names: Record<string, string>) => save('spellNames.json', names)
+
+/** Notas do raid leader por pull (id → texto) */
+export function loadNotes(): Record<string, string> {
+  try {
+    const p = storePath('notes.json')
+    if (!existsSync(p)) return {}
+    const data = JSON.parse(readFileSync(p, 'utf8'))
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {}
+  } catch {
+    return {}
+  }
+}
+export const saveNotes = (notes: Record<string, string>) => save('notes.json', notes)

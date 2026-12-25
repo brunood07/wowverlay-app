@@ -5,6 +5,7 @@ import { formatDuration } from '../format'
 import { difficultyName, formatHp, resultLabel } from '../pulls'
 import { AttemptsTab } from './AttemptsTab'
 import { CompareTab } from './CompareTab'
+import { NoteField, useNotes } from './notes'
 import { CastsTab } from './CastsTab'
 import { DeathsTab } from './DeathsTab'
 import { MechanicsTab } from './MechanicsTab'
@@ -34,6 +35,7 @@ export function BossView({
   const [breakdown, setBreakdown] = useState<PlayerBreakdown | null>(null)
   const [best, setBest] = useState<PullReport | null>(null)
   const [tab, setTab] = useState<Tab>('deaths')
+  const notes = useNotes()
 
   useEffect(() => {
     void window.api.listPulls().then(setPulls)
@@ -119,7 +121,14 @@ export function BossView({
                         className={`side-row ${p.id === selectedId ? 'active' : ''}`}
                         onClick={() => select(p.id)}
                       >
-                        <span className="sr-n">#{p.attempt}</span>
+                        <span className="sr-n">
+                          #{p.attempt}
+                          {notes[p.id] && (
+                            <span className="sr-note" title={notes[p.id]} aria-label={t('notes.has')}>
+                              ✎
+                            </span>
+                          )}
+                        </span>
                         <span className={`sr-res ${res.cls}`}>
                           {res.text}
                           {p.result === 'wipe' && p.bossHpPct !== null && <b> {formatHp(p.bossHpPct)}</b>}
@@ -148,7 +157,7 @@ export function BossView({
           <div className="report-empty muted">{t('boss.select')}</div>
         ) : (
           <>
-            <PullHeader report={report} />
+            <PullHeader report={report} note={notes[report.id] ?? ''} />
             <VerdictCard report={report} attempts={attempts} best={best} />
             <Tabs
               active={tab}
@@ -189,7 +198,7 @@ export function BossView({
   )
 }
 
-function PullHeader({ report }: { report: PullReport }) {
+function PullHeader({ report, note }: { report: PullReport; note: string }) {
   const res = resultLabel(report)
   return (
     <header className="pull-header">
@@ -204,6 +213,7 @@ function PullHeader({ report }: { report: PullReport }) {
         </div>
         {report.result !== 'inProgress' && <ShareButton target={{ kind: 'pull', id: report.id }} />}
       </div>
+      <NoteField pullId={report.id} note={note} />
       <div className="stat-tiles">
         <Tile label={t('report.col.result')} value={<span className={`badge big ${res.cls}`}>{res.text}</span>} />
         <Tile label={t('report.col.duration')} value={formatDuration(report.durationMs)} />

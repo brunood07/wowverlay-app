@@ -726,6 +726,12 @@ export const en: Dict = {
     hitsShort: 'hits',
     legend: 'Green: the attempt that did better on that point. Hits only count avoidable mechanics (no melee and no raid-wide damage).'
   },
+  notes: {
+    label: 'Pull note',
+    placeholder: 'Add a note to this pull (e.g. strategy B, tank swap at 40%)…',
+    saving: 'saving…',
+    has: 'Has a note'
+  },
   timeline: {
     bossHp: 'Boss health',
     best: 'Best attempt (#{n})',

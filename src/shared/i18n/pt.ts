@@ -728,6 +728,12 @@ export const pt = {
     hitsShort: 'acertos',
     legend: 'Verde: a tentativa que foi melhor naquele ponto. Acertos contam só mecânicas evitáveis (sem corpo a corpo e sem dano na raide toda).'
   },
+  notes: {
+    label: 'Nota do pull',
+    placeholder: 'Anotar este pull (ex.: estratégia B, tank trocou em 40%)…',
+    saving: 'salvando…',
+    has: 'Tem nota'
+  },
   timeline: {
     bossHp: 'Vida do chefe',
     best: 'Melhor tentativa (#{n})',

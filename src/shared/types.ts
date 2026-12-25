@@ -559,6 +559,11 @@ export interface OverlayApi {
   getPull(id: string): Promise<PullReport | null>
   openReport(): Promise<void>
   onPullsChanged(cb: (pulls: PullSummary[]) => void): () => void
+  /** Notas do raid leader por pull (id → texto), só neste PC */
+  getNotes(): Promise<Record<string, string>>
+  /** Grava a nota do pull (texto vazio apaga); devolve todas */
+  setNote(pullId: string, text: string): Promise<Record<string, string>>
+  onNotesChanged(cb: (notes: Record<string, string>) => void): () => void
   getBossBreakdown(encounterId: number, difficultyId: number): Promise<PlayerBreakdown>
   listRuns(): Promise<RunSummary[]>
   getRun(id: string): Promise<RunReport | null>

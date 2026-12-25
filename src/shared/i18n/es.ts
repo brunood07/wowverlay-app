@@ -726,6 +726,12 @@ export const es: Dict = {
     hitsShort: 'golpes',
     legend: 'Verde: el intento que fue mejor en ese punto. Los golpes cuentan solo mecánicas evitables (sin cuerpo a cuerpo ni daño a toda la banda).'
   },
+  notes: {
+    label: 'Nota del pull',
+    placeholder: 'Anota este pull (p. ej.: estrategia B, cambio de tanque al 40%)…',
+    saving: 'guardando…',
+    has: 'Tiene nota'
+  },
   timeline: {
     bossHp: 'Vida del jefe',
     best: 'Mejor intento (#{n})',

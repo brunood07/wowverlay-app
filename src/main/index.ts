@@ -25,7 +25,8 @@ import { CombatLogWatcher } from './combatLogWatcher'
 import { loadConfig, updateConfig } from './config'
 import { cleanupLogs, logsInfo } from './logFiles'
 import { cardWindowOptions, renderCard } from './shareImage'
-import { loadPulls, loadRuns, loadSpellNames, savePulls, saveRuns, saveSpellNames } from './pullStore'
+import { loadNotes, loadPulls, loadRuns, loadSpellNames, saveNotes, savePulls, saveRuns, saveSpellNames } from './pullStore'
+import { cleanNote, pruneNotes, setNote, type Notes } from '../shared/notes'
 import { checkForUpdates, installUpdate, startUpdater, updateStatus } from './updater'
 import { DEFAULT_WOW_PATH, validateWowPath } from './wow'
 
@@ -55,6 +56,8 @@ let autoCleanupDone = false
 let tracker: CombatTracker | null = null
 /** O analisador vive por toda a execução (o histórico não some ao trocar a pasta). */
 const analyzer = new PullAnalyzer()
+/** Notas por pull (carregadas ao registrar o IPC, já sem as de pulls apagados) */
+let notes: Notes = {}
 
 // Recurso Pro: resumo no Discord (automático ou pelo diálogo de compartilhar)
 const discordPoster = createDiscordPoster({
@@ -366,6 +369,16 @@ function registerIpc(): void {
 
   ipcMain.handle('overlay:toggle-edit', () => setEditMode(!editMode))
 
+  notes = pruneNotes(loadNotes(), analyzer.list().map((p) => p.id))
+  ipcMain.handle('notes:get', () => notes)
+  ipcMain.handle('notes:set', (_e, pullId: unknown, text: unknown) => {
+    const clean = cleanNote(text)
+    if (typeof pullId !== 'string' || clean === null || !analyzer.get(pullId)) return notes
+    notes = setNote(notes, pullId, clean)
+    saveNotes(notes)
+    broadcast('notes:changed', notes)
+    return notes
+  })
   ipcMain.handle('pulls:list', () => analyzer.list())
   ipcMain.handle('pulls:get', (_e, id: string) => analyzer.get(id))
   ipcMain.handle('pulls:boss-breakdown', (_e, encounterId: number, difficultyId: number) =>

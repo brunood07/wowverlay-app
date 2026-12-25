@@ -1,3 +1,4 @@
+import { useNotes } from './notes'
 import { ProgressChart, ProgressLegend, PullTip } from './charts'
 import { display, t, tn } from '../../../shared/i18n'
 import { Fragment } from 'react'
@@ -11,6 +12,7 @@ import { logTime } from './Report'
  * agrupados, com um resumo (tentativas, melhor %, kill). Clicar abre o pull em "Chefes".
  */
 export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (pullId: string) => void }) {
+  const notes = useNotes()
   if (run.bosses.length === 0) return <p className="muted">{t('sequence.none')}</p>
   const groups = consecutive(run.bosses)
   const raid = (run.kind ?? 'dungeon') === 'raid'
@@ -87,7 +89,7 @@ export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (
                 </tr>
                 {g.pulls.map((p) => {
                   const res = resultLabel(p)
-                  return (
+                  return [
                     <tr key={p.pullId} className="clickable seq-pull" onClick={() => onOpenPull(p.pullId)}>
                       <td className="mono muted">{p.startedAt ? logTime(p.startedAt).split(' ').pop() : '—'}</td>
                       <td>#{p.attempt}</td>
@@ -97,8 +99,16 @@ export function SequenceTab({ run, onOpenPull }: { run: RunReport; onOpenPull: (
                       <td className="num">{p.result === 'wipe' ? formatHp(p.bossHpPct ?? null) : '—'}</td>
                       <td className="num">{formatDuration(p.durationMs)}</td>
                       <td className="num">{p.deathCount ? <span className="sr-deaths">{p.deathCount}</span> : '—'}</td>
-                    </tr>
-                  )
+                    </tr>,
+                    notes[p.pullId] && (
+                      <tr key={`${p.pullId}-note`} className="clickable seq-note" onClick={() => onOpenPull(p.pullId)}>
+                        <td />
+                        <td colSpan={5}>
+                          <span className="seq-note-text">✎ {notes[p.pullId]}</span>
+                        </td>
+                      </tr>
+                    )
+                  ]
                 })}
               </Fragment>
             )
