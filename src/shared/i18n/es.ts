@@ -751,6 +751,13 @@ export const es: Dict = {
     count: 'F{phase}: {n}',
     legend: 'Intermisión'
   },
+  dispels: {
+    title: 'Dispels',
+    hint: 'Debuffs de enemigos que alguien del grupo ya disipó (en esta sesión o antes). Tiempo = media entre que el debuff entra y sale.',
+    summary: '**{n}** de {total} debuffs disipables no se disiparon (expiraron o el jugador murió antes).',
+    nobody: 'nadie',
+    col: { dispelled: 'Disipados', time: 'Tiempo medio', who: 'Quién disipó' }
+  },
   timeline: {
     bossHp: 'Vida del jefe',
     best: 'Mejor intento (#{n})',

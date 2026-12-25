@@ -751,6 +751,13 @@ export const en: Dict = {
     count: 'P{phase}: {n}',
     legend: 'Intermission'
   },
+  dispels: {
+    title: 'Dispels',
+    hint: 'Enemy debuffs that someone in the group has dispelled (this session or before). Time = average between the debuff landing and being removed.',
+    summary: '**{n}** of {total} dispellable debuffs were not dispelled (they expired or the player died first).',
+    nobody: 'nobody',
+    col: { dispelled: 'Dispelled', time: 'Average time', who: 'Dispelled by' }
+  },
   timeline: {
     bossHp: 'Boss health',
     best: 'Best attempt (#{n})',

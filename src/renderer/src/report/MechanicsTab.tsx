@@ -3,7 +3,7 @@ import { display, t } from '../../../shared/i18n'
 import { Rich } from '../Rich'
 import { Fragment, useState } from 'react'
 import type { StatsBlock } from '../../../shared/types'
-import { formatNumber } from '../format'
+import { formatNumber, formatSeconds } from '../format'
 
 const HEAT_COLS = 6
 const HEAT_ROWS = 15
@@ -19,6 +19,10 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
     .filter((m) => m.spellId !== 'melee' && (total <= 1 || m.players.length / total < 0.8))
     .sort((a, b) => b.hits - a.hits)
     .slice(0, HEAT_COLS)
+  // Dispells: debuffs que alguém já tirou alguma vez (sessão ou histórico)
+  const dispellable = report.debuffs.filter((d) => d.dispellable).sort((a, b) => b.applications - a.applications)
+  const totalDispellable = dispellable.reduce((s, d) => s + d.applications, 0)
+  const missedDispels = dispellable.reduce((s, d) => s + Math.max(0, d.applications - (d.dispelled ?? 0)), 0)
   const heatRows = new Map<string, { name: string; cells: number[] }>()
   avoidable.forEach((m, col) => {
     for (const p of m.players) {
@@ -109,6 +113,52 @@ export function MechanicsTab({ block: report }: { block: StatsBlock }) {
             ))}
           </tbody>
         </table>
+      )}
+
+      {dispellable.length > 0 && (
+        <>
+          <h3 className="section-h">{t('dispels.title')}</h3>
+          <p className="muted small">{t('dispels.hint')}</p>
+          {missedDispels > 0 && (
+            <p className="callout">
+              <Rich text={t('dispels.summary', { n: missedDispels, total: totalDispellable })} />
+            </p>
+          )}
+          <table className="rtable">
+            <thead>
+              <tr>
+                <th>{t('mechanics.col.debuff')}</th>
+                <th className="num">{t('mechanics.col.applications')}</th>
+                <th className="num">{t('dispels.col.dispelled')}</th>
+                <th className="num">{t('dispels.col.time')}</th>
+                <th>{t('dispels.col.who')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dispellable.map((d) => {
+                const done = d.dispelled ?? 0
+                const pct = d.applications ? Math.round((done / d.applications) * 100) : 0
+                return (
+                  <tr key={d.spellId}>
+                    <td>
+                      <b>{display(d.ability)}</b> <span className="muted small">· {display(d.source)}</span>
+                    </td>
+                    <td className="num">{d.applications}</td>
+                    <td className={`num ${pct >= 90 ? 'better' : pct < 60 ? 'worse' : ''}`}>
+                      {done} <span className="muted small">({pct}%)</span>
+                    </td>
+                    <td className="num">{d.dispelMs != null ? formatSeconds(d.dispelMs) : '—'}</td>
+                    <td className="small">
+                      {(d.dispellers ?? []).length
+                        ? d.dispellers!.slice(0, 6).map((p) => `${display(p.name)} ×${p.count}`).join(', ')
+                        : <span className="muted">{t('dispels.nobody')}</span>}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </>
       )}
 
       {report.debuffs.length > 0 && (

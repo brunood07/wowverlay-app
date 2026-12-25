@@ -387,6 +387,14 @@ export interface DebuffStat {
   source: string
   applications: number
   players: { guid: string; name: string; count: number }[]
+  /** Campos abaixo ausentes em pulls salvos antes da 0.1.1 */
+  /** Quantas aplicações foram dispelladas */
+  dispelled?: number
+  /** Tempo médio entre aplicar e dispellar (ms) */
+  dispelMs?: number | null
+  /** Foi dispellado ao menos uma vez na sessão (heurística de "dispellável") */
+  dispellable?: boolean
+  dispellers?: { guid: string; name: string; count: number }[]
 }
 
 export interface EnemyCastStat {

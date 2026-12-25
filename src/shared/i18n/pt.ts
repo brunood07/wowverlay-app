@@ -753,6 +753,13 @@ export const pt = {
     count: 'F{phase}: {n}',
     legend: 'Intermissão'
   },
+  dispels: {
+    title: 'Dispells',
+    hint: 'Debuffs dos inimigos que alguém do grupo já dispellou (nesta sessão ou antes). Tempo = média entre o debuff entrar e sair.',
+    summary: '**{n}** de {total} debuffs dispelláveis ficaram sem dispell (expiraram ou o jogador morreu antes).',
+    nobody: 'ninguém',
+    col: { dispelled: 'Dispellados', time: 'Tempo médio', who: 'Quem dispellou' }
+  },
   timeline: {
     bossHp: 'Vida do chefe',
     best: 'Melhor tentativa (#{n})',

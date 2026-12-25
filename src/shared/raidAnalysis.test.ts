@@ -26,9 +26,11 @@ const at = (sec: number, body: string) => {
   clock = sec
   const s = Math.floor(base + sec)
   const ms = Math.round((base + sec - s) * 1000)
-  const mm = String(Math.floor(s / 60)).padStart(2, '0')
+  // vira a hora certinho (com muitos testes, os minutos passariam de 59)
+  const hh = String(21 + Math.floor(s / 3600)).padStart(2, '0')
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0')
   const ss = String(s % 60).padStart(2, '0')
-  return `12/24/2026 21:${mm}:${ss}.${String(ms).padStart(3, '0')}-3  ${body}`
+  return `12/24/2026 ${hh}:${mm}:${ss}.${String(ms).padStart(3, '0')}-3  ${body}`
 }
 
 function pull(a: PullAnalyzer, success: boolean, bossHpAtEnd: number, extra: string[] = []) {
@@ -96,6 +98,30 @@ describe('PullAnalyzer', () => {
     expect(t.recap[0].offsetMs).toBe(-1100)
     expect(t.defensives).toEqual([{ offsetMs: -2100, ability: 'Shield Wall' }])
     expect(r.deaths[1].defensives).toEqual([])
+  })
+
+  it('dispells: quem tirou, quantos de quantos e quanto tempo levou', () => {
+    const a = new PullAnalyzer()
+    const debuff = (sec: number, who: string) => at(sec, `SPELL_AURA_APPLIED,${boss},${who},9001,"Corrupção Ígnea",0x4,DEBUFF`)
+    const removed = (sec: number, who: string) => at(sec, `SPELL_AURA_REMOVED,${boss},${who},9001,"Corrupção Ígnea",0x4,DEBUFF`)
+    pull(a, false, 800, [
+      // tanque recebe o debuff e o curador tira 2 s depois
+      debuff(2, tank),
+      at(4, `SPELL_DISPEL,${heal},${tank},527,"Purify",0x2,9001,"Corrupção Ígnea",0x4,DEBUFF`),
+      removed(4, tank),
+      // DPS recebe e ninguém tira: expira
+      debuff(5, dps),
+      removed(11, dps),
+      // DPS recebe de novo; curador tira em 1 s
+      debuff(12, dps),
+      at(13, `SPELL_DISPEL,${heal},${dps},527,"Purify",0x2,9001,"Corrupção Ígnea",0x4,DEBUFF`),
+      // purge num inimigo NÃO conta
+      at(14, `SPELL_DISPEL,${heal},${boss},528,"Dispel Magic",0x2,7777,"Escudo",0x2,BUFF`)
+    ])
+    const r = a.get(a.list()[0].id)!
+    const d = r.debuffs.find((x) => x.spellId === '9001')!
+    expect(d).toMatchObject({ applications: 3, dispelled: 2, dispelMs: 1500, dispellable: true })
+    expect(d.dispellers).toEqual([{ guid: HEAL, name: 'Curador', count: 2 }])
   })
 
   it('consumíveis antes da morte: poção (pelo nome, em qualquer idioma) e pedra de vida', () => {

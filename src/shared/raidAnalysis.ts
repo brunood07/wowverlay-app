@@ -110,7 +110,10 @@ class StatsAcc {
     string,
     { ability: string; source: string; hits: number; damage: number; killingBlows: number; players: Map<string, { hits: number; damage: number }> }
   >()
-  debuffs = new Map<string, { ability: string; source: string; applications: number; players: Map<string, number> }>()
+  debuffs = new Map<
+    string,
+    { ability: string; source: string; applications: number; players: Map<string, number>; dispelled: number; dispelMs: number; dispellers: Map<string, number> }
+  >()
   casts = new Map<
     string,
     { ability: string; caster: string; started: number; interrupted: number; completed: number; interrupters: Map<string, number> }
@@ -151,11 +154,20 @@ class StatsAcc {
   debuff(spellId: string, ability: string, source: string, dst: string): void {
     let d = this.debuffs.get(spellId)
     if (!d) {
-      d = { ability: ability || '?', source: source || '?', applications: 0, players: new Map() }
+      d = { ability: ability || '?', source: source || '?', applications: 0, players: new Map(), dispelled: 0, dispelMs: 0, dispellers: new Map() }
       this.debuffs.set(spellId, d)
     }
     d.applications++
     d.players.set(dst, (d.players.get(dst) ?? 0) + 1)
+  }
+
+  /** Debuff de inimigo tirado de alguém do grupo por `who`, `ms` depois de aplicado (null = não visto aplicando) */
+  dispel(spellId: string, who: string, ms: number | null): void {
+    const d = this.debuffs.get(spellId)
+    if (!d) return // aplicado antes do trecho começar: não entra na conta
+    d.dispelled++
+    if (ms !== null) d.dispelMs += ms
+    d.dispellers.set(who, (d.dispellers.get(who) ?? 0) + 1)
   }
 
   cast(spellId: string, ability: string, caster: string) {
@@ -181,7 +193,7 @@ class StatsAcc {
     this.touch(time)
   }
 
-  build(nameOf: (guid: string) => string, interruptible: Set<string>): StatsBlock {
+  build(nameOf: (guid: string) => string, interruptible: Set<string>, dispellable: Set<string> = new Set()): StatsBlock {
     const mechanics: MechanicStat[] = [...this.mechanics]
       .map(([spellId, m]) => ({
         spellId,
@@ -202,7 +214,11 @@ class StatsAcc {
         ability: d.ability,
         source: d.source,
         applications: d.applications,
-        players: [...d.players].map(([guid, count]) => ({ guid, name: nameOf(guid), count })).sort((a, b) => b.count - a.count)
+        players: [...d.players].map(([guid, count]) => ({ guid, name: nameOf(guid), count })).sort((a, b) => b.count - a.count),
+        dispelled: d.dispelled,
+        dispelMs: d.dispelled ? Math.round(d.dispelMs / d.dispelled) : null,
+        dispellable: d.dispelled > 0 || dispellable.has(spellId),
+        dispellers: [...d.dispellers].map(([guid, count]) => ({ guid, name: nameOf(guid), count })).sort((a, b) => b.count - a.count)
       }))
       .sort((a, b) => b.players.length - a.players.length || b.applications - a.applications)
 
@@ -285,6 +301,10 @@ export class PullAnalyzer {
   private playerHp = new Map<string, number>()
   private meGuid: string | null = null
   private interruptible = new Set<string>()
+  /** Debuffs de inimigo já dispellados alguma vez (sessão e histórico) */
+  private dispellable = new Set<string>()
+  /** Quando cada debuff de inimigo foi aplicado em cada jogador (para medir o tempo até o dispell) */
+  private openDebuffs = new Map<string, number>()
   /** Nomes de magias vistos em auras (o COMBATANT_INFO só traz o ID) */
   private spellNames = new Map<number, string>()
   /** IDs de auras que já apareceram em algum COMBATANT_INFO (só esses nomes são salvos) */
@@ -308,6 +328,7 @@ export class PullAnalyzer {
     for (const r of history) upsert(this.reports, r, MAX_REPORTS)
     for (const r of runHistory) upsert(this.runs, r, MAX_RUNS)
     for (const r of [...this.reports, ...this.runs]) for (const c of r.casts) if (c.interrupted > 0) this.interruptible.add(c.spellId)
+    for (const r of [...this.reports, ...this.runs]) for (const d of r.debuffs) if (d.dispelled) this.dispellable.add(d.spellId)
     this.version++
   }
 
@@ -366,6 +387,13 @@ export class PullAnalyzer {
         return this.onUnitDied(ev, splitCsv(ev.body))
       case 'SPELL_ABSORBED':
         return this.onAbsorb(splitCsv(ev.body))
+      case 'SPELL_DISPEL':
+        return this.onDispel(ev, splitCsv(ev.body))
+      case 'SPELL_AURA_REMOVED': {
+        const f = splitCsv(ev.body)
+        if (f[12] === 'DEBUFF') this.openDebuffs.delete(`${f[9]}|${f[5]}`)
+        return
+      }
     }
     const dmg = DAMAGE_PREFIX_END[ev.event]
     if (dmg !== undefined) return this.onDamage(ev, splitCsv(ev.body), dmg)
@@ -722,6 +750,7 @@ export class PullAnalyzer {
     if (f[12] === 'DEBUFF' && isHostileNpc(srcFlags)) {
       this.noteName(f[5], f[6])
       for (const a of this.active()) a.debuff(f[9], f[10], f[2], f[5])
+      this.openDebuffs.set(`${f[9]}|${f[5]}`, ev.time)
     }
   }
 
@@ -775,6 +804,26 @@ export class PullAnalyzer {
     } else if (isHostileNpc(srcFlags)) {
       for (const a of this.active()) a.cast(f[9], f[10], f[2]).completed++
     }
+  }
+
+  /** SPELL_DISPEL, base(9), spellId, spellName, school, extraSpellId, extraSpellName, extraSchool, auraType */
+  private onDispel(ev: LogEvent, f: string[]): void {
+    const srcFlags = hex(f[3])
+    if (!(srcFlags & AFFIL_GROUP) || !isGroupPlayer(hex(f[7])) || f[15] !== 'DEBUFF') return
+    let who: string | null = null
+    if (srcFlags & TYPE_PLAYER) {
+      who = f[1]
+      this.noteName(f[1], f[2])
+    } else if (srcFlags & (TYPE_PET | TYPE_GUARDIAN)) {
+      who = this.owners.get(f[1]) ?? null
+    }
+    if (!who) return
+    const key = `${f[12]}|${f[5]}`
+    const applied = this.openDebuffs.get(key)
+    this.openDebuffs.delete(key)
+    this.dispellable.add(f[12])
+    for (const a of this.active()) a.dispel(f[12], who, applied !== undefined ? ev.time - applied : null)
+    this.version++
   }
 
   private onInterrupt(f: string[]): void {
@@ -929,7 +978,7 @@ export class PullAnalyzer {
   private nameOf = (guid: string): string => shortName(this.names.get(guid) ?? 'Desconhecido')
 
   private buildPull(pull: PullState, result: PullSummary['result']): PullReport {
-    const block = pull.acc.build(this.nameOf, this.interruptible)
+    const block = pull.acc.build(this.nameOf, this.interruptible, this.dispellable)
     const boss = pull.acc.boss
     const first = block.deaths[0]
     const top = block.mechanics.find((m) => m.spellId !== 'melee')
@@ -968,7 +1017,7 @@ export class PullAnalyzer {
   }
 
   private buildRun(run: RunState, result: RunResult): RunReport {
-    const block = run.acc.build(this.nameOf, this.interruptible)
+    const block = run.acc.build(this.nameOf, this.interruptible, this.dispellable)
     let combatMs = run.combatMs
     if (run.segStart !== null && run.lastCombat !== null) combatMs += run.lastCombat - run.segStart
     return {
