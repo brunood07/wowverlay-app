@@ -421,10 +421,15 @@ export const es: Dict = {
     internal: 'No se pudo armar el resumen de este pull.'
   },
   feedback: {
-    title: 'Sugerencias y bugs',
+    title: 'Sugerencias, bugs y solicitudes',
     text: '¿Encontraste un problema o tienes una idea? Cuéntalo aquí: llega directo a quien hace WoWverlay.',
     kindIdea: 'Sugerencia',
     kindBug: 'Bug',
+    kindRequest: 'Solicitud',
+    requestHint: 'Reembolso (hasta 7 días desde la suscripción), cancelación, copia o eliminación de tus datos. Respondemos por el contacto que dejes.',
+    placeholderRequest: '¿Qué necesitas? Si es un reembolso, indica el nombre de usuario de Discord de la cuenta.',
+    contactNeeded: 'Contacto para la respuesta: Discord o correo (obligatorio)',
+    contactRequired: 'Deja un contacto para poder responder a tu solicitud.',
     placeholderIdea: '¿Qué te gustaría que hiciera WoWverlay?',
     placeholderBug: '¿Qué pasó, qué esperabas y en qué pantalla?',
     contact: 'Contacto (opcional): Discord o correo, si quieres respuesta',

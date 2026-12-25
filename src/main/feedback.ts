@@ -20,11 +20,13 @@ export interface FeedbackDeps {
 export function cleanFeedback(v: unknown): FeedbackInput | null {
   if (!v || typeof v !== 'object') return null
   const f = v as Record<string, unknown>
-  if (f.kind !== 'bug' && f.kind !== 'idea') return null
+  if (f.kind !== 'bug' && f.kind !== 'idea' && f.kind !== 'request') return null
   if (typeof f.message !== 'string') return null
   const message = f.message.trim()
   if (message.length < FEEDBACK_MIN || message.length > FEEDBACK_MAX) return null
   const contact = typeof f.contact === 'string' ? f.contact.trim().slice(0, 120) : ''
+  // Pedido sem contato não tem como ser respondido
+  if (f.kind === 'request' && contact.length < 3) return null
   return { kind: f.kind, message, contact: contact || undefined, includeDiagnostics: f.includeDiagnostics === true }
 }
 

@@ -421,10 +421,15 @@ export const en: Dict = {
     internal: 'Could not build the summary for this pull.'
   },
   feedback: {
-    title: 'Suggestions and bugs',
+    title: 'Suggestions, bugs and requests',
     text: 'Found a problem or have an idea? Tell us here: it goes straight to the people who make WoWverlay.',
     kindIdea: 'Suggestion',
     kindBug: 'Bug',
+    kindRequest: 'Request',
+    requestHint: 'Refund (within 7 days of subscribing), cancellation, a copy or deletion of your data. We reply through the contact you leave.',
+    placeholderRequest: 'What do you need? For a refund, include the Discord username used on the account.',
+    contactNeeded: 'Contact for the reply: Discord or email (required)',
+    contactRequired: 'Leave a contact so we can reply to your request.',
     placeholderIdea: 'What would you like WoWverlay to do?',
     placeholderBug: 'What happened, what did you expect and on which screen?',
     contact: 'Contact (optional): Discord or email, if you want a reply',

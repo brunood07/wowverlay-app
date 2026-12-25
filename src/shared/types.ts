@@ -156,7 +156,8 @@ export interface AccountSubscription {
 
 /** Sugestão ou relato de bug enviado pelo cartão das Configurações */
 export interface FeedbackInput {
-  kind: 'bug' | 'idea'
+  /** request = pedido (reembolso, cancelamento, dados pessoais): exige contato */
+  kind: 'bug' | 'idea' | 'request'
   message: string
   /** Como falar com a pessoa (Discord, e-mail…), opcional */
   contact?: string

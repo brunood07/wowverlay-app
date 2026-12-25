@@ -16,9 +16,14 @@ export function FeedbackCard() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const size = message.trim().length
+  const needsContact = kind === 'request'
   const send = async () => {
     if (size < MIN) {
       setMsg({ ok: false, text: t('feedback.tooShort', { n: MIN }) })
+      return
+    }
+    if (needsContact && contact.trim().length < 3) {
+      setMsg({ ok: false, text: t('feedback.contactRequired') })
       return
     }
     setBusy(true)
@@ -46,17 +51,22 @@ export function FeedbackCard() {
         {t('feedback.text')}
       </p>
       <div className="feedback-kind" role="radiogroup" aria-label={t('feedback.title')}>
-        {(['idea', 'bug'] as const).map((k) => (
+        {(['idea', 'bug', 'request'] as const).map((k) => (
           <button key={k} role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>
-            {t(k === 'idea' ? 'feedback.kindIdea' : 'feedback.kindBug')}
+            {t(k === 'idea' ? 'feedback.kindIdea' : k === 'bug' ? 'feedback.kindBug' : 'feedback.kindRequest')}
           </button>
         ))}
       </div>
+      {kind === 'request' && (
+        <p className="muted small" style={{ marginTop: 0 }}>
+          {t('feedback.requestHint')}
+        </p>
+      )}
       <textarea
         className="feedback-text"
         rows={5}
         maxLength={MAX}
-        placeholder={t(kind === 'idea' ? 'feedback.placeholderIdea' : 'feedback.placeholderBug')}
+        placeholder={t(kind === 'idea' ? 'feedback.placeholderIdea' : kind === 'bug' ? 'feedback.placeholderBug' : 'feedback.placeholderRequest')}
         value={message}
         onChange={(e) => {
           setMessage(e.target.value)
@@ -76,7 +86,7 @@ export function FeedbackCard() {
           className="webhook-input"
           maxLength={120}
           spellCheck={false}
-          placeholder={t('feedback.contact')}
+          placeholder={t(needsContact ? 'feedback.contactNeeded' : 'feedback.contact')}
           value={contact}
           onChange={(e) => setContact(e.target.value)}
         />

@@ -21,6 +21,9 @@ describe('cleanFeedback', () => {
     expect(cleanFeedback({ kind: 'bug', message: 'curto' })).toBeNull()
     expect(cleanFeedback({ kind: 'bug', message: 'x'.repeat(4001) })).toBeNull()
     expect(cleanFeedback(null)).toBeNull()
+    // pedido sem contato não tem como ser respondido
+    expect(cleanFeedback({ kind: 'request', message: 'quero o reembolso' })).toBeNull()
+    expect(cleanFeedback({ kind: 'request', message: 'quero o reembolso', contact: 'celyra' })).toMatchObject({ kind: 'request', contact: 'celyra' })
   })
 })
 

@@ -422,10 +422,15 @@ export const pt = {
     internal: 'Não foi possível montar o resumo deste pull.'
   },
   feedback: {
-    title: 'Sugestões e bugs',
+    title: 'Sugestões, bugs e pedidos',
     text: 'Encontrou um problema ou tem uma ideia? Conte aqui: tudo chega direto para quem faz o WoWverlay.',
     kindIdea: 'Sugestão',
     kindBug: 'Bug',
+    kindRequest: 'Pedido',
+    requestHint: 'Reembolso (até 7 dias da assinatura), cancelamento, cópia ou exclusão dos seus dados. A resposta vai pelo contato que você deixar.',
+    placeholderRequest: 'O que você precisa? Se for reembolso, diga o nome de usuário do Discord usado na conta.',
+    contactNeeded: 'Contato para a resposta: Discord ou e-mail (obrigatório)',
+    contactRequired: 'Deixe um contato para recebermos e respondermos o pedido.',
     placeholderIdea: 'O que você gostaria que o WoWverlay fizesse?',
     placeholderBug: 'O que aconteceu, o que você esperava e em qual tela?',
     contact: 'Contato (opcional): Discord ou e-mail, se quiser resposta',
