@@ -1163,6 +1163,10 @@ html[data-route='report'] #root {
   background: rgba(255, 107, 107, 0.18);
   color: var(--error);
 }
+.tag.warn {
+  background: rgba(247, 186, 60, 0.16);
+  color: #f2c66d;
+}
 .hp-cell {
   display: flex;
   align-items: center;

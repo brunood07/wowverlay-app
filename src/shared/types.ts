@@ -338,6 +338,14 @@ export interface DefensiveUse {
   ability: string
 }
 
+/** Poção de cura ou pedra de vida usada antes da morte */
+export interface ConsumableUse {
+  /** ms antes da morte (negativo) */
+  offsetMs: number
+  kind: 'potion' | 'healthstone'
+  ability: string
+}
+
 export interface PullDeath {
   order: number
   guid: string
@@ -352,6 +360,8 @@ export interface PullDeath {
   overkill: number
   recap: RecapEntry[]
   defensives: DefensiveUse[]
+  /** Ausente em pulls salvos antes da 0.1.1 */
+  consumables?: ConsumableUse[]
 }
 
 export interface MechanicPlayer {

@@ -124,3 +124,17 @@ export const NOTABLE_SPELLS = new Map<number, NotableKind>([
   ...Object.keys(LUST_SPELLS).map((id) => [Number(id), 'lust'] as const),
   ...Object.keys(RAID_COOLDOWNS).map((id) => [Number(id), 'raidcd'] as const)
 ])
+
+/**
+ * Consumíveis de cura (poção e pedra de vida), reconhecidos pela cura que o jogador dá em si mesmo.
+ * As poções mudam de ID a cada expansão, então vale o nome, nos idiomas do cliente do jogo.
+ */
+const HEALTHSTONE_IDS = new Set([6262])
+const HEALTHSTONE_NAME = /healthstone|pedra de vida|piedra de salud|pierre de soins|gesundheitsstein|pietra della salute|камень здоровья|治疗石|治療石|생명석/i
+const POTION_NAME = /healing potion|poção de cura|poción de sanación|poción curativa|potion de soins|heiltrank|pozione di cura|лечебное зелье|治疗药水|治療藥水|치유 물약/i
+
+export function consumableKind(spellId: string, name: string): 'healthstone' | 'potion' | null {
+  if (HEALTHSTONE_IDS.has(Number(spellId)) || HEALTHSTONE_NAME.test(name)) return 'healthstone'
+  if (POTION_NAME.test(name)) return 'potion'
+  return null
+}

@@ -606,6 +606,10 @@ export const en: Dict = {
     clickHint: 'Click a row to see the last 10 s before the death.',
     noneDefensive: 'none',
     beforeDeath: '{s} before death',
+    noConsumable: 'none',
+    potion: 'Potion',
+    healthstone: 'Healthstone',
+    consumablesSummary: '{n} of {total} deaths without a healing potion or healthstone in the 30 s before.',
     noRecap: 'No events recorded in the 10 s before the death.',
     col: {
       time: 'Time',
@@ -614,7 +618,8 @@ export const en: Dict = {
       killingBlow: 'Killing blow',
       damage: 'Damage',
       overkill: 'Overkill',
-      defensive: 'Defensive (30 s before)'
+      defensive: 'Defensive (30 s before)',
+      consumable: 'Potion / stone'
     },
     recap: { before: 'Before', event: 'Event', source: 'Source', value: 'Amount', hp: 'Health' }
   },

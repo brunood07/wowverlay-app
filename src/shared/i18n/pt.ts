@@ -608,6 +608,10 @@ export const pt = {
     clickHint: 'Clique numa linha para ver os últimos 10 s antes da morte.',
     noneDefensive: 'nenhum',
     beforeDeath: '{s} antes da morte',
+    noConsumable: 'não usou',
+    potion: 'Poção',
+    healthstone: 'Pedra de vida',
+    consumablesSummary: '{n} de {total} mortes sem poção de cura nem pedra de vida nos 30 s antes.',
     noRecap: 'Sem eventos registrados nos 10 s antes da morte.',
     col: {
       time: 'Tempo',
@@ -616,7 +620,8 @@ export const pt = {
       killingBlow: 'Golpe final',
       damage: 'Dano',
       overkill: 'Overkill',
-      defensive: 'Defensivo (30 s antes)'
+      defensive: 'Defensivo (30 s antes)',
+      consumable: 'Poção / pedra'
     },
     recap: { before: 'Antes', event: 'Evento', source: 'Origem', value: 'Valor', hp: 'Vida' }
   },

@@ -98,6 +98,29 @@ describe('PullAnalyzer', () => {
     expect(r.deaths[1].defensives).toEqual([])
   })
 
+  it('consumíveis antes da morte: poção (pelo nome, em qualquer idioma) e pedra de vida', () => {
+    const a = new PullAnalyzer()
+    pull(a, false, 800, [
+      // tanque bebe poção (cliente em português) e usa pedra de vida
+      at(2, `SPELL_HEAL,${tank},${tank},431416,"Poção de Cura Algari",0x1,${adv(TANK, 600, 1000)},300,300,0,0,nil`),
+      at(3, `SPELL_HEAL,${tank},${tank},6262,"Healthstone",0x1,${adv(TANK, 800, 1000)},200,200,0,0,nil`),
+      // a cura do curador NÃO é consumível do tanque
+      at(3.2, `SPELL_HEAL,${heal},${tank},2061,"Flash Heal",0x2,${adv(TANK, 900, 1000)},100,100,0,0,nil`),
+      // poção que alguém "bebe" em outro (impossível, mas garante que só conta cura em si mesmo)
+      at(3.3, `SPELL_HEAL,${heal},${dps},431416,"Healing Potion",0x1,${adv(DPS, 900, 1000)},100,100,0,0,nil`),
+      at(4, `SPELL_DAMAGE,${boss},${tank},4500,"Crushing Slam",0x1,${adv(TANK, 0, 1000)},${dmg(1500, 200)}`),
+      at(4.1, `UNIT_DIED,${none},${tank},0`),
+      at(10, `SPELL_DAMAGE,${boss},${dps},4500,"Crushing Slam",0x1,${adv(DPS, 0, 1000)},${dmg(1200, 500)}`),
+      at(10.1, `UNIT_DIED,${none},${dps},0`)
+    ])
+    const r = a.get(a.list()[0].id)!
+    expect(r.deaths[0].consumables).toEqual([
+      { offsetMs: -2100, kind: 'potion', ability: 'Poção de Cura Algari' },
+      { offsetMs: -1100, kind: 'healthstone', ability: 'Healthstone' }
+    ])
+    expect(r.deaths[1].consumables).toEqual([])
+  })
+
   it('ignora Feign Death (UNIT_DIED com unconsciousOnDeath = 1)', () => {
     const a = new PullAnalyzer()
     pull(a, false, 500, [at(2, `UNIT_DIED,${none},${dps},1`)])

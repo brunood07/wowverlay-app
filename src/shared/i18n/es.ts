@@ -606,6 +606,10 @@ export const es: Dict = {
     clickHint: 'Haz clic en una fila para ver los últimos 10 s antes de la muerte.',
     noneDefensive: 'ninguno',
     beforeDeath: '{s} antes de la muerte',
+    noConsumable: 'no usó',
+    potion: 'Poción',
+    healthstone: 'Piedra de salud',
+    consumablesSummary: '{n} de {total} muertes sin poción de sanación ni piedra de salud en los 30 s anteriores.',
     noRecap: 'No hay eventos registrados en los 10 s antes de la muerte.',
     col: {
       time: 'Tiempo',
@@ -614,7 +618,8 @@ export const es: Dict = {
       killingBlow: 'Golpe final',
       damage: 'Daño',
       overkill: 'Exceso',
-      defensive: 'Defensivo (30 s antes)'
+      defensive: 'Defensivo (30 s antes)',
+      consumable: 'Poción / piedra'
     },
     recap: { before: 'Antes', event: 'Evento', source: 'Origen', value: 'Valor', hp: 'Vida' }
   },

@@ -1,7 +1,7 @@
 import { aggregatePlayers } from './aggregate'
 import { parseLine, shortName, splitCsv, type LogEvent } from './combatLog'
 import { parseCombatantInfo } from './combatantInfo'
-import { DEFENSIVE_IDS, NOTABLE_SPELLS } from './notableSpells'
+import { consumableKind, DEFENSIVE_IDS, NOTABLE_SPELLS } from './notableSpells'
 import type {
   Combatant,
   DebuffStat,
@@ -280,6 +280,8 @@ export class PullAnalyzer {
   private advancedCount = DEFAULT_ADVANCED_PARAM_COUNT
   private recaps = new Map<string, RawRecap[]>()
   private defensives = new Map<string, { time: number; spellId: string; ability: string }[]>()
+  /** Poções de cura e pedras de vida recentes por jogador (mesma janela dos defensivos) */
+  private consumables = new Map<string, { time: number; kind: 'potion' | 'healthstone'; ability: string }[]>()
   private playerHp = new Map<string, number>()
   private meGuid: string | null = null
   private interruptible = new Set<string>()
@@ -651,6 +653,11 @@ export class PullAnalyzer {
     const overheal = num(f[s + (f.length - s >= 5 ? 2 : 1)])
     if (adv) this.trackHp(f, p, hex(f[3]), dstFlags, ev.time)
     if (f[9] === '6262') this.pushDefensive(f[5], ev.time, f[9], f[10])
+    // Cura em si mesmo vinda de poção ou pedra de vida
+    if (f[1] === f[5]) {
+      const kind = consumableKind(f[9], f[10] ?? '')
+      if (kind) this.pushConsumable(f[5], ev.time, kind, f[10] || '?')
+    }
     const effective = Math.max(0, amount - overheal)
     const healer = this.resolveSource(f, adv, p, hex(f[3]))
     if (healer) {
@@ -799,6 +806,7 @@ export class PullAnalyzer {
     const recap = (this.recaps.get(guid) ?? []).filter((r) => ev.time - r.time <= RECAP_WINDOW_MS)
     const lastHit = [...recap].reverse().find((r) => r.kind === 'hit')
     const defensives = (this.defensives.get(guid) ?? []).filter((d) => ev.time - d.time <= DEFENSIVE_WINDOW_MS)
+    const consumables = (this.consumables.get(guid) ?? []).filter((d) => ev.time - d.time <= DEFENSIVE_WINDOW_MS)
     const death: Omit<PullDeath, 'order' | 'offsetMs'> = {
       guid,
       name: this.nameOf(guid),
@@ -817,7 +825,8 @@ export class PullAnalyzer {
           hpPct: r.hpPct
         })
       ),
-      defensives: defensives.map((d) => ({ offsetMs: d.time - ev.time, ability: d.ability }))
+      defensives: defensives.map((d) => ({ offsetMs: d.time - ev.time, ability: d.ability })),
+      consumables: consumables.map((d) => ({ offsetMs: d.time - ev.time, kind: d.kind, ability: d.ability }))
     }
     for (const a of this.active()) a.addDeath(ev.time, death)
     this.recaps.delete(guid)
@@ -906,6 +915,15 @@ export class PullAnalyzer {
     list.push({ time, spellId, ability: ability || '?' })
     while (list.length && time - list[0].time > DEFENSIVE_WINDOW_MS) list.shift()
     this.defensives.set(guid, list)
+  }
+
+  private pushConsumable(guid: string, time: number, kind: 'potion' | 'healthstone', ability: string): void {
+    const list = this.consumables.get(guid) ?? []
+    // a cura de uma poção pode chegar em mais de um evento: conta uma vez
+    if (list.some((d) => d.kind === kind && time - d.time < 1500)) return
+    list.push({ time, kind, ability })
+    while (list.length && time - list[0].time > DEFENSIVE_WINDOW_MS) list.shift()
+    this.consumables.set(guid, list)
   }
 
   private nameOf = (guid: string): string => shortName(this.names.get(guid) ?? 'Desconhecido')

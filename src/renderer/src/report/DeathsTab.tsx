@@ -5,11 +5,17 @@ import type { PullDeath, StatsBlock } from '../../../shared/types'
 import { formatDuration, formatNumber, formatSeconds } from '../format'
 
 const MAX_CAUSES = 6
+
+/** Defensivos sem os consumíveis (a pedra de vida tem coluna própria) */
+const ownDefensives = (d: PullDeath) => d.defensives.filter((x) => !d.consumables?.some((c) => c.ability === x.ability))
 const MIN_DEATHS_FOR_CAUSES = 3
 
 export function DeathsTab({ block, showContext = false }: { block: StatsBlock; showContext?: boolean }) {
   const [open, setOpen] = useState<number | null>(null)
-  const cols = showContext ? 8 : 7
+  // Pulls salvos antes da 0.1.1 não têm consumíveis: a coluna some
+  const hasConsumables = block.deaths.some((d) => d.consumables !== undefined)
+  const cols = (showContext ? 8 : 7) + (hasConsumables ? 1 : 0)
+  const withoutConsumable = block.deaths.filter((d) => d.consumables && d.consumables.length === 0).length
 
   if (block.deaths.length === 0) return <p className="muted">{t('deaths.none')}</p>
 
@@ -23,6 +29,9 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
       <p className="muted small">
         {showContext ? t('deaths.introRun') : t('deaths.introPull')} {t('deaths.clickHint')}
       </p>
+      {hasConsumables && withoutConsumable > 0 && (
+        <p className="callout">{t('deaths.consumablesSummary', { n: withoutConsumable, total: block.deaths.length })}</p>
+      )}
       {block.deaths.length >= MIN_DEATHS_FOR_CAUSES && causes.size > 1 && (
         <section className="chart-card">
           <h3>{t('charts.causes.title')}</h3>
@@ -54,6 +63,7 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
             <th className="num">{t('deaths.col.damage')}</th>
             <th className="num">{t('deaths.col.overkill')}</th>
             <th>{t('deaths.col.defensive')}</th>
+            {hasConsumables && <th>{t('deaths.col.consumable')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -80,14 +90,32 @@ export function DeathsTab({ block, showContext = false }: { block: StatsBlock; s
                 <td>
                   {d.defensives.length === 0 ? (
                     <span className="tag bad">{t('deaths.noneDefensive')}</span>
+                  ) : ownDefensives(d).length === 0 ? (
+                    // só a pedra de vida, que já aparece na coluna de consumíveis
+                    <span className="muted">—</span>
                   ) : (
-                    d.defensives.map((x, i) => (
+                    ownDefensives(d).map((x, i) => (
                       <span key={i} className="tag ok" title={t('deaths.beforeDeath', { s: formatSeconds(x.offsetMs) })}>
                         {x.ability}
                       </span>
                     ))
                   )}
                 </td>
+                {hasConsumables && (
+                  <td>
+                    {!d.consumables ? (
+                      <span className="muted">—</span>
+                    ) : d.consumables.length === 0 ? (
+                      <span className="tag warn">{t('deaths.noConsumable')}</span>
+                    ) : (
+                      d.consumables.map((x, i) => (
+                        <span key={i} className="tag ok" title={`${x.ability} · ${t('deaths.beforeDeath', { s: formatSeconds(x.offsetMs) })}`}>
+                          {t(x.kind === 'potion' ? 'deaths.potion' : 'deaths.healthstone')}
+                        </span>
+                      ))
+                    )}
+                  </td>
+                )}
               </tr>
               {open === d.order && (
                 <tr className="detail-row">
