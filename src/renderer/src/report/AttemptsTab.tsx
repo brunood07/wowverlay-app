@@ -1,18 +1,22 @@
 import { ProgressChart, ProgressLegend, PullTip } from './charts'
-import { display, t } from '../../../shared/i18n'
+import { display, formatPct, t } from '../../../shared/i18n'
 import { Rich } from '../Rich'
 import type { PullSummary } from '../../../shared/types'
 import { formatDuration } from '../format'
 import { formatHp, resultLabel } from '../pulls'
+import { phaseOf, phaseRange, summarizePhases } from '../../../shared/phases'
 
 export function AttemptsTab({
   pulls,
   selectedId,
-  onSelect
+  onSelect,
+  thresholds = []
 }: {
   pulls: PullSummary[]
   selectedId: string
   onSelect: (id: string) => void
+  /** Divisas das fases (vida do chefe), vindas da tentativa que foi mais longe */
+  thresholds?: number[]
 }) {
   const done = pulls.filter((p) => p.result !== 'inProgress')
   const wipes = done.filter((p) => p.result === 'wipe')
@@ -27,6 +31,17 @@ export function AttemptsTab({
   const firstDeathCause = new Map<string, number>()
   for (const p of wipes) if (p.firstDeath) firstDeathCause.set(p.firstDeath.ability, (firstDeathCause.get(p.firstDeath.ability) ?? 0) + 1)
   const recurring = [...firstDeathCause].sort((a, b) => b[1] - a[1])[0]
+
+  // Em que fase os wipes acontecem
+  const phases = summarizePhases(
+    wipes.filter((p) => p.bossHpPct !== null).map((p) => p.bossHpPct!),
+    thresholds
+  )
+  const phaseLabel = (p: PullSummary) => {
+    if (p.result !== 'wipe' || p.bossHpPct === null || !thresholds.length) return null
+    const ph = phaseOf(p.bossHpPct, thresholds)
+    return ph.inIntermission ? t('phases.intermissionShort', { n: ph.phase }) : t('phases.phaseShort', { n: ph.phase })
+  }
 
   return (
     <>
@@ -69,6 +84,22 @@ export function AttemptsTab({
           <ProgressLegend />
         </section>
       )}
+      {phases && phases.worst !== null && phases.totalWipes > 1 && (
+        <p className="callout">
+          <Rich
+            text={t('phases.summary', {
+              n: phases.wipes[phases.worst - 1]!,
+              total: phases.totalWipes,
+              phase: phases.worst,
+              from: formatPct(phaseRange(phases.worst, thresholds)[0]),
+              to: formatPct(phaseRange(phases.worst, thresholds)[1])
+            })}
+          />{' '}
+          <span className="muted small">
+            {phases.wipes.map((n, i) => t('phases.count', { phase: i + 1, n })).join(' · ')}
+          </span>
+        </p>
+      )}
       {recurring && recurring[1] > 1 && (
         <p className="callout">
           <Rich text={t('attempts.recurring', { n: recurring[1], total: wipes.length, ability: display(recurring[0]) })} />
@@ -80,6 +111,7 @@ export function AttemptsTab({
             <th>#</th>
             <th>{t('report.col.result')}</th>
             <th className="num">{t('report.col.bossHp')}</th>
+            {thresholds.length > 0 && <th>{t('phases.col')}</th>}
             <th className="num">{t('report.col.duration')}</th>
             <th className="num">{t('report.col.deaths')}</th>
             <th>{t('report.col.firstDeath')}</th>
@@ -99,6 +131,7 @@ export function AttemptsTab({
                   <span className={`badge ${res.cls}`}>{res.text}</span>
                 </td>
                 <td className="num">{p.result === 'wipe' ? formatHp(p.bossHpPct) : '—'}</td>
+                {thresholds.length > 0 && <td>{phaseLabel(p) ?? <span className="muted">—</span>}</td>}
                 <td className="num">{formatDuration(p.durationMs)}</td>
                 <td className="num">{p.deathCount}</td>
                 <td>

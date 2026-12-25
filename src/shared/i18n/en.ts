@@ -739,6 +739,18 @@ export const en: Dict = {
     saving: 'saving…',
     has: 'Has a note'
   },
+  phases: {
+    tile: 'Wipe phase',
+    phase: 'Phase {n}',
+    intermission: 'Intermission {n}',
+    phaseShort: 'P{n}',
+    intermissionShort: 'Int. {n}',
+    col: 'Phase',
+    hint: 'Worked out from the pauses in the boss health (intermissions) on the attempt that got furthest.',
+    summary: 'In **{n}** of {total} wipes the group fell in **phase {phase}** ({from} → {to}).',
+    count: 'P{phase}: {n}',
+    legend: 'Intermission'
+  },
   timeline: {
     bossHp: 'Boss health',
     best: 'Best attempt (#{n})',

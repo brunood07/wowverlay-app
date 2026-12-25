@@ -6,6 +6,7 @@ import { difficultyName, formatHp, resultLabel } from '../pulls'
 import { AttemptsTab } from './AttemptsTab'
 import { CompareTab } from './CompareTab'
 import { NoteField, useNotes } from './notes'
+import { phaseOf, phaseThresholds } from '../../../shared/phases'
 import { CastsTab } from './CastsTab'
 import { DeathsTab } from './DeathsTab'
 import { MechanicsTab } from './MechanicsTab'
@@ -88,6 +89,26 @@ export function BossView({
     }
   }, [bestId, report?.result])
 
+  // Divisas das fases: pela tentativa que foi mais longe (o kill, ou o wipe com menos vida no chefe)
+  const refId = useMemo(() => {
+    const done = attempts.filter((p) => p.result !== 'inProgress')
+    return (done.find((p) => p.result === 'kill') ?? [...done].filter((p) => p.bossHpPct !== null).sort((a, b) => a.bossHpPct! - b.bossHpPct!)[0])?.id ?? null
+  }, [attempts])
+  const [phaseRef, setPhaseRef] = useState<PullReport | null>(null)
+  useEffect(() => {
+    if (!refId) return setPhaseRef(null)
+    if (refId === report?.id) return setPhaseRef(report)
+    let alive = true
+    void window.api.getPull(refId).then((r) => alive && setPhaseRef(r))
+    return () => {
+      alive = false
+    }
+  }, [refId, report?.id])
+  const thresholds = useMemo(
+    () => (phaseRef?.timeline ? phaseThresholds(phaseRef.timeline.bossHp, phaseRef.durationMs) : []),
+    [phaseRef?.id, phaseRef?.durationMs]
+  )
+
   const days = useMemo(() => byDay(pulls).map((d) => ({ label: d.label, groups: groupByEncounter(d.items) })), [pulls])
 
   const select = setSelectedId
@@ -157,7 +178,7 @@ export function BossView({
           <div className="report-empty muted">{t('boss.select')}</div>
         ) : (
           <>
-            <PullHeader report={report} note={notes[report.id] ?? ''} />
+            <PullHeader report={report} note={notes[report.id] ?? ''} thresholds={thresholds} />
             <VerdictCard report={report} attempts={attempts} best={best} />
             <Tabs
               active={tab}
@@ -185,6 +206,7 @@ export function BossView({
               {tab === 'compare' && <CompareTab report={report} attempts={attempts} />}
               {tab === 'attempts' && (
                 <AttemptsTab
+                  thresholds={thresholds}
                   pulls={attempts}
                   selectedId={report.id}
                   onSelect={select}
@@ -198,7 +220,8 @@ export function BossView({
   )
 }
 
-function PullHeader({ report, note }: { report: PullReport; note: string }) {
+function PullHeader({ report, note, thresholds }: { report: PullReport; note: string; thresholds: number[] }) {
+  const phase = report.result === 'wipe' && report.bossHpPct !== null && thresholds.length ? phaseOf(report.bossHpPct, thresholds) : null
   const res = resultLabel(report)
   return (
     <header className="pull-header">
@@ -219,6 +242,13 @@ function PullHeader({ report, note }: { report: PullReport; note: string }) {
         <Tile label={t('report.col.duration')} value={formatDuration(report.durationMs)} />
         {report.result !== 'kill' && (
           <Tile label={t('report.col.bossHp')} value={formatHp(report.bossHpPct)} hint={report.bossName ?? undefined} />
+        )}
+        {phase && (
+          <Tile
+            label={t('phases.tile')}
+            value={phase.inIntermission ? t('phases.intermission', { n: phase.phase }) : t('phases.phase', { n: phase.phase })}
+            hint={t('phases.hint')}
+          />
         )}
         <Tile label={t('report.col.deaths')} value={String(report.deathCount)} />
         <Tile label={t('report.col.missedKicks')} value={String(report.missedInterrupts)} bad={report.missedInterrupts > 0} />

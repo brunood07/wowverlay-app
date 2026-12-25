@@ -1490,6 +1490,19 @@ html[data-route='report'] #root {
   height: 8px;
   border-radius: 50%;
 }
+.timeline-plot rect.intermission {
+  fill: color-mix(in oklab, var(--muted) 14%, transparent);
+}
+.lg-shade::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  margin-right: 5px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--muted) 30%, transparent);
+}
 .lg-bar::before {
   width: 3px;
   height: 11px;

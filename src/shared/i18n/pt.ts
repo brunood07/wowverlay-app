@@ -741,6 +741,18 @@ export const pt = {
     saving: 'salvando…',
     has: 'Tem nota'
   },
+  phases: {
+    tile: 'Fase do wipe',
+    phase: 'Fase {n}',
+    intermission: 'Intermissão {n}',
+    phaseShort: 'F{n}',
+    intermissionShort: 'Int. {n}',
+    col: 'Fase',
+    hint: 'Deduzida das paradas na vida do chefe (intermissões) na tentativa que foi mais longe.',
+    summary: 'Em **{n}** de {total} wipes o grupo caiu na **fase {phase}** ({from} → {to}).',
+    count: 'F{phase}: {n}',
+    legend: 'Intermissão'
+  },
   timeline: {
     bossHp: 'Vida do chefe',
     best: 'Melhor tentativa (#{n})',

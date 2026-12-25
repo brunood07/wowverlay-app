@@ -2,6 +2,7 @@ import { display, formatPct, t } from '../../../shared/i18n'
 import { useMemo, useRef, useState } from 'react'
 import type { PullReport, PullSummary, TimelineMark } from '../../../shared/types'
 import { buildVerdict, clock } from '../../../shared/verdict'
+import { detectIntermissions } from '../../../shared/phases'
 
 const markLabel = (k: TimelineMark['kind']) => t(`timeline.${k}`)
 
@@ -87,6 +88,7 @@ export function Timeline({
 
   const pos = (ms: number) => `${Math.min(100, (ms / scaleMs) * 100)}%`
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * scaleMs)
+  const intermissions = useMemo(() => detectIntermissions(tl.bossHp, report.durationMs), [tl.bossHp, report.durationMs])
   const hoverHp = hover ? hpAt(tl.bossHp, hover.t) : null
   const hoverBest = hover && bestTl ? hpAt(bestTl.bossHp, hover.t) : null
 
@@ -103,6 +105,7 @@ export function Timeline({
           </span>
         )}
         {report.deaths.length > 0 && <span className="lg lg-dot death">{t('timeline.death')}</span>}
+        {intermissions.length > 0 && <span className="lg lg-shade">{t('phases.legend')}</span>}
         {(['lust', 'raidcd', 'bres'] as const)
           .filter((k) => tl.marks.some((m) => m.kind === k))
           .map((k) => (
@@ -113,6 +116,9 @@ export function Timeline({
       </div>
       <div className="timeline-plot" ref={box} onMouseMove={move} onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
+          {intermissions.map((im, i) => (
+            <rect key={`im${i}`} className="intermission" x={(im.startMs / scaleMs) * W} y={0} width={((im.endMs - im.startMs) / scaleMs) * W} height={H} />
+          ))}
           {[25, 50, 75].map((y) => (
             <line key={y} className="grid" x1={0} x2={W} y1={H - (y / 100) * H} y2={H - (y / 100) * H} />
           ))}

@@ -739,6 +739,18 @@ export const es: Dict = {
     saving: 'guardando…',
     has: 'Tiene nota'
   },
+  phases: {
+    tile: 'Fase del wipe',
+    phase: 'Fase {n}',
+    intermission: 'Intermisión {n}',
+    phaseShort: 'F{n}',
+    intermissionShort: 'Int. {n}',
+    col: 'Fase',
+    hint: 'Deducida de las pausas en la vida del jefe (intermisiones) en el intento que llegó más lejos.',
+    summary: 'En **{n}** de {total} wipes el grupo cayó en la **fase {phase}** ({from} → {to}).',
+    count: 'F{phase}: {n}',
+    legend: 'Intermisión'
+  },
   timeline: {
     bossHp: 'Vida del jefe',
     best: 'Mejor intento (#{n})',
