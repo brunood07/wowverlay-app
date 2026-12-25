@@ -11,6 +11,7 @@ export function FeedbackCard() {
   const [kind, setKind] = useState<FeedbackInput['kind']>('idea')
   const [message, setMessage] = useState('')
   const [contact, setContact] = useState('')
+  const [diag, setDiag] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -23,7 +24,12 @@ export function FeedbackCard() {
     setBusy(true)
     setMsg(null)
     try {
-      const r = await window.api.sendFeedback({ kind, message: message.trim(), contact: contact.trim() || undefined })
+      const r = await window.api.sendFeedback({
+        kind,
+        message: message.trim(),
+        contact: contact.trim() || undefined,
+        includeDiagnostics: kind === 'bug' && diag
+      })
       if (r.ok) {
         setMessage('')
         setMsg({ ok: true, text: t('feedback.sent') })
@@ -57,6 +63,14 @@ export function FeedbackCard() {
           if (msg) setMsg(null)
         }}
       />
+      {kind === 'bug' && (
+        <label className="check-row" style={{ marginBottom: 10 }}>
+          <input type="checkbox" checked={diag} onChange={(e) => setDiag(e.target.checked)} />
+          <span>
+            {t('feedback.diag')} <span className="muted small">{t('feedback.diagHint')}</span>
+          </span>
+        </label>
+      )}
       <div className="path-row">
         <input
           className="webhook-input"

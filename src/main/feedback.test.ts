@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AccountClient } from './accountClient'
-import { cleanFeedback, sendFeedback, type FeedbackDeps } from './feedback'
+import { buildDiagnostics, cleanFeedback, sendFeedback, type FeedbackDeps } from './feedback'
 
 const deps = (over: Partial<FeedbackDeps> = {}): FeedbackDeps => ({
   apiUrl: 'https://api.test',
@@ -13,8 +13,8 @@ const deps = (over: Partial<FeedbackDeps> = {}): FeedbackDeps => ({
 
 describe('cleanFeedback', () => {
   it('aceita sugestão/bug com texto suficiente e corta o contato', () => {
-    expect(cleanFeedback({ kind: 'bug', message: '  o overlay sumiu  ', contact: ' Celyra ' })).toEqual({ kind: 'bug', message: 'o overlay sumiu', contact: 'Celyra' })
-    expect(cleanFeedback({ kind: 'idea', message: 'mostrar o lust', contact: '' })).toEqual({ kind: 'idea', message: 'mostrar o lust', contact: undefined })
+    expect(cleanFeedback({ kind: 'bug', message: '  o overlay sumiu  ', contact: ' Celyra ' })).toEqual({ kind: 'bug', message: 'o overlay sumiu', contact: 'Celyra', includeDiagnostics: false })
+    expect(cleanFeedback({ kind: 'idea', message: 'mostrar o lust', contact: '' })).toEqual({ kind: 'idea', message: 'mostrar o lust', contact: undefined, includeDiagnostics: false })
   })
   it('recusa o resto', () => {
     expect(cleanFeedback({ kind: 'elogio', message: 'muito bom mesmo' })).toBeNull()
@@ -62,5 +62,55 @@ describe('sendFeedback', () => {
       throw new Error('offline')
     }) as unknown as typeof fetch
     expect(await sendFeedback(input, deps({ fetch: offline }))).toEqual({ ok: false, error: 'network' })
+  })
+})
+
+describe('diagnóstico', () => {
+  const base = {
+    now: 100_000,
+    wowFolderSet: true,
+    logsFound: true,
+    log: {
+      logsDir: String.raw`C:\Users\fulano\WoW\Logs`,
+      file: String.raw`C:\Program Files (x86)\World of Warcraft\_retail_\Logs\WoWCombatLog-122524_201500.txt`,
+      lastLineAt: 95_000,
+      error: String.raw`EPERM: operation not permitted, open 'C:\Users\fulano\AppData\x.txt'`,
+      lagMs: 800,
+      fileUpdatedAt: 90_000,
+      replayProgress: null
+    },
+    addon: { installed: true, upToDate: false, version: '1.2.0' },
+    update: { state: 'none' as const, currentVersion: '0.1.0' },
+    pulls: 42,
+    runs: 3,
+    overlayEnabled: true,
+    language: 'pt-BR',
+    account: 'entrou (pro)',
+    discordAuto: false
+  }
+
+  it('resume o estado sem o nome do usuário do Windows', () => {
+    const text = buildDiagnostics(base, String.raw`C:\Users\fulano`)
+    expect(text).toContain('arquivo: WoWCombatLog-122524_201500.txt')
+    expect(text).toContain('última linha lida: 5 s atrás · arquivo cresceu: 10 s atrás · atraso: 800 ms')
+    expect(text).toContain('addon: instalado v1.2.0 (desatualizado)')
+    expect(text).toContain('pulls salvos: 42 · runs salvas: 3')
+    expect(text).toContain(String.raw`erro do leitor: EPERM: operation not permitted, open '~\AppData\x.txt'`)
+    expect(text).not.toMatch(/fulano/i)
+    // outro usuário no caminho (sem ser a pasta pessoal) também some
+    expect(buildDiagnostics({ ...base, log: { ...base.log, error: 'falhou em D:/Users/ciclano/x' } }, '')).toContain('D:/Users/~')
+  })
+
+  it('vai junto só quando pedido', async () => {
+    const bodies: Record<string, unknown>[] = []
+    const fetchImpl = (async (_u: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)))
+      return new Response('{}', { status: 201 })
+    }) as unknown as typeof fetch
+    await sendFeedback({ kind: 'bug', message: 'o overlay sumiu', includeDiagnostics: true }, deps({ fetch: fetchImpl }), 'leitor: ativo')
+    await sendFeedback({ kind: 'bug', message: 'o overlay sumiu' }, deps({ fetch: fetchImpl }))
+    expect(bodies[0]).toMatchObject({ diagnostics: 'leitor: ativo' })
+    expect(bodies[0]).not.toHaveProperty('includeDiagnostics')
+    expect(bodies[1]).not.toHaveProperty('diagnostics')
   })
 })

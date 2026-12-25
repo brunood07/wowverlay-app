@@ -430,6 +430,8 @@ export const en: Dict = {
     send: 'Send',
     sending: 'Sending…',
     sent: 'Received, thank you!',
+    diag: 'Include diagnostics',
+    diagHint: 'combat log reader and addon status, last error and version. No player names or history.',
     tooShort: 'Write at least {n} characters.',
     note: 'Only the app version, Windows version and language are sent along. If you are signed in, it is linked to your account.'
   },

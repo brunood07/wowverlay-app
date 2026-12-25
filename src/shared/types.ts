@@ -160,6 +160,8 @@ export interface FeedbackInput {
   message: string
   /** Como falar com a pessoa (Discord, e-mail…), opcional */
   contact?: string
+  /** Mandar junto o diagnóstico do app (estado do leitor, addon, último erro) */
+  includeDiagnostics?: boolean
 }
 
 /** Resultado de uma chamada à API (erro = código curto, traduzido na interface) */

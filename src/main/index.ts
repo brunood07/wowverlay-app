@@ -1,5 +1,5 @@
 import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from 'electron'
-import { release as osRelease, version as osVersion } from 'node:os'
+import { homedir, release as osRelease, version as osVersion } from 'node:os'
 import { existsSync, promises as fsp } from 'node:fs'
 import { join } from 'node:path'
 import { CombatTracker, parseLine } from '../shared/combatLog'
@@ -17,7 +17,7 @@ import {
   accountState,
   initAccount
 } from './account'
-import { cleanFeedback, sendFeedback } from './feedback'
+import { buildDiagnostics, cleanFeedback, sendFeedback } from './feedback'
 import { createDiscordPoster } from './discordPost'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
@@ -399,16 +399,43 @@ function registerIpc(): void {
     return shell.openExternal(`${SITE_URL}/${path}#pro`)
   })
   // Sugestões e bugs (funciona sem conta; com conta, o relato fica ligado a ela)
-  ipcMain.handle('feedback:send', (_e, input: unknown) => {
+  ipcMain.handle('feedback:send', async (_e, input: unknown) => {
     const clean = cleanFeedback(input)
     if (!clean) return { ok: false, error: 'invalid_request' }
-    return sendFeedback(clean, {
-      apiUrl: accountApiUrl(),
-      client: accountClient(),
-      appVersion: app.getVersion(),
-      os: `${osVersion()} (${osRelease()})`,
-      locale: getLocale()
-    })
+    let diagnostics: string | undefined
+    if (clean.includeDiagnostics) {
+      const cfg = loadConfig()
+      const v = cfg.wowPath ? await validateWowPath(cfg.wowPath).catch(() => null) : null
+      const acc = accountState()
+      diagnostics = buildDiagnostics(
+        {
+          now: Date.now(),
+          wowFolderSet: !!cfg.wowPath,
+          logsFound: !!v?.logsDir,
+          log: watcher?.status() ?? null,
+          addon: v?.addon ?? null,
+          update: updateStatus(),
+          pulls: analyzer.list().length,
+          runs: analyzer.listRuns().length,
+          overlayEnabled: cfg.overlayEnabled,
+          language: getLocale(),
+          account: acc.status === 'signed-in' ? `entrou (${acc.user?.plan ?? '?'})` : acc.enabled ? 'fora' : 'contas fechadas',
+          discordAuto: cfg.discordAuto.enabled
+        },
+        homedir()
+      )
+    }
+    return sendFeedback(
+      clean,
+      {
+        apiUrl: accountApiUrl(),
+        client: accountClient(),
+        appVersion: app.getVersion(),
+        os: `${osVersion()} (${osRelease()})`,
+        locale: getLocale()
+      },
+      diagnostics
+    )
   })
   // Termos de uso / Política de privacidade (só estas duas páginas)
   ipcMain.handle('app:open-legal', (_e, page: unknown) => {

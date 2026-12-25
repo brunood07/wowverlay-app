@@ -430,6 +430,8 @@ export const es: Dict = {
     send: 'Enviar',
     sending: 'Enviando…',
     sent: '¡Recibido, gracias!',
+    diag: 'Incluir diagnóstico',
+    diagHint: 'estado del lector del log y del addon, último error y versión. Sin nombres de jugadores ni historial.',
     tooShort: 'Escribe al menos {n} caracteres.',
     note: 'Junto solo se envían la versión de la app y de Windows y el idioma. Si tienes la sesión iniciada, queda vinculado a tu cuenta.'
   },

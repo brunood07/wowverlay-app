@@ -431,6 +431,8 @@ export const pt = {
     send: 'Enviar',
     sending: 'Enviando…',
     sent: 'Recebido, obrigado!',
+    diag: 'Incluir diagnóstico',
+    diagHint: 'estado do leitor do log e do addon, último erro e versão. Sem nomes de jogadores nem histórico.',
     tooShort: 'Escreva pelo menos {n} caracteres.',
     note: 'Junto vão só a versão do app e do Windows e o idioma. Se você estiver na conta, o envio fica ligado a ela.'
   },
