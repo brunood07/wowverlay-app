@@ -160,7 +160,8 @@ export function normalizeConfig(stored: any): AppConfig {
     overlayEnabled: typeof stored?.overlayEnabled === 'boolean' ? stored.overlayEnabled : true,
     share: {
       hideNames: stored?.share?.hideNames === true,
-      includePrep: stored?.share?.includePrep !== false
+      includePrep: stored?.share?.includePrep !== false,
+      includeNote: stored?.share?.includeNote !== false
     },
     discordAuto: {
       enabled: stored?.discordAuto?.enabled === true,

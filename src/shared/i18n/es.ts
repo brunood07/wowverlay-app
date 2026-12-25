@@ -522,6 +522,8 @@ export const es: Dict = {
     hideNames: 'Ocultar nombres',
     hideNamesHint: 'los cambia por rol y número (Tanque 1, Sanador 2, DPS 3)',
     includePrep: 'Incluir preparación',
+    includeNote: 'Incluir la nota',
+    includeNoteHint: '(la que escribiste en este pull)',
     includePrepHint: 'quién no tenía frasco o comida',
     copyImage: 'Copiar imagen',
     copyText: 'Copiar texto',

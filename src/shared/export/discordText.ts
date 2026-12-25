@@ -9,6 +9,14 @@ import { buildVerdict, clock } from '../verdict'
 export interface ShareOptions {
   hideNames: boolean
   includePrep: boolean
+  includeNote?: boolean
+}
+
+/** A nota do pull numa linha só (o Discord quebra o resumo se ela tiver várias) */
+const NOTE_CHARS = 300
+export const noteLine = (note: string) => {
+  const one = note.replace(/\s*\n+\s*/g, ' / ').trim()
+  return one.length > NOTE_CHARS ? `${one.slice(0, NOTE_CHARS - 1)}…` : one
 }
 
 export const DISCORD_LIMIT = 2000
@@ -53,7 +61,7 @@ function prepLine(r: PullReport): string | null {
   return t('discord.prep', { list: parts.length ? parts.join(' · ') : t('discord.allPrepared') })
 }
 
-export function pullText(r: PullReport, attempts: PullSummary[], opts: ShareOptions): string {
+export function pullText(r: PullReport, attempts: PullSummary[], opts: ShareOptions, note?: string | null): string {
   const verdict = buildVerdict(r, attempts)
   const time = clock(r.durationMs)
   const result =
@@ -70,6 +78,7 @@ export function pullText(r: PullReport, attempts: PullSummary[], opts: ShareOpti
   const points = verdict.points.filter((p) => !p.prep).slice(0, MAX_POINTS)
   if (points.length === 0) lines.push(`> ${esc(verdict.headline)}`)
   for (const p of points) lines.push(`- ${esc(p.text)}`)
+  if (note) lines.push(`✎ ${esc(noteLine(note))}`)
 
   if (r.deaths.length) {
     const shown = r.deaths

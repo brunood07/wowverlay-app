@@ -91,6 +91,8 @@ export interface ShareConfig {
   hideNames: boolean
   /** Inclui quem estava sem flask/comida */
   includePrep: boolean
+  /** Inclui a nota do raid leader no pull (se houver) */
+  includeNote: boolean
 }
 
 /** O que compartilhar: um pull de chefe ou uma run (noite de raide / dungeon). */

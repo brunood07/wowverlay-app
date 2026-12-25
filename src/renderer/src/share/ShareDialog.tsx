@@ -122,6 +122,14 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
                   {t('share.hideNames')} <span className="muted small">{t('share.hideNamesHint')}</span>
                 </span>
               </label>
+              {raw?.kind === 'pull' && raw.note && (
+                <label className="check-row">
+                  <input type="checkbox" checked={opts.includeNote} onChange={(e) => void setOption({ includeNote: e.target.checked })} />
+                  <span>
+                    {t('share.includeNote')} <span className="muted small">{t('share.includeNoteHint')}</span>
+                  </span>
+                </label>
+              )}
               {data.kind === 'pull' && (
                 <label className="check-row">
                   <input

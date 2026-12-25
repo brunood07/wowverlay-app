@@ -61,7 +61,12 @@ let notes: Notes = {}
 
 // Recurso Pro: resumo no Discord (automático ou pelo diálogo de compartilhar)
 const discordPoster = createDiscordPoster({
-  source: { getPull: (id) => analyzer.get(id), listPulls: () => analyzer.list(), getRun: (id) => analyzer.getRun(id) },
+  source: {
+    getPull: (id) => analyzer.get(id),
+    listPulls: () => analyzer.list(),
+    getRun: (id) => analyzer.getRun(id),
+    getNotes: () => notes
+  },
   client: accountClient,
   config: loadConfig,
   renderImage: async (target) => {

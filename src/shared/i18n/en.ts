@@ -522,6 +522,8 @@ export const en: Dict = {
     hideNames: 'Hide names',
     hideNamesHint: 'replaces them with role and number (Tank 1, Healer 2, DPS 3)',
     includePrep: 'Include preparation',
+    includeNote: 'Include the note',
+    includeNoteHint: '(the one you wrote on this pull)',
     includePrepHint: 'who had no flask or food',
     copyImage: 'Copy image',
     copyText: 'Copy text',

@@ -29,7 +29,7 @@ export function ShareCard({ data, opts }: { data: ShareData; opts: ShareConfig }
         </span>
       </div>
       {data.kind === 'pull' ? (
-        <PullCard report={data.report} attempts={data.attempts} best={data.best} opts={opts} />
+        <PullCard report={data.report} attempts={data.attempts} best={data.best} opts={opts} note={data.note} />
       ) : (
         <RunCard run={data.run} pulls={data.pulls} />
       )}
@@ -42,12 +42,14 @@ function PullCard({
   report: r,
   attempts,
   best,
-  opts
+  opts,
+  note
 }: {
   report: PullReport
   attempts: PullSummary[]
   best: PullReport | null
   opts: ShareConfig
+  note: string | null
 }) {
   const res = resultLabel(r)
   const prep = opts.includePrep && r.combatants?.length ? summarizePrep(r.combatants) : null
@@ -67,6 +69,7 @@ function PullCard({
         <Tile label={t('report.col.missedKicks')} value={String(r.missedInterrupts)} bad={r.missedInterrupts > 0} />
       </div>
       <VerdictCard report={r} attempts={attempts} best={best} includePrep={opts.includePrep} />
+      {note && <p className="share-note">✎ {note}</p>}
       {r.deaths.length > 0 && (
         <div className="share-section">
           <h2>{t('report.tabs.deaths')}</h2>

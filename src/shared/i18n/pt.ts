@@ -523,6 +523,8 @@ export const pt = {
     hideNames: 'Ocultar nomes',
     hideNamesHint: 'troca por função e número (Tanque 1, Cura 2, DPS 3)',
     includePrep: 'Incluir preparação',
+    includeNote: 'Incluir a nota',
+    includeNoteHint: '(a que você escreveu neste pull)',
     includePrepHint: 'quem estava sem flask ou comida',
     copyImage: 'Copiar imagem',
     copyText: 'Copiar texto',

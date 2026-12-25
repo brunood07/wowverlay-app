@@ -7,10 +7,12 @@ export interface ShareSource {
   getPull(id: string): Promise<PullReport | null> | PullReport | null
   listPulls(): Promise<PullSummary[]> | PullSummary[]
   getRun(id: string): Promise<RunReport | null> | RunReport | null
+  /** Notas do raid leader por pull (opcional) */
+  getNotes?(): Promise<Record<string, string>> | Record<string, string>
 }
 
 export type ShareData =
-  | { kind: 'pull'; report: PullReport; attempts: PullSummary[]; best: PullReport | null }
+  | { kind: 'pull'; report: PullReport; attempts: PullSummary[]; best: PullReport | null; note: string | null }
   | { kind: 'run'; run: RunReport; pulls: PullReport[] }
 
 /** Carrega tudo o que o cartão e o texto precisam (melhor tentativa, pulls da noite). */
@@ -28,7 +30,8 @@ export async function loadShareData(target: ShareTarget, api: ShareSource): Prom
             .filter((p) => p.id !== report.id && p.result === 'wipe' && p.bossHpPct !== null)
             .sort((a, b) => a.bossHpPct! - b.bossHpPct!)[0]?.id
     const best = bestId ? await api.getPull(bestId) : null
-    return { kind: 'pull', report, attempts, best }
+    const note = (await api.getNotes?.())?.[report.id] || null
+    return { kind: 'pull', report, attempts, best, note }
   }
   const run = await api.getRun(target.id)
   if (!run) return null
@@ -40,6 +43,7 @@ export async function loadShareData(target: ShareTarget, api: ShareSource): Prom
 
 /** Aplica "ocultar nomes" em todos os relatórios com o mesmo mapa (o mesmo jogador vira o mesmo apelido). */
 export function applyShareOptions(data: ShareData, opts: ShareConfig): ShareData {
+  if (data.kind === 'pull' && data.note && opts.includeNote === false) data = { ...data, note: null }
   if (!opts.hideNames) return data
   const reports = data.kind === 'pull' ? [data.report, ...(data.best ? [data.best] : [])] : data.pulls
   const spec = new Map<string, number>()
@@ -54,11 +58,23 @@ export function applyShareOptions(data: ShareData, opts: ShareConfig): ShareData
         kind: 'pull',
         report: anonymize(data.report, aliases),
         attempts: data.attempts,
-        best: data.best ? anonymize(data.best, aliases) : null
+        best: data.best ? anonymize(data.best, aliases) : null,
+        // Texto livre: troca os nomes conhecidos onde aparecerem como palavra inteira
+        note: data.note ? replaceNames(data.note, aliases) : null
       }
     : { kind: 'run', run: anonymize(data.run, aliases), pulls: data.pulls.map((p) => anonymize(p, aliases)) }
 }
 
 export function shareText(data: ShareData, opts: ShareConfig): string {
-  return data.kind === 'pull' ? pullText(data.report, data.attempts, opts) : runText(data.run, data.pulls, opts)
+  return data.kind === 'pull' ? pullText(data.report, data.attempts, opts, data.note) : runText(data.run, data.pulls, opts)
+}
+
+/** Troca nomes de jogadores num texto livre (palavra inteira, sem diferenciar maiúsculas); nomes longos primeiro */
+export function replaceNames(text: string, aliases: Map<string, string>): string {
+  const names = [...aliases.keys()].filter((n) => n.length > 1).sort((a, b) => b.length - a.length)
+  if (!names.length) return text
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(${names.map(esc).join('|')})(?![\\p{L}\\p{N}])`, 'giu')
+  const lower = new Map(names.map((n) => [n.toLowerCase(), aliases.get(n)!]))
+  return text.replace(re, (m) => lower.get(m.toLowerCase()) ?? m)
 }
