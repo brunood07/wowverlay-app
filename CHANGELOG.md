@@ -12,7 +12,6 @@ Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão
 - **WoWverlay Pro está no ar.** Em **Configurações → Conta**, entre com o Discord e assine para receber o **resumo automático no canal do Discord** ao fim de cada pull e de cada run (texto e imagem, com a opção de mandar só os kills). Também dá para enviar na hora pelo botão **Enviar ao Discord** do Compartilhar.
 - O cartão da conta mostra **quando o Pro renova** ou, se a renovação foi cancelada, até quando ele vale. Se o pagamento não passar, avisa para atualizar o cartão.
 - **Gerenciar assinatura** abre o portal seguro do Stripe para trocar o cartão ou cancelar.
-- **Plano anual** do Pro, mais barato que 12 mensalidades (aparece com o preço no cartão da conta).
 - **Exportar CSV/JSON** (Pro) no Compartilhar: uma linha por jogador com dano, cura, mortes, kicks e mecânicas evitáveis, pronta para planilhas, ou o relatório completo em JSON.
 - **Sugestões e bugs** nas Configurações: conte uma ideia ou um problema direto pelo app, com ou sem conta. Num bug, dá para mandar junto um diagnóstico (sem nomes de jogadores).
 - Links para os **Termos de uso** e a **Política de privacidade** no cartão da conta.
