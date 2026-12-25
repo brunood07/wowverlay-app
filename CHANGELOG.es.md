@@ -8,6 +8,7 @@ Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha
 - **WoWverlay Pro ya está disponible.** En **Configuración → Cuenta**, entra con Discord y suscríbete para recibir el **resumen automático en el canal de Discord** al final de cada pull y de cada run (texto e imagen, con la opción de enviar solo los kills). También puedes enviarlo al momento con el botón **Enviar a Discord** de Compartir.
 - La tarjeta de la cuenta muestra **cuándo se renueva el Pro** o, si la renovación fue cancelada, hasta cuándo dura. Si el pago falla, avisa para actualizar la tarjeta.
 - **Gestionar suscripción** abre el portal seguro de Stripe para cambiar la tarjeta o cancelar.
+- **Sugerencias y bugs** en Configuración: cuenta una idea o un problema desde la app, con o sin cuenta.
 - Enlaces a los **Términos de uso** y a la **Política de privacidad** en la tarjeta de la cuenta.
 
 ### Correcciones

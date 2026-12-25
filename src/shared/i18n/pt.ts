@@ -417,6 +417,20 @@ export const pt = {
     invalid_request: 'Pedido inválido.',
     internal: 'Não foi possível montar o resumo deste pull.'
   },
+  feedback: {
+    title: 'Sugestões e bugs',
+    text: 'Encontrou um problema ou tem uma ideia? Conte aqui: tudo chega direto para quem faz o WoWverlay.',
+    kindIdea: 'Sugestão',
+    kindBug: 'Bug',
+    placeholderIdea: 'O que você gostaria que o WoWverlay fizesse?',
+    placeholderBug: 'O que aconteceu, o que você esperava e em qual tela?',
+    contact: 'Contato (opcional): Discord ou e-mail, se quiser resposta',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    sent: 'Recebido, obrigado!',
+    tooShort: 'Escreva pelo menos {n} caracteres.',
+    note: 'Junto vão só a versão do app e do Windows e o idioma. Se você estiver na conta, o envio fica ligado a ela.'
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'em breve',

@@ -416,6 +416,20 @@ export const en: Dict = {
     invalid_request: 'Invalid request.',
     internal: 'Could not build the summary for this pull.'
   },
+  feedback: {
+    title: 'Suggestions and bugs',
+    text: 'Found a problem or have an idea? Tell us here: it goes straight to the people who make WoWverlay.',
+    kindIdea: 'Suggestion',
+    kindBug: 'Bug',
+    placeholderIdea: 'What would you like WoWverlay to do?',
+    placeholderBug: 'What happened, what did you expect and on which screen?',
+    contact: 'Contact (optional): Discord or email, if you want a reply',
+    send: 'Send',
+    sending: 'Sending…',
+    sent: 'Received, thank you!',
+    tooShort: 'Write at least {n} characters.',
+    note: 'Only the app version, Windows version and language are sent along. If you are signed in, it is linked to your account.'
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'coming soon',

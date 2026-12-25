@@ -1,0 +1,77 @@
+import { useState } from 'react'
+import { t } from '../../shared/i18n'
+import type { FeedbackInput } from '../../shared/types'
+import { apiError } from './DiscordCard'
+
+const MIN = 10
+const MAX = 4000
+
+/** Sugestões e relatos de bug: vão para o backoffice (com ou sem conta). */
+export function FeedbackCard() {
+  const [kind, setKind] = useState<FeedbackInput['kind']>('idea')
+  const [message, setMessage] = useState('')
+  const [contact, setContact] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const size = message.trim().length
+  const send = async () => {
+    if (size < MIN) {
+      setMsg({ ok: false, text: t('feedback.tooShort', { n: MIN }) })
+      return
+    }
+    setBusy(true)
+    setMsg(null)
+    try {
+      const r = await window.api.sendFeedback({ kind, message: message.trim(), contact: contact.trim() || undefined })
+      if (r.ok) {
+        setMessage('')
+        setMsg({ ok: true, text: t('feedback.sent') })
+      } else setMsg({ ok: false, text: apiError(r.error) })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card feedback-card">
+      <h2>{t('feedback.title')}</h2>
+      <p className="muted small" style={{ marginTop: 0 }}>
+        {t('feedback.text')}
+      </p>
+      <div className="feedback-kind" role="radiogroup" aria-label={t('feedback.title')}>
+        {(['idea', 'bug'] as const).map((k) => (
+          <button key={k} role="radio" aria-checked={kind === k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>
+            {t(k === 'idea' ? 'feedback.kindIdea' : 'feedback.kindBug')}
+          </button>
+        ))}
+      </div>
+      <textarea
+        className="feedback-text"
+        rows={5}
+        maxLength={MAX}
+        placeholder={t(kind === 'idea' ? 'feedback.placeholderIdea' : 'feedback.placeholderBug')}
+        value={message}
+        onChange={(e) => {
+          setMessage(e.target.value)
+          if (msg) setMsg(null)
+        }}
+      />
+      <div className="path-row">
+        <input
+          className="webhook-input"
+          maxLength={120}
+          spellCheck={false}
+          placeholder={t('feedback.contact')}
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
+        />
+        <button className="primary" disabled={busy || size === 0} onClick={() => void send()}>
+          {busy ? t('feedback.sending') : t('feedback.send')}
+        </button>
+      </div>
+      {msg && <p className={`small ${msg.ok ? 'ok' : 'error'}`}>{msg.text}</p>}
+      <p className="muted small">{t('feedback.note')}</p>
+    </section>
+  )
+}

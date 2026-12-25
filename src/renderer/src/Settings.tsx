@@ -16,6 +16,7 @@ import { FIGHT_EVENT_KINDS, WIDGET_IDS } from '../../shared/types'
 import { COLUMN_LABEL, DEFAULT_WIDGETS, FIGHT_EVENT_LABEL, ROW_OPTIONS, WIDGET_META } from '../../shared/widgets'
 import { AccountCard } from './AccountCard'
 import { DiscordCard } from './DiscordCard'
+import { FeedbackCard } from './FeedbackCard'
 import { LogsCard, ProCard, SystemCard } from './SystemCards'
 import { UpdatesTab } from './UpdatesTab'
 import { Tabs } from './report/Report'
@@ -204,6 +205,8 @@ export function Settings() {
       <DiscordCard cfg={config} update={(p) => void update(p)} />
 
       <ProCard />
+
+      <FeedbackCard />
 
       {running && <Diagnostics status={status} />}
         </>

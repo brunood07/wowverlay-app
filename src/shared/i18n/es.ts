@@ -416,6 +416,20 @@ export const es: Dict = {
     invalid_request: 'Solicitud no válida.',
     internal: 'No se pudo armar el resumen de este pull.'
   },
+  feedback: {
+    title: 'Sugerencias y bugs',
+    text: '¿Encontraste un problema o tienes una idea? Cuéntalo aquí: llega directo a quien hace WoWverlay.',
+    kindIdea: 'Sugerencia',
+    kindBug: 'Bug',
+    placeholderIdea: '¿Qué te gustaría que hiciera WoWverlay?',
+    placeholderBug: '¿Qué pasó, qué esperabas y en qué pantalla?',
+    contact: 'Contacto (opcional): Discord o correo, si quieres respuesta',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    sent: '¡Recibido, gracias!',
+    tooShort: 'Escribe al menos {n} caracteres.',
+    note: 'Junto solo se envían la versión de la app y de Windows y el idioma. Si tienes la sesión iniciada, queda vinculado a tu cuenta.'
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'próximamente',

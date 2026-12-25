@@ -2767,6 +2767,38 @@ button.link.danger {
   padding-top: 14px;
   border-top: 1px solid var(--panel-border);
 }
+.feedback-kind {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+}
+.feedback-kind button {
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+}
+.feedback-kind button.on {
+  background: color-mix(in oklab, var(--class) 22%, var(--bg));
+  color: var(--text);
+}
+.feedback-text {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
 .account-legal {
   display: flex;
   align-items: center;

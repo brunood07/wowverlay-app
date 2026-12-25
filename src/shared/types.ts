@@ -154,6 +154,14 @@ export interface AccountSubscription {
   cancelAtPeriodEnd: boolean
 }
 
+/** Sugestão ou relato de bug enviado pelo cartão das Configurações */
+export interface FeedbackInput {
+  kind: 'bug' | 'idea'
+  message: string
+  /** Como falar com a pessoa (Discord, e-mail…), opcional */
+  contact?: string
+}
+
 /** Resultado de uma chamada à API (erro = código curto, traduzido na interface) */
 export type ApiResult<T = null> = { ok: true; value: T } | { ok: false; error: string }
 
@@ -563,6 +571,8 @@ export interface OverlayApi {
   openPro(): Promise<void>
   /** Termos de uso ou Política de privacidade no site, no idioma do app */
   openLegal(page: 'terms' | 'privacy'): Promise<void>
+  /** Envia uma sugestão ou relato de bug (com ou sem conta) */
+  sendFeedback(input: FeedbackInput): Promise<ApiResult>
   getAccount(): Promise<AccountState>
   signIn(): Promise<AccountState>
   cancelSignIn(): Promise<void>

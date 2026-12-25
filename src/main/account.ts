@@ -95,6 +95,8 @@ function enable(onChange: (state: AccountState) => void): void {
 
 const DISABLED: AccountState = { enabled: false, status: 'signed-out' }
 
+/** Endereço da API (produção, ou o de teste em WOWVERLAY_API_URL) */
+export const accountApiUrl = (): string => apiUrl
 export const accountState = (): AccountState => client?.state() ?? DISABLED
 export const accountSignIn = (): Promise<AccountState> => client?.signIn() ?? Promise.resolve(DISABLED)
 export const accountCancel = (): void => client?.cancel()

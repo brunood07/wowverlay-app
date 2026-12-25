@@ -1,11 +1,23 @@
 import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from 'electron'
+import { release as osRelease, version as osVersion } from 'node:os'
 import { existsSync, promises as fsp } from 'node:fs'
 import { join } from 'node:path'
 import { CombatTracker, parseLine } from '../shared/combatLog'
 import { PullAnalyzer } from '../shared/raidAnalysis'
 import { getLocale, localeFromSystem, setLocale, t } from '../shared/i18n'
 import type { ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
-import { accountCancel, accountClient, accountDelete, accountRefresh, accountSignIn, accountSignOut, accountState, initAccount } from './account'
+import {
+  accountApiUrl,
+  accountCancel,
+  accountClient,
+  accountDelete,
+  accountRefresh,
+  accountSignIn,
+  accountSignOut,
+  accountState,
+  initAccount
+} from './account'
+import { cleanFeedback, sendFeedback } from './feedback'
 import { createDiscordPoster } from './discordPost'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
@@ -385,6 +397,18 @@ function registerIpc(): void {
   ipcMain.handle('app:open-pro', () => {
     const path = { 'pt-BR': '', en: 'en/', es: 'es/' }[getLocale()]
     return shell.openExternal(`${SITE_URL}/${path}#pro`)
+  })
+  // Sugestões e bugs (funciona sem conta; com conta, o relato fica ligado a ela)
+  ipcMain.handle('feedback:send', (_e, input: unknown) => {
+    const clean = cleanFeedback(input)
+    if (!clean) return { ok: false, error: 'invalid_request' }
+    return sendFeedback(clean, {
+      apiUrl: accountApiUrl(),
+      client: accountClient(),
+      appVersion: app.getVersion(),
+      os: `${osVersion()} (${osRelease()})`,
+      locale: getLocale()
+    })
   })
   // Termos de uso / Política de privacidade (só estas duas páginas)
   ipcMain.handle('app:open-legal', (_e, page: unknown) => {

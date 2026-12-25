@@ -8,6 +8,7 @@ Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`;
 - **WoWverlay Pro is live.** In **Settings → Account**, sign in with Discord and subscribe to get the **automatic summary in your Discord channel** after every pull and every run (text and image, with the option to send kills only). You can also send it right away with the **Send to Discord** button in Share.
 - The account card shows **when Pro renews** or, if renewal was cancelled, until when it lasts. If a payment fails, it asks you to update your card.
 - **Manage subscription** opens Stripe's secure portal to change your card or cancel.
+- **Suggestions and bugs** in Settings: share an idea or a problem right from the app, with or without an account.
 - Links to the **Terms of use** and the **Privacy policy** in the account card.
 
 ### Fixes
