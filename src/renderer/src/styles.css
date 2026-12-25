@@ -2799,6 +2799,45 @@ button.link.danger {
   font: inherit;
   resize: vertical;
 }
+.news-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 16px 0;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in oklab, var(--class) 45%, var(--panel-border));
+  background: color-mix(in oklab, var(--class) 10%, var(--panel));
+}
+.news-banner p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9em;
+}
+.news-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--class);
+  color: #111;
+  font-size: 0.75em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.news-close {
+  padding: 0 6px;
+  font-size: 1.3em;
+  line-height: 1;
+  color: var(--muted);
+}
+.share-upsell {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.share-upsell .link {
+  padding: 0;
+  font-size: inherit;
+}
 .share-export {
   margin-top: 8px;
 }

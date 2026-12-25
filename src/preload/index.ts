@@ -42,6 +42,7 @@ const api: OverlayApi = {
   setTitleBarColors: (colors) => ipcRenderer.send('window:titlebar', colors),
   openPro: () => ipcRenderer.invoke('app:open-pro'),
   openLegal: (page) => ipcRenderer.invoke('app:open-legal', page),
+  openSettings: () => ipcRenderer.invoke('app:open-settings'),
   sendFeedback: (input) => ipcRenderer.invoke('feedback:send', input),
   exportReport: (target, format) => ipcRenderer.invoke('share:export', target, format),
   getAccount: () => ipcRenderer.invoke('account:state'),

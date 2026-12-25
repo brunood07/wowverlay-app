@@ -438,6 +438,8 @@ function registerIpc(): void {
       diagnostics
     )
   })
+  // Abre as Configurações (aviso de novidades no Relatório)
+  ipcMain.handle('app:open-settings', () => openSetupWindow())
   // Termos de uso / Política de privacidade (só estas duas páginas)
   ipcMain.handle('app:open-legal', (_e, page: unknown) => {
     if (page !== 'terms' && page !== 'privacy') return

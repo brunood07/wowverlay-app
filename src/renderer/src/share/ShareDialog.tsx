@@ -162,6 +162,14 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
                 </button>
               </div>
             )}
+            {account.on && !account.paid && (
+              <p className="share-upsell small">
+                {t('share.upsell')}{' '}
+                <button className="link" onClick={() => void (account.signedIn ? window.api.openBilling('checkout', 'pro') : window.api.openSettings())}>
+                  {t('share.upsellButton')}
+                </button>
+              </p>
+            )}
             {feedback && <p className={feedback.ok ? 'ok' : 'error'}>{feedback.text}</p>}
 
             <div className="share-previews">

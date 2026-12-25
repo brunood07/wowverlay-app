@@ -60,6 +60,8 @@ export interface AppConfig {
   share: ShareConfig
   /** Pro: envio automático do resumo ao Discord */
   discordAuto: DiscordAutoConfig
+  /** Avisos de novidade já fechados (ids) */
+  seenNews: string[]
   appearance: Appearance
   widgets: Record<WidgetId, WidgetConfig>
 }
@@ -79,6 +81,7 @@ export interface ConfigPatch {
   logCleanup?: Partial<LogCleanupConfig>
   share?: Partial<ShareConfig>
   discordAuto?: Partial<DiscordAutoConfig>
+  seenNews?: string[]
   appearance?: Partial<Appearance>
   widgets?: Partial<Record<WidgetId, WidgetPatch>>
 }
@@ -586,6 +589,8 @@ export interface OverlayApi {
   openLegal(page: 'terms' | 'privacy'): Promise<void>
   /** Exporta o pull/run como CSV ou JSON (Pro); erro 'cancelled' quando a pessoa fecha a janela de salvar */
   exportReport(target: ShareTarget, format: 'csv' | 'json'): Promise<ApiResult<{ path: string }>>
+  /** Abre (ou traz para a frente) a janela de Configurações */
+  openSettings(): Promise<void>
   /** Envia uma sugestão ou relato de bug (com ou sem conta) */
   sendFeedback(input: FeedbackInput): Promise<ApiResult>
   getAccount(): Promise<AccountState>

@@ -70,7 +70,7 @@ export function AccountCard() {
   const error = account.error ? tMaybe(`account.errors.${account.error}`) : null
 
   return (
-    <section className="card account-card">
+    <section className="card account-card" id="account">
       <h2>{t('account.title')}</h2>
 
       {account.status === 'signed-in' && user ? (

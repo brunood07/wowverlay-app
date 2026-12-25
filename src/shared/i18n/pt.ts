@@ -458,6 +458,12 @@ export const pt = {
       avoidableDamage: 'Dano evitável'
     }
   },
+  news: {
+    tag: 'Novo',
+    pro: 'WoWverlay Pro: o resumo de cada pull vai sozinho para o canal do Discord, e dá para exportar os relatórios. O app continua grátis.',
+    see: 'Conhecer',
+    close: 'Fechar aviso'
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'em breve',
@@ -526,6 +532,8 @@ export const pt = {
     exportJson: 'Exportar JSON',
     exported: 'Arquivo salvo em {path}',
     exportPro: 'Exportar é do Pro',
+    upsell: 'Com o Pro, este resumo vai sozinho para o canal do Discord ao fim de cada pull.',
+    upsellButton: 'Conhecer o Pro',
     discordSent: 'Enviado para {name}.',
     generating: 'Gerando…',
     image: 'Imagem',

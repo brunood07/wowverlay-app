@@ -457,6 +457,12 @@ export const en: Dict = {
       avoidableDamage: 'Avoidable damage'
     }
   },
+  news: {
+    tag: 'New',
+    pro: 'WoWverlay Pro: every pull summary goes to your Discord channel on its own, and you can export reports. The app stays free.',
+    see: 'Learn more',
+    close: 'Dismiss'
+  },
   pro: {
     title: 'WoWverlay Pro',
     badge: 'coming soon',
@@ -525,6 +531,8 @@ export const en: Dict = {
     exportJson: 'Export JSON',
     exported: 'File saved to {path}',
     exportPro: 'Export is a Pro feature',
+    upsell: 'With Pro, this summary goes to your Discord channel on its own after every pull.',
+    upsellButton: 'Learn about Pro',
     discordSent: 'Sent to {name}.',
     generating: 'Generating…',
     image: 'Image',

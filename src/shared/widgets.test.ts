@@ -33,3 +33,14 @@ describe('overlayEnabled', () => {
     expect(normalizeConfig({ overlayEnabled: 'x' }).overlayEnabled).toBe(true)
   })
 })
+
+describe('seenNews (avisos de novidade fechados)', () => {
+  it('começa vazio, guarda o que foi fechado e ignora lixo', () => {
+    const base = normalizeConfig({})
+    expect(base.seenNews).toEqual([])
+    expect(applyPatch(base, { seenNews: ['pro-launch'] }).seenNews).toEqual(['pro-launch'])
+    expect(normalizeConfig({ seenNews: ['a', 'a', 7, 'x'.repeat(50), 'b'] }).seenNews).toEqual(['a', 'b'])
+    // outro patch não apaga o que já foi visto
+    expect(applyPatch(applyPatch(base, { seenNews: ['pro-launch'] }), { overlayEnabled: false }).seenNews).toEqual(['pro-launch'])
+  })
+})

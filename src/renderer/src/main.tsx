@@ -9,6 +9,7 @@ import '@fontsource-variable/inter/wght.css'
 import './styles.css'
 import { applyTheme } from './theme'
 import { TitleBar } from './TitleBar'
+import { NewsBanner } from './NewsBanner'
 
 const [route, query = ''] = (window.location.hash.replace(/^#\/?/, '') || 'setup').split('?')
 const params = new URLSearchParams(query)
@@ -38,6 +39,7 @@ void window.api.getConfig().then((cfg) => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {hasTitleBar && <TitleBar title={title} />}
+      {hasTitleBar && <NewsBanner route={route} />}
       {(pages[route] ?? (() => <Settings />))()}
     </StrictMode>
   )

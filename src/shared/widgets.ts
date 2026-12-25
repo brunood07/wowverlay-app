@@ -167,6 +167,9 @@ export function normalizeConfig(stored: any): AppConfig {
       pulls: ['all', 'kills', 'none'].includes(stored?.discordAuto?.pulls) ? stored.discordAuto.pulls : 'all',
       runs: stored?.discordAuto?.runs !== false
     },
+    seenNews: Array.isArray(stored?.seenNews)
+      ? [...new Set<string>(stored.seenNews.filter((s: unknown) => typeof s === 'string' && s.length <= 40))].slice(-20)
+      : [],
     logCleanup: {
       auto: stored?.logCleanup?.auto === true,
       days: LOG_CLEANUP_DAYS.includes(stored?.logCleanup?.days) ? stored.logCleanup.days : 30
@@ -199,6 +202,7 @@ export function applyPatch(cfg: AppConfig, patch: ConfigPatch): AppConfig {
     logCleanup: { ...cfg.logCleanup, ...patch.logCleanup },
     share: { ...cfg.share, ...patch.share },
     discordAuto: { ...cfg.discordAuto, ...patch.discordAuto },
+    seenNews: patch.seenNews ?? cfg.seenNews,
     appearance: { ...cfg.appearance, ...patch.appearance },
     widgets
   })
