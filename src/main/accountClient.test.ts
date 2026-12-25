@@ -6,7 +6,7 @@ const API = 'https://api.test'
 const USER = { id: 'u1', discordUsername: 'raidleader', displayName: 'Raid Leader', avatarUrl: 'https://cdn.discordapp.com/avatars/1/a.png', plan: 'free' }
 
 /** API falsa: confere PKCE, gira tokens de renovação e responde /me. */
-function fakeApi(opts: { deny?: boolean } = {}) {
+function fakeApi(opts: { deny?: boolean; cancelFails?: boolean } = {}) {
   let challenge = ''
   let redirect = ''
   let n = 0
@@ -46,6 +46,7 @@ function fakeApi(opts: { deny?: boolean } = {}) {
       case 'GET /me':
         return access.has(auth) ? json(200, USER) : json(401, { error: 'unauthorized' })
       case 'DELETE /me':
+        if (opts.cancelFails && access.has(auth)) return json(502, { error: 'billing_cancel_failed' })
         return access.has(auth) ? json(204) : json(401, { error: 'unauthorized' })
     }
     return json(404)
@@ -203,6 +204,15 @@ describe('AccountClient', () => {
     expect((await client.deleteAccount()).status).toBe('signed-out')
     expect(api.calls).toContain('DELETE /me')
     expect(stored()).toBeNull()
+  })
+
+  it('se a API não conseguir cancelar a assinatura, a conta continua (com o aviso certo)', async () => {
+    const api = fakeApi({ cancelFails: true })
+    const { client, stored } = makeClient(api)
+    await client.signIn()
+    const state = await client.deleteAccount()
+    expect(state).toMatchObject({ status: 'signed-in', error: 'billing_cancel_failed' })
+    expect(stored()).not.toBeNull()
   })
 
   it('avatar fora do CDN do Discord é descartado', async () => {

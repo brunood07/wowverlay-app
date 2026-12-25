@@ -341,7 +341,7 @@ export const pt = {
     plan: { free: 'Grátis', pro: 'Pro', guild: 'Guilda' },
     signOut: 'Sair',
     delete: 'Apagar conta',
-    deleteConfirm: 'Apagar a conta remove seus dados do servidor. O histórico de pulls deste PC não é afetado.',
+    deleteConfirm: 'Apagar a conta remove seus dados do servidor e cancela na hora a assinatura, se houver. O histórico de pulls deste PC não é afetado.',
     deleteYes: 'Apagar de vez',
     keep: 'Manter',
     freeHint: 'Plano grátis: todo o app, sem limite.',
@@ -359,7 +359,8 @@ export const pt = {
       timeout: 'O login demorou demais. Tente de novo.',
       network: 'Não foi possível falar com o servidor. Verifique a internet.',
       server: 'O servidor recusou o login. Tente de novo.',
-      session_expired: 'Sua sessão expirou. Entre de novo.'
+      session_expired: 'Sua sessão expirou. Entre de novo.',
+      billing_cancel_failed: 'Não foi possível cancelar a assinatura agora, então a conta não foi apagada. Tente de novo em alguns minutos.'
     },
     browser: {
       okTitle: 'Pronto, você entrou!',

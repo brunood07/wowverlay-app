@@ -2,6 +2,11 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.0.10 - 2026-12-25
+
+### Correcciones
+- **Borrar cuenta** ahora avisa que la suscripción se cancela junto con ella. Si la cancelación no se puede hacer al momento, la cuenta no se borra y la app explica el motivo.
+
 ## 0.0.9 - 2026-12-25
 
 ### Novedades

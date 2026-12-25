@@ -340,7 +340,7 @@ export const es: Dict = {
     plan: { free: 'Gratis', pro: 'Pro', guild: 'Hermandad' },
     signOut: 'Salir',
     delete: 'Borrar cuenta',
-    deleteConfirm: 'Borrar la cuenta elimina tus datos del servidor. El historial de pulls de este PC no se ve afectado.',
+    deleteConfirm: 'Borrar la cuenta elimina tus datos del servidor y cancela al momento la suscripción, si la tienes. El historial de pulls de este PC no se ve afectado.',
     deleteYes: 'Borrar definitivamente',
     keep: 'Mantener',
     freeHint: 'Plan gratis: toda la app, sin límites.',
@@ -358,7 +358,8 @@ export const es: Dict = {
       timeout: 'El inicio de sesión tardó demasiado. Inténtalo de nuevo.',
       network: 'No se pudo contactar con el servidor. Revisa tu conexión.',
       server: 'El servidor rechazó el inicio de sesión. Inténtalo de nuevo.',
-      session_expired: 'Tu sesión expiró. Vuelve a entrar.'
+      session_expired: 'Tu sesión expiró. Vuelve a entrar.',
+      billing_cancel_failed: 'No se pudo cancelar la suscripción ahora, así que la cuenta no se borró. Inténtalo de nuevo en unos minutos.'
     },
     browser: {
       okTitle: '¡Listo, entraste!',

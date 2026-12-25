@@ -6,6 +6,11 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.0.10 - 2026-12-25
+
+### Correções
+- **Apagar conta** agora avisa que a assinatura é cancelada junto. Se o cancelamento não puder ser feito na hora, a conta não é apagada e o app explica o motivo.
+
 ## 0.0.9 - 2026-12-25
 
 ### Novidades

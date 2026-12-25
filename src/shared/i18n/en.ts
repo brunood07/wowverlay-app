@@ -340,7 +340,7 @@ export const en: Dict = {
     plan: { free: 'Free', pro: 'Pro', guild: 'Guild' },
     signOut: 'Sign out',
     delete: 'Delete account',
-    deleteConfirm: 'Deleting the account removes your data from the server. The pull history on this PC is not affected.',
+    deleteConfirm: 'Deleting the account removes your data from the server and cancels your subscription right away, if you have one. The pull history on this PC is not affected.',
     deleteYes: 'Delete for good',
     keep: 'Keep',
     freeHint: 'Free plan: the whole app, no limits.',
@@ -358,7 +358,8 @@ export const en: Dict = {
       timeout: 'Sign-in took too long. Try again.',
       network: 'Could not reach the server. Check your internet connection.',
       server: 'The server rejected the sign-in. Try again.',
-      session_expired: 'Your session expired. Sign in again.'
+      session_expired: 'Your session expired. Sign in again.',
+      billing_cancel_failed: 'The subscription could not be cancelled right now, so the account was not deleted. Try again in a few minutes.'
     },
     browser: {
       okTitle: "You're signed in!",

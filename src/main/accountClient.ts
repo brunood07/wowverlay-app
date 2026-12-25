@@ -37,7 +37,7 @@ interface TokenResponse {
 
 export class AccountError extends Error {
   constructor(
-    readonly code: 'cancelled' | 'denied' | 'timeout' | 'network' | 'server' | 'session_expired',
+    readonly code: 'cancelled' | 'denied' | 'timeout' | 'network' | 'server' | 'session_expired' | 'billing_cancel_failed',
     message: string = code
   ) {
     super(message)
@@ -164,7 +164,11 @@ export class AccountClient {
   async deleteAccount(): Promise<AccountState> {
     try {
       const res = await this.authorized('/me', { method: 'DELETE' })
-      if (!res.ok && res.status !== 401) throw new AccountError('server')
+      if (!res.ok && res.status !== 401) {
+        // A API não apaga se não conseguir cancelar a assinatura no Stripe
+        const body = (await res.json().catch(() => ({}))) as { error?: unknown }
+        throw new AccountError(body.error === 'billing_cancel_failed' ? 'billing_cancel_failed' : 'server')
+      }
       this.clearLocal()
     } catch (e) {
       const err = e instanceof AccountError ? e : new AccountError('network')

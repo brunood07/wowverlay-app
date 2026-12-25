@@ -2,6 +2,11 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.0.10 - 2026-12-25
+
+### Fixes
+- **Delete account** now tells you the subscription is cancelled with it. If the cancellation can't be done right away, the account is not deleted and the app explains why.
+
 ## 0.0.9 - 2026-12-25
 
 ### New
