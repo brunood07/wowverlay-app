@@ -2,6 +2,14 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.0.8 - 2026-12-25
+
+### New
+- **WoWverlay Pro is available**: sign in with Discord in **Settings → Account** and subscribe to get the automatic summary in your Discord channel.
+
+### Changes
+- The Guild plan was removed from the subscribe screen until it gets its own features.
+
 ## 0.0.7 - 2026-12-26
 
 ### What's new

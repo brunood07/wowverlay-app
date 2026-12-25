@@ -2,6 +2,14 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.0.8 - 2026-12-25
+
+### Novedades
+- **WoWverlay Pro disponible**: entra con Discord en **Configuración → Cuenta** y suscríbete para recibir el resumen automático en el canal de Discord.
+
+### Cambios
+- El plan Hermandad salió de la pantalla de suscripción hasta que tenga sus propias funciones.
+
 ## 0.0.7 - 2026-12-26
 
 ### Novedades

@@ -6,6 +6,14 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.0.8 - 2026-12-25
+
+### Novidades
+- **WoWverlay Pro disponível**: entre com o Discord em **Configurações → Conta** e assine para receber o resumo automático no canal do Discord.
+
+### Mudanças
+- O plano Guilda saiu da tela de assinatura até ganhar os recursos próprios.
+
 ## 0.0.7 - 2026-12-26
 
 ### Novidades

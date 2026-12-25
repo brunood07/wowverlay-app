@@ -3,6 +3,9 @@ import { formatDate, t, tMaybe } from '../../shared/i18n'
 import { apiError } from './DiscordCard'
 import type { AccountState } from '../../shared/types'
 
+/** O plano Guilda ainda não tem os recursos próprios (painel do RL etc.): fica fora da venda até lá */
+const GUILD_OPEN = false
+
 /** Conta WoWverlay (login com Discord). Só aparece quando as contas estão ativas. */
 export function AccountCard() {
   const [account, setAccount] = useState<AccountState | null>(null)
@@ -86,9 +89,11 @@ export function AccountCard() {
                   <button className="primary" disabled={busy} onClick={() => void billing('checkout', 'pro')}>
                     {t('account.subscribePro')}
                   </button>
-                  <button disabled={busy} onClick={() => void billing('checkout', 'guild')}>
-                    {t('account.subscribeGuild')}
-                  </button>
+                  {GUILD_OPEN && (
+                    <button disabled={busy} onClick={() => void billing('checkout', 'guild')}>
+                      {t('account.subscribeGuild')}
+                    </button>
+                  )}
                   <button className="link" onClick={() => void window.api.openPro()}>
                     {t('account.seePlans')}
                   </button>
