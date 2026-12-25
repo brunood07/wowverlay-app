@@ -557,7 +557,8 @@ export const pt = {
       casts: 'Casts',
       prep: 'Preparação',
       players: 'Jogadores',
-      attempts: 'Tentativas'
+      attempts: 'Tentativas',
+      compare: 'Comparar'
     },
     col: {
       result: 'Resultado',
@@ -695,6 +696,38 @@ export const pt = {
       talentsHint: 'Talentos diferentes do pull anterior'
     }
   },
+  compare: {
+    with: 'Comparar a #{a} com',
+    none: 'Ainda não há outra tentativa deste chefe para comparar.',
+    divergedAhead: 'Até **{at}** as duas tentativas estavam parecidas. A partir daí a **{a}** ficou à frente: **{gap} pontos** a menos de vida no chefe que a {b}.',
+    divergedBehind: 'Até **{at}** as duas tentativas estavam parecidas. A partir daí a **{a}** ficou para trás: **{gap} pontos** a mais de vida no chefe que a {b}.',
+    together: 'As curvas de vida do chefe ficaram próximas o tempo todo: a diferença está nos detalhes abaixo.',
+    noCurve: 'Uma das tentativas não tem a curva de vida do chefe (pull salvo por uma versão antiga).',
+    dashed: 'Tentativa {b}',
+    metric: 'Indicador',
+    mechanic: 'Mecânica',
+    player: 'Jogador',
+    rows: {
+      duration: 'Duração',
+      bossHp: 'Vida do chefe no fim',
+      deaths: 'Mortes',
+      firstDeath: '1ª morte',
+      lust: 'Lust',
+      raidCds: 'CDs de raide',
+      bres: 'B-res',
+      missedInterrupts: 'Kicks perdidos',
+      avoidableHits: 'Acertos evitáveis',
+      damage: 'Dano total',
+      healing: 'Cura total'
+    },
+    kill: 'Kill',
+    noDeath: 'sem mortes',
+    mechanicsTitle: 'Mecânicas que mais mudaram',
+    playersTitle: 'Jogadores que mais mudaram',
+    deathsShort: 'mortes',
+    hitsShort: 'acertos',
+    legend: 'Verde: a tentativa que foi melhor naquele ponto. Acertos contam só mecânicas evitáveis (sem corpo a corpo e sem dano na raide toda).'
+  },
   timeline: {
     bossHp: 'Vida do chefe',
     best: 'Melhor tentativa (#{n})',
@@ -704,7 +737,8 @@ export const pt = {
     raidcd: 'CD de raide',
     bres: 'B-res',
     nthDeath: '{n}ª morte: {name} ({ability})',
-    hoverBest: '(melhor: {hp})'
+    hoverBest: '(melhor: {hp})',
+    hoverOther: '({name}: {hp})'
   },
   run: {
     result: {

@@ -556,7 +556,8 @@ export const en: Dict = {
       casts: 'Casts',
       prep: 'Preparation',
       players: 'Players',
-      attempts: 'Attempts'
+      attempts: 'Attempts',
+      compare: 'Compare'
     },
     col: {
       result: 'Result',
@@ -693,6 +694,38 @@ export const en: Dict = {
       talentsHint: 'Different talents from the previous pull'
     }
   },
+  compare: {
+    with: 'Compare #{a} with',
+    none: 'There is no other attempt on this boss to compare yet.',
+    divergedAhead: 'Up to **{at}** both attempts were similar. From then on **{a}** pulled ahead: **{gap} points** less boss health than {b}.',
+    divergedBehind: 'Up to **{at}** both attempts were similar. From then on **{a}** fell behind: **{gap} points** more boss health than {b}.',
+    together: 'The boss health curves stayed close the whole time: the difference is in the details below.',
+    noCurve: 'One of the attempts has no boss health curve (pull saved by an older version).',
+    dashed: 'Attempt {b}',
+    metric: 'Metric',
+    mechanic: 'Mechanic',
+    player: 'Player',
+    rows: {
+      duration: 'Duration',
+      bossHp: 'Boss health at the end',
+      deaths: 'Deaths',
+      firstDeath: 'First death',
+      lust: 'Lust',
+      raidCds: 'Raid cooldowns',
+      bres: 'Battle res',
+      missedInterrupts: 'Missed kicks',
+      avoidableHits: 'Avoidable hits',
+      damage: 'Total damage',
+      healing: 'Total healing'
+    },
+    kill: 'Kill',
+    noDeath: 'no deaths',
+    mechanicsTitle: 'Mechanics that changed the most',
+    playersTitle: 'Players who changed the most',
+    deathsShort: 'deaths',
+    hitsShort: 'hits',
+    legend: 'Green: the attempt that did better on that point. Hits only count avoidable mechanics (no melee and no raid-wide damage).'
+  },
   timeline: {
     bossHp: 'Boss health',
     best: 'Best attempt (#{n})',
@@ -702,7 +735,8 @@ export const en: Dict = {
     raidcd: 'Raid CD',
     bres: 'B-res',
     nthDeath: 'Death #{n}: {name} ({ability})',
-    hoverBest: '(best: {hp})'
+    hoverBest: '(best: {hp})',
+    hoverOther: '({name}: {hp})'
   },
   run: {
     result: {

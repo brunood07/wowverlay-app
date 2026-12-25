@@ -556,7 +556,8 @@ export const es: Dict = {
       casts: 'Lanzamientos',
       prep: 'Preparación',
       players: 'Jugadores',
-      attempts: 'Intentos'
+      attempts: 'Intentos',
+      compare: 'Comparar'
     },
     col: {
       result: 'Resultado',
@@ -693,6 +694,38 @@ export const es: Dict = {
       talentsHint: 'Talentos distintos a los del pull anterior'
     }
   },
+  compare: {
+    with: 'Comparar el #{a} con',
+    none: 'Todavía no hay otro intento de este jefe para comparar.',
+    divergedAhead: 'Hasta **{at}** los dos intentos eran parecidos. A partir de ahí el **{a}** se adelantó: **{gap} puntos** menos de vida del jefe que el {b}.',
+    divergedBehind: 'Hasta **{at}** los dos intentos eran parecidos. A partir de ahí el **{a}** se quedó atrás: **{gap} puntos** más de vida del jefe que el {b}.',
+    together: 'Las curvas de vida del jefe estuvieron cerca todo el tiempo: la diferencia está en los detalles de abajo.',
+    noCurve: 'Uno de los intentos no tiene la curva de vida del jefe (pull guardado por una versión antigua).',
+    dashed: 'Intento {b}',
+    metric: 'Indicador',
+    mechanic: 'Mecánica',
+    player: 'Jugador',
+    rows: {
+      duration: 'Duración',
+      bossHp: 'Vida del jefe al final',
+      deaths: 'Muertes',
+      firstDeath: '1.ª muerte',
+      lust: 'Lust',
+      raidCds: 'CDs de banda',
+      bres: 'Res. en combate',
+      missedInterrupts: 'Kicks perdidos',
+      avoidableHits: 'Golpes evitables',
+      damage: 'Daño total',
+      healing: 'Sanación total'
+    },
+    kill: 'Kill',
+    noDeath: 'sin muertes',
+    mechanicsTitle: 'Mecánicas que más cambiaron',
+    playersTitle: 'Jugadores que más cambiaron',
+    deathsShort: 'muertes',
+    hitsShort: 'golpes',
+    legend: 'Verde: el intento que fue mejor en ese punto. Los golpes cuentan solo mecánicas evitables (sin cuerpo a cuerpo ni daño a toda la banda).'
+  },
   timeline: {
     bossHp: 'Vida del jefe',
     best: 'Mejor intento (#{n})',
@@ -702,7 +735,8 @@ export const es: Dict = {
     raidcd: 'CD de banda',
     bres: 'B-res',
     nthDeath: '{n}.ª muerte: {name} ({ability})',
-    hoverBest: '(mejor: {hp})'
+    hoverBest: '(mejor: {hp})',
+    hoverOther: '({name}: {hp})'
   },
   run: {
     result: {

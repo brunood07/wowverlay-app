@@ -1042,6 +1042,29 @@ html[data-route='report'] #root {
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
   vertical-align: middle;
 }
+.compare-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.compare-block {
+  margin-top: 18px;
+}
+.compare-block h3 {
+  margin: 0 0 8px;
+  font-size: 0.95em;
+}
+.compare-table {
+  margin-top: 12px;
+}
+.rtable td.better {
+  color: #7fe0a4;
+  font-weight: 600;
+}
+.rtable td.worse {
+  color: color-mix(in oklab, #ff6b6b 70%, var(--text));
+}
 .rtable .num {
   text-align: right;
   font-variant-numeric: tabular-nums;

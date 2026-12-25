@@ -4,6 +4,7 @@ import type { PlayerBreakdown, PullReport, PullSummary } from '../../../shared/t
 import { formatDuration } from '../format'
 import { difficultyName, formatHp, resultLabel } from '../pulls'
 import { AttemptsTab } from './AttemptsTab'
+import { CompareTab } from './CompareTab'
 import { CastsTab } from './CastsTab'
 import { DeathsTab } from './DeathsTab'
 import { MechanicsTab } from './MechanicsTab'
@@ -14,7 +15,7 @@ import { VerdictCard } from './VerdictCard'
 import { ShareButton } from '../share/ShareDialog'
 import { byDay, logTime, SideHeader, Tabs, Tile, useLatestSelection } from './Report'
 
-type Tab = 'deaths' | 'performance' | 'mechanics' | 'casts' | 'prep' | 'players' | 'attempts'
+type Tab = 'deaths' | 'performance' | 'mechanics' | 'casts' | 'prep' | 'players' | 'attempts' | 'compare'
 
 export function BossView({
   switcher,
@@ -159,7 +160,8 @@ export function BossView({
                 { id: 'casts', label: t('report.tabs.casts'), count: report.missedInterrupts, bad: true },
                 { id: 'prep', label: t('report.tabs.prep'), count: prepIssues(report.combatants), bad: true },
                 { id: 'players', label: t('report.tabs.players') },
-                { id: 'attempts', label: t('report.tabs.attempts') }
+                { id: 'attempts', label: t('report.tabs.attempts') },
+                { id: 'compare', label: t('report.tabs.compare') }
               ]}
             />
             <div className="tab-body">
@@ -171,6 +173,7 @@ export function BossView({
               {tab === 'casts' && <CastsTab block={report} />}
               {tab === 'prep' && <PrepTab combatants={report.combatants} />}
               {tab === 'players' && <PlayersTab breakdown={breakdown} scope="boss" />}
+              {tab === 'compare' && <CompareTab report={report} attempts={attempts} />}
               {tab === 'attempts' && (
                 <AttemptsTab
                   pulls={attempts}

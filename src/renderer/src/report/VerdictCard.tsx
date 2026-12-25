@@ -50,7 +50,19 @@ function path(samples: [number, number][], scaleMs: number): string {
     .join(' ')
 }
 
-function Timeline({ report, best }: { report: PullReport; best: PullReport | null }) {
+/** Curva de vida do chefe com mortes e CDs; `best` aparece tracejada (na comparação, `otherLabel` dá o nome). */
+export function Timeline({
+  report,
+  best,
+  otherLabel,
+  otherShort
+}: {
+  report: PullReport
+  best: PullReport | null
+  otherLabel?: string
+  /** Nome curto da outra tentativa no cursor (ex.: "#3") */
+  otherShort?: string
+}) {
   const tl = report.timeline!
   const bestTl = best?.timeline && best.timeline.bossHp.length > 1 ? best.timeline : null
   const scaleMs = Math.max(report.durationMs, bestTl ? best!.durationMs : 0, 1)
@@ -84,9 +96,10 @@ function Timeline({ report, best }: { report: PullReport; best: PullReport | nul
         <span className="lg lg-line">{t('timeline.bossHp')}</span>
         {bestTl && (
           <span className="lg lg-dashed">
-            {best!.bossHpPct !== null
-              ? t('timeline.bestHp', { n: best!.attempt, hp: formatPct(best!.bossHpPct) })
-              : t('timeline.best', { n: best!.attempt })}
+            {otherLabel ??
+              (best!.bossHpPct !== null
+                ? t('timeline.bestHp', { n: best!.attempt, hp: formatPct(best!.bossHpPct) })
+                : t('timeline.best', { n: best!.attempt }))}
           </span>
         )}
         {report.deaths.length > 0 && <span className="lg lg-dot death">{t('timeline.death')}</span>}
@@ -128,7 +141,12 @@ function Timeline({ report, best }: { report: PullReport; best: PullReport | nul
             <span className={`tl-readout ${hover.x > 160 ? 'left' : ''}`} style={{ left: hover.x }}>
               {clock(hover.t)}
               {hoverHp !== null && ` · ${formatPct(hoverHp)}`}
-              {hoverBest !== null && <span className="muted"> {t('timeline.hoverBest', { hp: formatPct(hoverBest) })}</span>}
+              {hoverBest !== null && (
+                <span className="muted">
+                  {' '}
+                  {otherShort ? t('timeline.hoverOther', { name: otherShort, hp: formatPct(hoverBest) }) : t('timeline.hoverBest', { hp: formatPct(hoverBest) })}
+                </span>
+              )}
             </span>
           </>
         )}
