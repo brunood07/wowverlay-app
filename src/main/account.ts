@@ -4,8 +4,8 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { t } from '../shared/i18n'
-import type { AccountState } from '../shared/types'
-import { AccountClient, accountsOpen, type StoredSession } from './accountClient'
+import type { AccountState, PlanPrice } from '../shared/types'
+import { AccountClient, fetchFeatures, type StoredSession } from './accountClient'
 
 /**
  * As contas aparecem quando a API diz que estão abertas (GET /features → accounts: true).
@@ -58,6 +58,17 @@ main{max-width:420px;padding:32px;text-align:center}h1{font-size:22px;margin:0 0
 }
 
 let client: AccountClient | null = null
+/** Preços oferecidos pela API (atualizados ao ligar as contas e a cada atualização do perfil) */
+let plans: PlanPrice[] = []
+let notify: ((state: AccountState) => void) | null = null
+
+async function loadPlans(): Promise<void> {
+  const f = await fetchFeatures(apiUrl)
+  if (!f) return
+  const changed = JSON.stringify(f.plans) !== JSON.stringify(plans)
+  plans = f.plans
+  if (changed && client) notify?.(accountState())
+}
 
 /**
  * Liga as contas se: há API de teste (WOWVERLAY_API_URL), já existe sessão salva neste PC,
@@ -70,9 +81,11 @@ export function initAccount(onChange: (state: AccountState) => void): void {
   }
   const check = async () => {
     if (client) return
-    if (await accountsOpen(apiUrl)) {
+    const f = await fetchFeatures(apiUrl)
+    if (f?.accounts) {
+      plans = f.plans
       enable(onChange)
-      onChange(client!.state())
+      onChange(accountState())
     } else setTimeout(() => void check(), RECHECK_MS).unref()
   }
   void check()
@@ -88,7 +101,9 @@ function enable(onChange: (state: AccountState) => void): void {
     callbackPage,
     deviceName: hostname().slice(0, 80)
   })
-  client.onChange = onChange
+  notify = onChange
+  client.onChange = (s) => onChange({ ...s, plans })
+  void loadPlans()
   // Atualiza nome/avatar/plano em segundo plano
   void client.refreshProfile()
 }
@@ -97,10 +112,15 @@ const DISABLED: AccountState = { enabled: false, status: 'signed-out' }
 
 /** Endereço da API (produção, ou o de teste em WOWVERLAY_API_URL) */
 export const accountApiUrl = (): string => apiUrl
-export const accountState = (): AccountState => client?.state() ?? DISABLED
-export const accountSignIn = (): Promise<AccountState> => client?.signIn() ?? Promise.resolve(DISABLED)
+export const accountState = (): AccountState => (client ? { ...client.state(), plans } : DISABLED)
+const withPlans = (s: AccountState): AccountState => ({ ...s, plans })
+export const accountSignIn = (): Promise<AccountState> => client?.signIn().then(withPlans) ?? Promise.resolve(DISABLED)
 export const accountCancel = (): void => client?.cancel()
-export const accountSignOut = (): Promise<AccountState> => client?.signOut() ?? Promise.resolve(DISABLED)
+export const accountSignOut = (): Promise<AccountState> => client?.signOut().then(withPlans) ?? Promise.resolve(DISABLED)
 export const accountClient = (): AccountClient | null => client
-export const accountRefresh = (): Promise<AccountState> => client?.refreshProfile() ?? Promise.resolve(DISABLED)
-export const accountDelete = (): Promise<AccountState> => client?.deleteAccount() ?? Promise.resolve(DISABLED)
+export const accountRefresh = async (): Promise<AccountState> => {
+  if (!client) return DISABLED
+  void loadPlans()
+  return withPlans(await client.refreshProfile())
+}
+export const accountDelete = (): Promise<AccountState> => client?.deleteAccount().then(withPlans) ?? Promise.resolve(DISABLED)

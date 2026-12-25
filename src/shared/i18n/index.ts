@@ -95,6 +95,11 @@ export function formatTime(ms: number): string {
   return new Date(ms).toLocaleTimeString(intlTag(), { hour: '2-digit', minute: '2-digit' })
 }
 
+/** Valor em centavos na moeda indicada (R$ 9,90 / R$9.90) */
+export function formatMoney(cents: number, currency: string): string {
+  return (cents / 100).toLocaleString(intlTag(), { style: 'currency', currency: currency.toUpperCase() })
+}
+
 /** Data curta (24/12/2026) */
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(intlTag())

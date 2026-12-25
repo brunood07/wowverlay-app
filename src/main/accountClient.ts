@@ -8,7 +8,7 @@
 //  5. guarda só o token de renovação (criptografado pelo Windows, ver account.ts); o de acesso fica na memória
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
-import type { AccountState, AccountSubscription, AccountUser, ApiResult, DiscordWebhookInfo } from '../shared/types'
+import type { AccountState, AccountSubscription, AccountUser, ApiResult, DiscordWebhookInfo, PlanPrice } from '../shared/types'
 
 export interface StoredSession {
   refreshToken: string
@@ -45,15 +45,38 @@ export class AccountError extends Error {
 }
 
 /** A API abriu as contas ao público? Qualquer falha (offline, resposta estranha) conta como não. */
-export async function accountsOpen(apiUrl: string, fetchImpl: typeof fetch = globalThis.fetch): Promise<boolean> {
+/** O que a API oferece agora (GET /features); null se não respondeu */
+export async function fetchFeatures(apiUrl: string, fetchImpl: typeof fetch = globalThis.fetch): Promise<{ accounts: boolean; plans: PlanPrice[] } | null> {
   try {
     const res = await fetchImpl(`${apiUrl}/features`, { signal: AbortSignal.timeout(8000) })
-    if (!res.ok) return false
-    const body = (await res.json()) as { accounts?: unknown }
-    return body.accounts === true
+    if (!res.ok) return null
+    const body = (await res.json()) as { accounts?: unknown; plans?: unknown }
+    return { accounts: body.accounts === true, plans: parsePlans(body.plans) }
   } catch {
-    return false
+    return null
   }
+}
+
+/** Contas abertas ao público? (falha de rede = fechadas) */
+export async function accountsOpen(apiUrl: string, fetchImpl: typeof fetch = globalThis.fetch): Promise<boolean> {
+  return (await fetchFeatures(apiUrl, fetchImpl))?.accounts === true
+}
+
+/** Preços vindos da API; entradas estranhas são descartadas */
+export function parsePlans(v: unknown): PlanPrice[] {
+  if (!Array.isArray(v)) return []
+  return v
+    .filter(
+      (p): p is PlanPrice =>
+        !!p &&
+        (p.plan === 'pro' || p.plan === 'guild') &&
+        (p.interval === 'month' || p.interval === 'year') &&
+        Number.isInteger(p.amount) &&
+        p.amount > 0 &&
+        typeof p.currency === 'string' &&
+        /^[a-z]{3}$/i.test(p.currency)
+    )
+    .map((p) => ({ plan: p.plan, interval: p.interval, amount: p.amount, currency: p.currency.toLowerCase() }))
 }
 
 export function pkcePair(): { verifier: string; challenge: string } {
@@ -201,10 +224,10 @@ export class AccountClient {
   }
 
   /** Abre o checkout do Stripe (assinar) ou o portal do cliente (gerenciar) no navegador. */
-  async openBilling(kind: 'checkout' | 'portal', plan: 'pro' | 'guild' = 'pro'): Promise<ApiResult> {
+  async openBilling(kind: 'checkout' | 'portal', plan: 'pro' | 'guild' = 'pro', interval: 'month' | 'year' = 'month'): Promise<ApiResult> {
     const r = await this.call<{ url: string }>(kind === 'checkout' ? '/billing/checkout' : '/billing/portal', {
       method: 'POST',
-      body: JSON.stringify(kind === 'checkout' ? { plan } : {})
+      body: JSON.stringify(kind === 'checkout' ? { plan, interval } : {})
     })
     if (!r.ok) return r
     try {

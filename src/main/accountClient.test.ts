@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { AccountClient, accountsOpen, parseSubscription, type AccountDeps, type StoredSession } from './accountClient'
+import { AccountClient, accountsOpen, fetchFeatures, parsePlans, parseSubscription, type AccountDeps, type StoredSession } from './accountClient'
 
 const API = 'https://api.test'
 const USER = { id: 'u1', discordUsername: 'raidleader', displayName: 'Raid Leader', avatarUrl: 'https://cdn.discordapp.com/avatars/1/a.png', plan: 'free' }
@@ -88,6 +88,33 @@ describe('accountsOpen', () => {
     expect(await accountsOpen(API, reply({ accounts: 'true' }))).toBe(false)
     expect(await accountsOpen(API, reply({ accounts: true }, 500))).toBe(false)
     expect(await accountsOpen(API, (async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe(false)
+  })
+})
+
+describe('preços da API', () => {
+  it('aceita só planos e valores válidos', () => {
+    expect(
+      parsePlans([
+        { plan: 'pro', interval: 'month', amount: 990, currency: 'BRL' },
+        { plan: 'pro', interval: 'year', amount: 9900, currency: 'brl' },
+        { plan: 'ouro', interval: 'month', amount: 1, currency: 'brl' },
+        { plan: 'pro', interval: 'month', amount: -5, currency: 'brl' },
+        { plan: 'pro', interval: 'month', amount: 990, currency: '<b>' },
+        null
+      ])
+    ).toEqual([
+      { plan: 'pro', interval: 'month', amount: 990, currency: 'brl' },
+      { plan: 'pro', interval: 'year', amount: 9900, currency: 'brl' }
+    ])
+    expect(parsePlans('nada')).toEqual([])
+  })
+  it('fetchFeatures devolve contas e preços; sem resposta = null', async () => {
+    const reply = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch
+    expect(await fetchFeatures(API, reply({ accounts: true, plans: [{ plan: 'pro', interval: 'month', amount: 990, currency: 'brl' }] }))).toEqual({
+      accounts: true,
+      plans: [{ plan: 'pro', interval: 'month', amount: 990, currency: 'brl' }]
+    })
+    expect(await fetchFeatures(API, reply({}, 500))).toBeNull()
   })
 })
 

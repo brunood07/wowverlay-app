@@ -178,9 +178,19 @@ export interface DiscordPostStatus {
   label: string
 }
 
+/** Preço oferecido pela API (centavos), lido do Stripe */
+export interface PlanPrice {
+  plan: 'pro' | 'guild'
+  interval: 'month' | 'year'
+  amount: number
+  currency: string
+}
+
 export interface AccountState {
   /** false enquanto as contas não foram lançadas: o cartão nem aparece */
   enabled: boolean
+  /** Preços disponíveis para assinar (vazio = só o botão genérico) */
+  plans?: PlanPrice[]
   status: 'signed-out' | 'signing-in' | 'signed-in'
   user?: AccountUser
   /** Código do último erro (cancelled, denied, timeout, network, server, session_expired) */
@@ -580,7 +590,7 @@ export interface OverlayApi {
   deleteAccount(): Promise<AccountState>
   onAccountChanged(cb: (state: AccountState) => void): () => void
   refreshAccount(): Promise<AccountState>
-  openBilling(kind: 'checkout' | 'portal', plan?: 'pro' | 'guild'): Promise<ApiResult>
+  openBilling(kind: 'checkout' | 'portal', plan?: 'pro' | 'guild', interval?: 'month' | 'year'): Promise<ApiResult>
   getDiscordWebhook(): Promise<ApiResult<DiscordWebhookInfo>>
   setDiscordWebhook(url: string): Promise<ApiResult<DiscordWebhookInfo>>
   removeDiscordWebhook(): Promise<ApiResult>

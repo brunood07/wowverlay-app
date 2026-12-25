@@ -2799,6 +2799,15 @@ button.link.danger {
   font: inherit;
   resize: vertical;
 }
+.save-tag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in oklab, #4ccb7d 22%, transparent);
+  color: #7fe0a4;
+  font-size: 0.8em;
+  font-weight: 600;
+}
 .account-legal {
   display: flex;
   align-items: center;

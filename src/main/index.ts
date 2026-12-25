@@ -432,10 +432,10 @@ function registerIpc(): void {
   ipcMain.handle('account:sign-out', () => accountSignOut())
   ipcMain.handle('account:delete', () => accountDelete())
   ipcMain.handle('account:refresh', () => accountRefresh())
-  ipcMain.handle('account:billing', (_e, kind: unknown, plan: unknown) => {
+  ipcMain.handle('account:billing', (_e, kind: unknown, plan: unknown, interval: unknown) => {
     const client = accountClient()
     if (!client) return { ok: false, error: 'signed_out' }
-    return client.openBilling(kind === 'portal' ? 'portal' : 'checkout', plan === 'guild' ? 'guild' : 'pro')
+    return client.openBilling(kind === 'portal' ? 'portal' : 'checkout', plan === 'guild' ? 'guild' : 'pro', interval === 'year' ? 'year' : 'month')
   })
   // Resumo no Discord (Pro)
   ipcMain.handle('discord:get', () => accountClient()?.getDiscordWebhook() ?? { ok: false, error: 'signed_out' })

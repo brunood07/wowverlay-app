@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatDate, t, tMaybe } from '../../shared/i18n'
+import { formatDate, formatMoney, t, tMaybe } from '../../shared/i18n'
 import { apiError } from './DiscordCard'
 import type { AccountState, AccountUser } from '../../shared/types'
 
@@ -41,10 +41,10 @@ export function AccountCard() {
     }
   }, [])
 
-  const billing = async (kind: 'checkout' | 'portal', plan?: 'pro' | 'guild') => {
+  const billing = async (kind: 'checkout' | 'portal', plan?: 'pro' | 'guild', interval?: 'month' | 'year') => {
     setBillingError(null)
     setBusy(true)
-    const r = await window.api.openBilling(kind, plan)
+    const r = await window.api.openBilling(kind, plan, interval)
     setBusy(false)
     if (!r.ok) setBillingError(apiError(r.error))
   }
@@ -62,6 +62,11 @@ export function AccountCard() {
   }
 
   const user = account.user
+  const monthly = account.plans?.find((p) => p.plan === 'pro' && p.interval === 'month')
+  const yearly = account.plans?.find((p) => p.plan === 'pro' && p.interval === 'year')
+  // Quanto o anual economiza frente a 12 mensalidades (só com a mesma moeda)
+  const savePct =
+    monthly && yearly && monthly.currency === yearly.currency ? Math.round((1 - yearly.amount / (monthly.amount * 12)) * 100) : 0
   const error = account.error ? tMaybe(`account.errors.${account.error}`) : null
 
   return (
@@ -97,9 +102,15 @@ export function AccountCard() {
               <>
                 <span className="muted small">{t('account.freeHint')}</span>
                 <div className="account-actions">
-                  <button className="primary" disabled={busy} onClick={() => void billing('checkout', 'pro')}>
-                    {t('account.subscribePro')}
+                  <button className="primary" disabled={busy} onClick={() => void billing('checkout', 'pro', 'month')}>
+                    {monthly ? t('account.subscribeMonthly', { price: formatMoney(monthly.amount, monthly.currency) }) : t('account.subscribePro')}
                   </button>
+                  {yearly && (
+                    <button disabled={busy} onClick={() => void billing('checkout', 'pro', 'year')}>
+                      {t('account.subscribeYearly', { price: formatMoney(yearly.amount, yearly.currency) })}
+                      {savePct > 0 && <span className="save-tag">{t('account.yearlySave', { pct: savePct })}</span>}
+                    </button>
+                  )}
                   {GUILD_OPEN && (
                     <button disabled={busy} onClick={() => void billing('checkout', 'guild')}>
                       {t('account.subscribeGuild')}
