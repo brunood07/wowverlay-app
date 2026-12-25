@@ -583,6 +583,8 @@ export interface OverlayApi {
   openPro(): Promise<void>
   /** Termos de uso ou Política de privacidade no site, no idioma do app */
   openLegal(page: 'terms' | 'privacy'): Promise<void>
+  /** Exporta o pull/run como CSV ou JSON (Pro); erro 'cancelled' quando a pessoa fecha a janela de salvar */
+  exportReport(target: ShareTarget, format: 'csv' | 'json'): Promise<ApiResult<{ path: string }>>
   /** Envia uma sugestão ou relato de bug (com ou sem conta) */
   sendFeedback(input: FeedbackInput): Promise<ApiResult>
   getAccount(): Promise<AccountState>

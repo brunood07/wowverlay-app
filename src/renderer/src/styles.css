@@ -2799,6 +2799,18 @@ button.link.danger {
   font: inherit;
   resize: vertical;
 }
+.share-export {
+  margin-top: 8px;
+}
+.pro-tag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--class) 55%, transparent);
+  color: var(--class);
+  font-size: 0.75em;
+  font-weight: 600;
+}
 .save-tag {
   margin-left: 8px;
   padding: 1px 7px;

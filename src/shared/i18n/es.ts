@@ -415,6 +415,7 @@ export const es: Dict = {
     session_expired: 'Tu sesión expiró. Vuelve a entrar.',
     signed_out: 'Inicia sesión con Discord primero.',
     not_found: 'Informe no encontrado.',
+    write_failed: 'No se pudo guardar el archivo. Elige otra carpeta.',
     invalid_image: 'La imagen generada no es válida.',
     invalid_request: 'Solicitud no válida.',
     internal: 'No se pudo armar el resumen de este pull.'
@@ -434,6 +435,22 @@ export const es: Dict = {
     diagHint: 'estado del lector del log y del addon, último error y versión. Sin nombres de jugadores ni historial.',
     tooShort: 'Escribe al menos {n} caracteres.',
     note: 'Junto solo se envían la versión de la app y de Windows y el idioma. Si tienes la sesión iniciada, queda vinculado a tu cuenta.'
+  },
+  export: {
+    title: 'Exportar informe',
+    csv: {
+      player: 'Jugador',
+      damage: 'Daño',
+      healing: 'Sanación',
+      overhealing: 'Sobresanación',
+      damageTaken: 'Daño recibido',
+      deaths: 'Muertes',
+      firstDeaths: 'Primera muerte',
+      deathsNoDefensive: 'Muertes sin defensivo',
+      interrupts: 'Interrupciones',
+      avoidableHits: 'Golpes evitables',
+      avoidableDamage: 'Daño evitable'
+    }
   },
   pro: {
     title: 'WoWverlay Pro',
@@ -499,6 +516,10 @@ export const es: Dict = {
     copyText: 'Copiar texto',
     savePng: 'Guardar PNG…',
     sendDiscord: 'Enviar a Discord',
+    exportCsv: 'Exportar CSV',
+    exportJson: 'Exportar JSON',
+    exported: 'Archivo guardado en {path}',
+    exportPro: 'Exportar es del Pro',
     discordSent: 'Enviado a {name}.',
     generating: 'Generando…',
     image: 'Imagen',

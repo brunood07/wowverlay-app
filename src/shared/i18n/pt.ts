@@ -416,6 +416,7 @@ export const pt = {
     session_expired: 'Sua sessão expirou. Entre de novo.',
     signed_out: 'Entre com o Discord primeiro.',
     not_found: 'Relatório não encontrado.',
+    write_failed: 'Não foi possível salvar o arquivo. Escolha outra pasta.',
     invalid_image: 'A imagem gerada é inválida.',
     invalid_request: 'Pedido inválido.',
     internal: 'Não foi possível montar o resumo deste pull.'
@@ -435,6 +436,22 @@ export const pt = {
     diagHint: 'estado do leitor do log e do addon, último erro e versão. Sem nomes de jogadores nem histórico.',
     tooShort: 'Escreva pelo menos {n} caracteres.',
     note: 'Junto vão só a versão do app e do Windows e o idioma. Se você estiver na conta, o envio fica ligado a ela.'
+  },
+  export: {
+    title: 'Exportar relatório',
+    csv: {
+      player: 'Jogador',
+      damage: 'Dano',
+      healing: 'Cura',
+      overhealing: 'Overheal',
+      damageTaken: 'Dano recebido',
+      deaths: 'Mortes',
+      firstDeaths: 'Primeira morte',
+      deathsNoDefensive: 'Mortes sem defensivo',
+      interrupts: 'Kicks',
+      avoidableHits: 'Acertos evitáveis',
+      avoidableDamage: 'Dano evitável'
+    }
   },
   pro: {
     title: 'WoWverlay Pro',
@@ -500,6 +517,10 @@ export const pt = {
     copyText: 'Copiar texto',
     savePng: 'Salvar PNG…',
     sendDiscord: 'Enviar ao Discord',
+    exportCsv: 'Exportar CSV',
+    exportJson: 'Exportar JSON',
+    exported: 'Arquivo salvo em {path}',
+    exportPro: 'Exportar é do Pro',
     discordSent: 'Enviado para {name}.',
     generating: 'Gerando…',
     image: 'Imagem',

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { CombatTracker, parseLine } from '../shared/combatLog'
 import { PullAnalyzer } from '../shared/raidAnalysis'
 import { getLocale, localeFromSystem, setLocale, t } from '../shared/i18n'
-import type { ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
+import type { ApiResult, ConfigPatch, ShareImageResult, ShareTarget } from '../shared/types'
 import {
   accountApiUrl,
   accountCancel,
@@ -18,6 +18,7 @@ import {
   initAccount
 } from './account'
 import { buildDiagnostics, cleanFeedback, sendFeedback } from './feedback'
+import { exportFileName, reportCsv, reportJson } from '../shared/export/exportData'
 import { createDiscordPoster } from './discordPost'
 import { installAddon } from './addon'
 import { CombatLogWatcher } from './combatLogWatcher'
@@ -478,10 +479,60 @@ function registerIpc(): void {
   })
   ipcMain.handle('share:copy-text', (_e, text: string) => clipboard.writeText(text))
   ipcMain.handle('share:image', (_e, target: ShareTarget, action: 'copy' | 'save') => shareImage(target, action))
+  // Exportar CSV/JSON (Pro)
+  ipcMain.handle('share:export', (_e, target: unknown, format: unknown) => {
+    const tg = target as ShareTarget
+    if (!tg || (tg.kind !== 'pull' && tg.kind !== 'run') || typeof tg.id !== 'string') return { ok: false, error: 'invalid_request' }
+    return exportReport(tg, format === 'json' ? 'json' : 'csv')
+  })
 
   ipcMain.handle('update:status', () => updateStatus())
   ipcMain.handle('update:check', () => checkForUpdates())
   ipcMain.handle('update:install', () => installUpdate())
+}
+
+/** Salva o pull/run como CSV (uma linha por jogador) ou JSON completo. Recurso Pro. */
+async function exportReport(target: ShareTarget, format: 'csv' | 'json'): Promise<ApiResult<{ path: string }>> {
+  const client = accountClient()
+  if (!client || accountState().status !== 'signed-in') return { ok: false, error: 'signed_out' }
+  if (!client.isPaid()) return { ok: false, error: 'pro_required' }
+  const report = target.kind === 'pull' ? analyzer.get(target.id) : analyzer.getRun(target.id)
+  if (!report) return { ok: false, error: 'not_found' }
+  const name = 'encounterName' in report ? `${report.encounterName}-${report.attempt}` : report.name
+  const content =
+    format === 'json'
+      ? reportJson(report, target.kind, app.getVersion())
+      : reportCsv(
+          report,
+          target.kind,
+          {
+            player: t('export.csv.player'),
+            damage: t('export.csv.damage'),
+            healing: t('export.csv.healing'),
+            overhealing: t('export.csv.overhealing'),
+            damageTaken: t('export.csv.damageTaken'),
+            deaths: t('export.csv.deaths'),
+            firstDeaths: t('export.csv.firstDeaths'),
+            deathsNoDefensive: t('export.csv.deathsNoDefensive'),
+            interrupts: t('export.csv.interrupts'),
+            avoidableHits: t('export.csv.avoidableHits'),
+            avoidableDamage: t('export.csv.avoidableDamage')
+          },
+          getLocale() === 'en' ? ',' : ';'
+        )
+  const opts: Electron.SaveDialogOptions = {
+    title: t('export.title'),
+    defaultPath: join(app.getPath('documents'), exportFileName(name, report.startedAt, format)),
+    filters: [format === 'json' ? { name: 'JSON', extensions: ['json'] } : { name: 'CSV', extensions: ['csv'] }]
+  }
+  const res = reportWin ? await dialog.showSaveDialog(reportWin, opts) : await dialog.showSaveDialog(opts)
+  if (res.canceled || !res.filePath) return { ok: false, error: 'cancelled' }
+  try {
+    await fsp.writeFile(res.filePath, content, 'utf8')
+    return { ok: true, value: { path: res.filePath } }
+  } catch {
+    return { ok: false, error: 'write_failed' }
+  }
 }
 
 /** Desenha o cartão do pull/run numa janela fora da tela e copia ou salva o PNG. */

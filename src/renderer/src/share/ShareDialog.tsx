@@ -31,6 +31,8 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
 
   // Pro com canal conectado: mostra "Enviar ao Discord"
   const [discordName, setDiscordName] = useState<string | null>(null)
+  // Exportar: visível com contas ligadas; liberado só no Pro
+  const [account, setAccount] = useState<{ on: boolean; paid: boolean; signedIn: boolean }>({ on: false, paid: false, signedIn: false })
 
   useEffect(() => {
     void loadShareData(target).then(setRaw)
@@ -39,7 +41,9 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
 
   useEffect(() => {
     void window.api.getAccount().then(async (a) => {
-      if (a.status !== 'signed-in' || (a.user?.plan !== 'pro' && a.user?.plan !== 'guild')) return
+      const paid = a.status === 'signed-in' && (a.user?.plan === 'pro' || a.user?.plan === 'guild')
+      setAccount({ on: a.enabled, paid, signedIn: a.status === 'signed-in' })
+      if (!paid) return
       const r = await window.api.getDiscordWebhook()
       if (r.ok && r.value.configured) setDiscordName(r.value.name ?? 'Discord')
     })
@@ -66,6 +70,21 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
     setFeedback(null)
     const cfg = await window.api.updateConfig({ share: patch })
     setOpts(cfg.share)
+  }
+
+  async function exportAs(format: 'csv' | 'json') {
+    if (!account.paid) {
+      // Grátis: leva à assinatura (ou pede o login primeiro)
+      if (account.signedIn) void window.api.openBilling('checkout', 'pro')
+      else setFeedback({ ok: false, text: apiError('signed_out') })
+      return
+    }
+    setBusy(format)
+    setFeedback(null)
+    const r = await window.api.exportReport(target, format)
+    setBusy(null)
+    if (r.ok) setFeedback({ ok: true, text: t('share.exported', { path: r.value.path }) })
+    else if (r.error !== 'cancelled') setFeedback({ ok: false, text: apiError(r.error) })
   }
 
   async function copyText() {
@@ -131,6 +150,18 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
                 </button>
               )}
             </div>
+            {account.on && (
+              <div className="share-actions share-export">
+                <button onClick={() => void exportAs('csv')} disabled={busy !== null} title={account.paid ? undefined : t('share.exportPro')}>
+                  {t('share.exportCsv')}
+                  {!account.paid && <span className="pro-tag">Pro</span>}
+                </button>
+                <button onClick={() => void exportAs('json')} disabled={busy !== null} title={account.paid ? undefined : t('share.exportPro')}>
+                  {t('share.exportJson')}
+                  {!account.paid && <span className="pro-tag">Pro</span>}
+                </button>
+              </div>
+            )}
             {feedback && <p className={feedback.ok ? 'ok' : 'error'}>{feedback.text}</p>}
 
             <div className="share-previews">

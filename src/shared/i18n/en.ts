@@ -415,6 +415,7 @@ export const en: Dict = {
     session_expired: 'Your session expired. Sign in again.',
     signed_out: 'Sign in with Discord first.',
     not_found: 'Report not found.',
+    write_failed: 'Could not save the file. Choose another folder.',
     invalid_image: 'The generated image is invalid.',
     invalid_request: 'Invalid request.',
     internal: 'Could not build the summary for this pull.'
@@ -434,6 +435,22 @@ export const en: Dict = {
     diagHint: 'combat log reader and addon status, last error and version. No player names or history.',
     tooShort: 'Write at least {n} characters.',
     note: 'Only the app version, Windows version and language are sent along. If you are signed in, it is linked to your account.'
+  },
+  export: {
+    title: 'Export report',
+    csv: {
+      player: 'Player',
+      damage: 'Damage',
+      healing: 'Healing',
+      overhealing: 'Overhealing',
+      damageTaken: 'Damage taken',
+      deaths: 'Deaths',
+      firstDeaths: 'First death',
+      deathsNoDefensive: 'Deaths without defensive',
+      interrupts: 'Interrupts',
+      avoidableHits: 'Avoidable hits',
+      avoidableDamage: 'Avoidable damage'
+    }
   },
   pro: {
     title: 'WoWverlay Pro',
@@ -499,6 +516,10 @@ export const en: Dict = {
     copyText: 'Copy text',
     savePng: 'Save PNG…',
     sendDiscord: 'Send to Discord',
+    exportCsv: 'Export CSV',
+    exportJson: 'Export JSON',
+    exported: 'File saved to {path}',
+    exportPro: 'Export is a Pro feature',
     discordSent: 'Sent to {name}.',
     generating: 'Generating…',
     image: 'Image',

@@ -43,6 +43,7 @@ const api: OverlayApi = {
   openPro: () => ipcRenderer.invoke('app:open-pro'),
   openLegal: (page) => ipcRenderer.invoke('app:open-legal', page),
   sendFeedback: (input) => ipcRenderer.invoke('feedback:send', input),
+  exportReport: (target, format) => ipcRenderer.invoke('share:export', target, format),
   getAccount: () => ipcRenderer.invoke('account:state'),
   signIn: () => ipcRenderer.invoke('account:sign-in'),
   cancelSignIn: () => ipcRenderer.invoke('account:cancel'),
