@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { AccountClient, accountsOpen, type AccountDeps, type StoredSession } from './accountClient'
+import { AccountClient, accountsOpen, parseSubscription, type AccountDeps, type StoredSession } from './accountClient'
 
 const API = 'https://api.test'
 const USER = { id: 'u1', discordUsername: 'raidleader', displayName: 'Raid Leader', avatarUrl: 'https://cdn.discordapp.com/avatars/1/a.png', plan: 'free' }
@@ -87,6 +87,17 @@ describe('accountsOpen', () => {
     expect(await accountsOpen(API, reply({ accounts: 'true' }))).toBe(false)
     expect(await accountsOpen(API, reply({ accounts: true }, 500))).toBe(false)
     expect(await accountsOpen(API, (async () => { throw new Error('offline') }) as unknown as typeof fetch)).toBe(false)
+  })
+})
+
+describe('parseSubscription', () => {
+  it('aceita a assinatura da API e descarta valores estranhos', () => {
+    expect(parseSubscription({ plan: 'pro', status: 'active', renewsAt: '2027-01-25T20:15:56.000Z', cancelAtPeriodEnd: false })).toEqual({
+      plan: 'pro', status: 'active', renewsAt: '2027-01-25T20:15:56.000Z', cancelAtPeriodEnd: false
+    })
+    expect(parseSubscription({ plan: 'pro', status: 'active', renewsAt: 'amanhã', cancelAtPeriodEnd: 'sim' })).toMatchObject({ renewsAt: null, cancelAtPeriodEnd: false })
+    expect(parseSubscription(null)).toBeNull()
+    expect(parseSubscription({ plan: 1 })).toBeNull()
   })
 })
 

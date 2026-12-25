@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react'
 import { formatDate, t, tMaybe } from '../../shared/i18n'
 import { apiError } from './DiscordCard'
-import type { AccountState } from '../../shared/types'
+import type { AccountState, AccountUser } from '../../shared/types'
 
 /** O plano Guilda ainda não tem os recursos próprios (painel do RL etc.): fica fora da venda até lá */
 const GUILD_OPEN = false
+
+/** Linha do plano pago: renovação, fim (cancelada), pagamento pendente ou cortesia */
+function planLine(user: AccountUser): string {
+  const sub = user.subscription
+  if (sub) {
+    const plan = sub.plan === 'guild' ? t('account.plan.guild') : t('account.plan.pro')
+    if (sub.status === 'past_due') return t('account.pastDue', { plan })
+    if (sub.renewsAt) return t(sub.cancelAtPeriodEnd ? 'account.ends' : 'account.renews', { plan, date: formatDate(sub.renewsAt) })
+  }
+  return user.compUntil ? t('account.compUntil', { date: formatDate(user.compUntil) }) : t('account.thanks')
+}
 
 /** Conta WoWverlay (login com Discord). Só aparece quando as contas estão ativas. */
 export function AccountCard() {
@@ -101,9 +112,7 @@ export function AccountCard() {
               </>
             ) : (
               <>
-                <span className="muted small">
-                  {user.compUntil ? t('account.compUntil', { date: formatDate(user.compUntil) }) : t('account.thanks')}
-                </span>
+                <span className={`small ${user.subscription?.status === 'past_due' ? 'error' : 'muted'}`}>{planLine(user)}</span>
                 {user.hasBilling && (
                   <div className="account-actions">
                     <button disabled={busy} onClick={() => void billing('portal')}>

@@ -6,6 +6,11 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.0.9 - 2026-12-25
+
+### Novidades
+- O cartão da conta mostra **quando o Pro renova** ou, se a renovação foi cancelada, até quando ele vale. Se o pagamento não passar, avisa para atualizar o cartão.
+
 ## 0.0.8 - 2026-12-25
 
 ### Novidades

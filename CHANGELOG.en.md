@@ -2,6 +2,11 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.0.9 - 2026-12-25
+
+### New
+- The account card shows **when Pro renews** or, if renewal was cancelled, until when it lasts. If a payment fails, it asks you to update your card.
+
 ## 0.0.8 - 2026-12-25
 
 ### New

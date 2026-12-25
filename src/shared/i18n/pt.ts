@@ -350,6 +350,9 @@ export const pt = {
     seePlans: 'Ver planos',
     compUntil: 'Cortesia até {date}. Aproveite!',
     thanks: 'Obrigado por apoiar o WoWverlay!',
+    renews: '{plan} · renova em {date}.',
+    ends: '{plan} até {date}. A renovação foi cancelada.',
+    pastDue: 'O pagamento do {plan} não passou. Atualize o cartão em Gerenciar assinatura.',
     manage: 'Gerenciar assinatura',
     errors: {
       denied: 'Login cancelado no Discord.',

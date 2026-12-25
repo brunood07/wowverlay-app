@@ -349,6 +349,9 @@ export const es: Dict = {
     seePlans: 'Ver planes',
     compUntil: 'Cortesía hasta el {date}. ¡Disfrútala!',
     thanks: '¡Gracias por apoyar a WoWverlay!',
+    renews: '{plan} · se renueva el {date}.',
+    ends: '{plan} hasta el {date}. La renovación fue cancelada.',
+    pastDue: 'El pago del {plan} no se procesó. Actualiza la tarjeta en Gestionar suscripción.',
     manage: 'Gestionar suscripción',
     errors: {
       denied: 'Inicio de sesión cancelado en Discord.',

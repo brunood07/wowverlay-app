@@ -8,7 +8,7 @@
 //  5. guarda só o token de renovação (criptografado pelo Windows, ver account.ts); o de acesso fica na memória
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
-import type { AccountState, AccountUser, ApiResult, DiscordWebhookInfo } from '../shared/types'
+import type { AccountState, AccountSubscription, AccountUser, ApiResult, DiscordWebhookInfo } from '../shared/types'
 
 export interface StoredSession {
   refreshToken: string
@@ -59,6 +59,15 @@ export async function accountsOpen(apiUrl: string, fetchImpl: typeof fetch = glo
 export function pkcePair(): { verifier: string; challenge: string } {
   const verifier = randomBytes(32).toString('base64url')
   return { verifier, challenge: createHash('sha256').update(verifier).digest('base64url') }
+}
+
+/** Valida a assinatura vinda da API (campos estranhos viram null: o cartão cai no texto genérico) */
+export function parseSubscription(v: unknown): AccountSubscription | null {
+  if (!v || typeof v !== 'object') return null
+  const s = v as Record<string, unknown>
+  if (typeof s.plan !== 'string' || typeof s.status !== 'string') return null
+  const renewsAt = typeof s.renewsAt === 'string' && !Number.isNaN(Date.parse(s.renewsAt)) ? s.renewsAt : null
+  return { plan: s.plan.slice(0, 20), status: s.status.slice(0, 30), renewsAt, cancelAtPeriodEnd: s.cancelAtPeriodEnd === true }
 }
 
 export class AccountClient {
@@ -274,7 +283,8 @@ export class AccountClient {
       avatarUrl: typeof me.avatarUrl === 'string' && me.avatarUrl.startsWith('https://cdn.discordapp.com/') ? me.avatarUrl : null,
       plan: String(me.plan),
       compUntil: typeof me.compUntil === 'string' ? me.compUntil : null,
-      hasBilling: me.hasBilling === true
+      hasBilling: me.hasBilling === true,
+      subscription: parseSubscription(me.subscription)
     }
   }
 

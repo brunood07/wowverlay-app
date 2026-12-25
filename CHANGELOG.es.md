@@ -2,6 +2,11 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.0.9 - 2026-12-25
+
+### Novedades
+- La tarjeta de la cuenta muestra **cuándo se renueva el Pro** o, si la renovación fue cancelada, hasta cuándo dura. Si el pago falla, avisa para actualizar la tarjeta.
+
 ## 0.0.8 - 2026-12-25
 
 ### Novedades

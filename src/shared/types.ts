@@ -142,6 +142,16 @@ export interface AccountUser {
   compUntil?: string | null
   /** Já assinou pelo Stripe: o portal do cliente está disponível */
   hasBilling?: boolean
+  /** Assinatura em vigor: renova (ou termina, se cancelada) em renewsAt (ISO) */
+  subscription?: AccountSubscription | null
+}
+
+export interface AccountSubscription {
+  plan: string
+  /** active, trialing ou past_due (cobrança falhou e o Stripe está tentando de novo) */
+  status: string
+  renewsAt: string | null
+  cancelAtPeriodEnd: boolean
 }
 
 /** Resultado de uma chamada à API (erro = código curto, traduzido na interface) */
