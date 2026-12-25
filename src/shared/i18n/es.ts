@@ -758,6 +758,21 @@ export const es: Dict = {
     nobody: 'nadie',
     col: { dispelled: 'Disipados', time: 'Tiempo medio', who: 'Quién disipó' }
   },
+  pace: {
+    tab: 'Ritmo',
+    wipes: { one: '{n} wipe', other: '{n} wipes' },
+    deaths: { one: '{n} muerte', other: '{n} muertes' },
+    why: '{what} en ese tramo',
+    intro: 'Tiempo hasta cada jefe comparado con tu mejor run de esta mazmorra ({ref}).',
+    noRef: 'Todavía no hay otra run completada de esta mazmorra para comparar. La próxima ya la tendrá.',
+    otherLevel: 'No hay otra run completada en este mismo nivel de llave: la comparación es con la más rápida de otro nivel.',
+    noSplits: 'Ningún jefe muerto en esta run (o se guardó con una versión antigua de la app).',
+    worst: 'El mayor retraso fue entre **{from}** y **{to}**: **{lost}** más que en la mejor run.',
+    start: 'el inicio de la llave',
+    end: 'Fin de la run',
+    note: 'El combat log no incluye el tiempo límite de la llave, así que la referencia es tu propio historial. "Tramo" = cuánto cambió la diferencia desde el jefe anterior.',
+    col: { boss: 'Jefe', time: 'Muerto en', best: 'Mejor run', delta: 'Diferencia', segment: 'Tramo' }
+  },
   timeline: {
     bossHp: 'Vida del jefe',
     best: 'Mejor intento (#{n})',

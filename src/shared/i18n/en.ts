@@ -758,6 +758,21 @@ export const en: Dict = {
     nobody: 'nobody',
     col: { dispelled: 'Dispelled', time: 'Average time', who: 'Dispelled by' }
   },
+  pace: {
+    tab: 'Pace',
+    wipes: { one: '{n} wipe', other: '{n} wipes' },
+    deaths: { one: '{n} death', other: '{n} deaths' },
+    why: '{what} in that segment',
+    intro: 'Time to each boss compared with your best run of this dungeon ({ref}).',
+    noRef: 'There is no other completed run of this dungeon to compare yet. The next one will have it.',
+    otherLevel: 'There is no other completed run at this key level: the comparison is with the fastest run at another level.',
+    noSplits: 'No bosses killed in this run (or it was saved by an older version of the app).',
+    worst: 'Most time was lost between **{from}** and **{to}**: **{lost}** more than in the best run.',
+    start: 'the start of the key',
+    end: 'End of run',
+    note: 'The combat log does not include the key timer, so the reference is your own history. "Segment" = how much the gap changed since the previous boss.',
+    col: { boss: 'Boss', time: 'Killed at', best: 'Best run', delta: 'Difference', segment: 'Segment' }
+  },
   timeline: {
     bossHp: 'Boss health',
     best: 'Best attempt (#{n})',

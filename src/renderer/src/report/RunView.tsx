@@ -11,9 +11,10 @@ import { PerformanceTab } from './PerformanceTab'
 import { PlayersTab } from './PlayersTab'
 import { byDay, logTime, SideHeader, Tabs, Tile, useLatestSelection } from './Report'
 import { SequenceTab } from './SequenceTab'
+import { PaceTab } from './PaceTab'
 import { ShareButton } from '../share/ShareDialog'
 
-type Tab = 'sequence' | 'players' | 'performance' | 'deaths' | 'mechanics' | 'casts'
+type Tab = 'pace' | 'sequence' | 'players' | 'performance' | 'deaths' | 'mechanics' | 'casts'
 
 const RESULT_CLS: Record<RunResult, string> = { inProgress: 'live', finished: 'neutral', completed: 'kill', failed: 'wipe' }
 const resultOf = (r: RunSummary) =>
@@ -24,7 +25,7 @@ const kindOf = (r: RunSummary): RunKind => r.kind ?? 'dungeon'
 
 const TEXT: Record<RunKind, { tabs: Tab[] }> = {
   dungeon: {
-    tabs: ['players', 'performance', 'deaths', 'mechanics', 'casts', 'sequence']
+    tabs: ['pace', 'players', 'performance', 'deaths', 'mechanics', 'casts', 'sequence']
   },
   raid: {
     tabs: ['sequence', 'players', 'performance', 'deaths', 'mechanics', 'casts']
@@ -85,6 +86,7 @@ export function RunView({
 
 
   const labels: Record<Tab, string> = {
+    pace: t('pace.tab'),
     sequence: kind === 'raid' ? t('run.tabs.sequenceRaid') : t('run.tabs.sequenceDungeon'),
     players: t('report.tabs.players'),
     performance: t('report.tabs.performance'),
@@ -142,6 +144,7 @@ export function RunView({
               }))}
             />
             <div className="tab-body">
+              {tab === 'pace' && <PaceTab run={run} runs={all} />}
               {tab === 'sequence' && <SequenceTab run={run} onOpenPull={onOpenPull} />}
               {tab === 'players' && (
                 <PlayersTab breakdown={kind === 'raid' ? raidBreakdown : dungeonBreakdown} scope={kind === 'raid' ? 'raid' : 'run'} />

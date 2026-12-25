@@ -760,6 +760,21 @@ export const pt = {
     nobody: 'ninguém',
     col: { dispelled: 'Dispellados', time: 'Tempo médio', who: 'Quem dispellou' }
   },
+  pace: {
+    tab: 'Ritmo',
+    wipes: { one: '{n} wipe', other: '{n} wipes' },
+    deaths: { one: '{n} morte', other: '{n} mortes' },
+    why: '{what} nesse trecho',
+    intro: 'Tempo até cada chefe comparado com a sua melhor run desta dungeon ({ref}).',
+    noRef: 'Ainda não há outra run concluída desta dungeon para comparar. A próxima já vai ter.',
+    otherLevel: 'Não há outra run concluída neste mesmo nível de key: a comparação é com a mais rápida de outro nível.',
+    noSplits: 'Nenhum chefe morto nesta run (ou ela foi salva por uma versão antiga do app).',
+    worst: 'O maior atraso veio entre **{from}** e **{to}**: **{lost}** a mais que na melhor run.',
+    start: 'o início da key',
+    end: 'Fim da run',
+    note: 'O combat log não traz o tempo limite da key, por isso a referência é o seu próprio histórico. "Trecho" = quanto o atraso mudou desde o chefe anterior.',
+    col: { boss: 'Chefe', time: 'Kill em', best: 'Melhor run', delta: 'Diferença', segment: 'Trecho' }
+  },
   timeline: {
     bossHp: 'Vida do chefe',
     best: 'Melhor tentativa (#{n})',
