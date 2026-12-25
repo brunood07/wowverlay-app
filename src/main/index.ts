@@ -386,6 +386,12 @@ function registerIpc(): void {
     const path = { 'pt-BR': '', en: 'en/', es: 'es/' }[getLocale()]
     return shell.openExternal(`${SITE_URL}/${path}#pro`)
   })
+  // Termos de uso / Política de privacidade (só estas duas páginas)
+  ipcMain.handle('app:open-legal', (_e, page: unknown) => {
+    if (page !== 'terms' && page !== 'privacy') return
+    const path = { 'pt-BR': '', en: 'en/', es: 'es/' }[getLocale()]
+    return shell.openExternal(`${SITE_URL}/${path}${page}/`)
+  })
   // Conta (login com Discord)
   ipcMain.handle('account:state', () => accountState())
   ipcMain.handle('account:sign-in', async (e) => {

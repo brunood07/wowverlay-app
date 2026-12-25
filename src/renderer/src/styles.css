@@ -2767,6 +2767,21 @@ button.link.danger {
   padding-top: 14px;
   border-top: 1px solid var(--panel-border);
 }
+.account-legal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+.account-legal .link {
+  padding: 0;
+  font-size: inherit;
+  color: var(--muted);
+}
+.account-legal .link:hover {
+  color: var(--text);
+}
 .discord-card h2 {
   display: flex;
   align-items: center;

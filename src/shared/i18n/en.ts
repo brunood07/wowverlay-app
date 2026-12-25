@@ -340,6 +340,8 @@ export const en: Dict = {
     plan: { free: 'Free', pro: 'Pro', guild: 'Guild' },
     signOut: 'Sign out',
     delete: 'Delete account',
+    terms: 'Terms of use',
+    privacy: 'Privacy policy',
     deleteConfirm: 'Deleting the account removes your data from the server and cancels your subscription right away, if you have one. The pull history on this PC is not affected.',
     deleteYes: 'Delete for good',
     keep: 'Keep',

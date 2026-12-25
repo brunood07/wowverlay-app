@@ -2,10 +2,18 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
-## 0.0.10 - 2026-12-25
+## 0.1.0 - 2026-12-25
+
+### Novedades
+- **WoWverlay Pro ya está disponible.** En **Configuración → Cuenta**, entra con Discord y suscríbete para recibir el **resumen automático en el canal de Discord** al final de cada pull y de cada run (texto e imagen, con la opción de enviar solo los kills). También puedes enviarlo al momento con el botón **Enviar a Discord** de Compartir.
+- La tarjeta de la cuenta muestra **cuándo se renueva el Pro** o, si la renovación fue cancelada, hasta cuándo dura. Si el pago falla, avisa para actualizar la tarjeta.
+- **Gestionar suscripción** abre el portal seguro de Stripe para cambiar la tarjeta o cancelar.
+- Enlaces a los **Términos de uso** y a la **Política de privacidad** en la tarjeta de la cuenta.
 
 ### Correcciones
-- **Borrar cuenta** ahora avisa que la suscripción se cancela junto con ella. Si la cancelación no se puede hacer al momento, la cuenta no se borra y la app explica el motivo.
+- **Borrar cuenta** cancela también la suscripción y avisa antes. Si la cancelación no se puede hacer al momento, la cuenta no se borra y la app explica el motivo.
+
+Todo lo que ya existía sigue gratis, sin cuenta y sin límites.
 
 ## 0.0.9 - 2026-12-25
 

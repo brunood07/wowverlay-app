@@ -41,6 +41,7 @@ const api: OverlayApi = {
   cardReady: (size) => ipcRenderer.send('card:ready', size),
   setTitleBarColors: (colors) => ipcRenderer.send('window:titlebar', colors),
   openPro: () => ipcRenderer.invoke('app:open-pro'),
+  openLegal: (page) => ipcRenderer.invoke('app:open-legal', page),
   getAccount: () => ipcRenderer.invoke('account:state'),
   signIn: () => ipcRenderer.invoke('account:sign-in'),
   cancelSignIn: () => ipcRenderer.invoke('account:cancel'),

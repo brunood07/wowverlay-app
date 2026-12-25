@@ -157,6 +157,15 @@ export function AccountCard() {
       )}
 
       {error && <p className="error small" style={{ margin: '10px 0 0' }}>{error}</p>}
+      <p className="account-legal small">
+        <button className="link" onClick={() => void window.api.openLegal('terms')}>
+          {t('account.terms')}
+        </button>
+        <span aria-hidden="true">·</span>
+        <button className="link" onClick={() => void window.api.openLegal('privacy')}>
+          {t('account.privacy')}
+        </button>
+      </p>
     </section>
   )
 }

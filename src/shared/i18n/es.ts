@@ -340,6 +340,8 @@ export const es: Dict = {
     plan: { free: 'Gratis', pro: 'Pro', guild: 'Hermandad' },
     signOut: 'Salir',
     delete: 'Borrar cuenta',
+    terms: 'Términos de uso',
+    privacy: 'Política de privacidad',
     deleteConfirm: 'Borrar la cuenta elimina tus datos del servidor y cancela al momento la suscripción, si la tienes. El historial de pulls de este PC no se ve afectado.',
     deleteYes: 'Borrar definitivamente',
     keep: 'Mantener',

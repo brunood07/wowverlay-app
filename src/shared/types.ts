@@ -561,6 +561,8 @@ export interface OverlayApi {
   setTitleBarColors(colors: { color: string; symbolColor: string }): void
   /** Abre a seção do WoWverlay Pro no site */
   openPro(): Promise<void>
+  /** Termos de uso ou Política de privacidade no site, no idioma do app */
+  openLegal(page: 'terms' | 'privacy'): Promise<void>
   getAccount(): Promise<AccountState>
   signIn(): Promise<AccountState>
   cancelSignIn(): Promise<void>

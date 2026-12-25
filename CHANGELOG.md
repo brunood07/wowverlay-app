@@ -6,10 +6,18 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
-## 0.0.10 - 2026-12-25
+## 0.1.0 - 2026-12-25
+
+### Novidades
+- **WoWverlay Pro está no ar.** Em **Configurações → Conta**, entre com o Discord e assine para receber o **resumo automático no canal do Discord** ao fim de cada pull e de cada run (texto e imagem, com a opção de mandar só os kills). Também dá para enviar na hora pelo botão **Enviar ao Discord** do Compartilhar.
+- O cartão da conta mostra **quando o Pro renova** ou, se a renovação foi cancelada, até quando ele vale. Se o pagamento não passar, avisa para atualizar o cartão.
+- **Gerenciar assinatura** abre o portal seguro do Stripe para trocar o cartão ou cancelar.
+- Links para os **Termos de uso** e a **Política de privacidade** no cartão da conta.
 
 ### Correções
-- **Apagar conta** agora avisa que a assinatura é cancelada junto. Se o cancelamento não puder ser feito na hora, a conta não é apagada e o app explica o motivo.
+- **Apagar conta** cancela a assinatura junto e avisa antes. Se o cancelamento não puder ser feito na hora, a conta não é apagada e o app explica o motivo.
+
+Tudo o que já existia continua grátis, sem conta e sem limite.
 
 ## 0.0.9 - 2026-12-25
 

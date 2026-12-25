@@ -2,10 +2,18 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
-## 0.0.10 - 2026-12-25
+## 0.1.0 - 2026-12-25
+
+### New
+- **WoWverlay Pro is live.** In **Settings → Account**, sign in with Discord and subscribe to get the **automatic summary in your Discord channel** after every pull and every run (text and image, with the option to send kills only). You can also send it right away with the **Send to Discord** button in Share.
+- The account card shows **when Pro renews** or, if renewal was cancelled, until when it lasts. If a payment fails, it asks you to update your card.
+- **Manage subscription** opens Stripe's secure portal to change your card or cancel.
+- Links to the **Terms of use** and the **Privacy policy** in the account card.
 
 ### Fixes
-- **Delete account** now tells you the subscription is cancelled with it. If the cancellation can't be done right away, the account is not deleted and the app explains why.
+- **Delete account** cancels the subscription too and tells you first. If the cancellation can't be done right away, the account is not deleted and the app explains why.
+
+Everything that already existed stays free, with no account and no limits.
 
 ## 0.0.9 - 2026-12-25
 

@@ -341,6 +341,8 @@ export const pt = {
     plan: { free: 'Grátis', pro: 'Pro', guild: 'Guilda' },
     signOut: 'Sair',
     delete: 'Apagar conta',
+    terms: 'Termos de uso',
+    privacy: 'Política de privacidade',
     deleteConfirm: 'Apagar a conta remove seus dados do servidor e cancela na hora a assinatura, se houver. O histórico de pulls deste PC não é afetado.',
     deleteYes: 'Apagar de vez',
     keep: 'Manter',
