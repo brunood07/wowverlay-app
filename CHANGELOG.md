@@ -6,6 +6,11 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.1.3 - 2026-12-26
+
+### Correções
+- Segurança reforçada: as janelas do app só exibem as próprias páginas (sem abrir sites nem janelas extras) e seguem uma política de conteúdo restrita.
+
 ## 0.1.2 - 2026-12-26
 
 ### Novidades

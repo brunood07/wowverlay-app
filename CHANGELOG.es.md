@@ -2,6 +2,11 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.1.3 - 2026-12-26
+
+### Correcciones
+- Seguridad reforzada: las ventanas de la app solo muestran sus propias páginas (sin abrir sitios ni ventanas extra) y siguen una política de contenido estricta.
+
 ## 0.1.2 - 2026-12-26
 
 ### Novedades

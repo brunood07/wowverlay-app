@@ -2,6 +2,11 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.1.3 - 2026-12-26
+
+### Fixes
+- Hardened security: the app windows only show the app's own pages (no websites or extra windows) and follow a strict content policy.
+
 ## 0.1.2 - 2026-12-26
 
 ### New
