@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray } from 'electron'
 import { homedir, release as osRelease, version as osVersion } from 'node:os'
 import { existsSync, promises as fsp } from 'node:fs'
@@ -102,6 +103,23 @@ function loadRoute(win: BrowserWindow, route: string): void {
   if (!app.isPackaged && devUrl) void win.loadURL(`${devUrl}#/${route}`)
   else void win.loadFile(join(__dirname, '../renderer/index.html'), { hash: `/${route}` })
 }
+
+/** Página do próprio app (build em file:// ou o servidor do Vite no dev); qualquer outra fica de fora */
+function isAppUrl(url: string): boolean {
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  if (!app.isPackaged && devUrl && url.startsWith(devUrl)) return true
+  return url.startsWith(pathToFileURL(join(__dirname, '../renderer/')).href)
+}
+
+// Segunda linha de defesa: nenhuma janela do app abre popups nem navega para fora das próprias páginas
+// (links externos sempre passam pelo main, com shell.openExternal e endereços conferidos)
+app.on('web-contents-created', (_e, contents) => {
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  contents.on('will-navigate', (event, url) => {
+    if (!isAppUrl(url)) event.preventDefault()
+  })
+  contents.on('will-attach-webview', (event) => event.preventDefault())
+})
 
 // ---------- Janelas ----------
 
