@@ -196,7 +196,7 @@ export const en: Dict = {
     overlayOff: 'Overlay hidden',
     overlayOnHint: 'Click to hide the overlay. The log keeps being read and reports keep working.',
     overlayOffHint: 'Click to show the overlay in game.',
-    tabs: { general: 'General', appearance: 'Appearance', widgets: 'Widgets', updates: 'Updates' },
+    tabs: { general: 'General', appearance: 'Appearance', widgets: 'Widgets', updates: 'Updates', feedback: 'Feedback & bugs' },
     folder: { title: 'World of Warcraft folder', none: 'No folder selected', choose: 'Choose…' },
     tips: {
       title: 'How to set up the game',
@@ -668,7 +668,10 @@ export const en: Dict = {
       kicks: 'Kicks',
       avoidableHits: 'Avoidable hits',
       avoidableDamage: 'Avoidable damage',
-      topMechanics: 'Top mechanics'
+      topMechanics: 'Hit most by',
+      topMechanicsHint: 'The avoidable mechanics that hit this player the most, and how many times',
+      firstDeath: '1st death',
+      noDefensive: 'No defensive'
     }
   },
   sequence: {

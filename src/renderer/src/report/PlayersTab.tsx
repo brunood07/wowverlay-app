@@ -37,15 +37,15 @@ export function PlayersTab({
             {scope === 'boss' && <th className="num">{t('players.col.pulls')}</th>}
             <th className="num">{t('report.col.deaths')}</th>
             <th className="num" title={t('players.col.firstDeathHint')}>
-              1ª morte
+              {t('players.col.firstDeath')}
             </th>
             <th className="num" title={t('players.col.noDefensiveHint')}>
-              Sem defensivo
+              {t('players.col.noDefensive')}
             </th>
             <th className="num">{t('players.col.kicks')}</th>
             <th className="num">{t('players.col.avoidableHits')}</th>
             <th className="num">{t('players.col.avoidableDamage')}</th>
-            <th>{t('players.col.topMechanics')}</th>
+            <th title={t('players.col.topMechanicsHint')}>{t('players.col.topMechanics')}</th>
           </tr>
         </thead>
         <tbody>
@@ -64,15 +64,18 @@ export function PlayersTab({
                 <b>{p.avoidableHits}</b>
               </td>
               <td className="num">{p.avoidableDamage ? formatNumber(p.avoidableDamage) : '—'}</td>
-              <td className="small">
+              <td className="mech-cell">
                 {p.topMechanics.length === 0 ? (
                   <span className="muted">—</span>
                 ) : (
-                  p.topMechanics.map((m) => (
-                    <span key={m.ability} className="pchip">
-                      {m.ability} <span className="muted">×{m.hits}</span>
-                    </span>
-                  ))
+                  <ul className="mech-list">
+                    {p.topMechanics.map((m) => (
+                      <li key={m.ability} title={`${m.ability} ×${m.hits}`}>
+                        <span className="mech-name">{m.ability}</span>
+                        <span className="mech-count">×{m.hits}</span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </td>
             </tr>

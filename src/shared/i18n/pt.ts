@@ -197,7 +197,7 @@ export const pt = {
     overlayOff: 'Overlay oculto',
     overlayOnHint: 'Clique para ocultar o overlay. O log continua sendo lido e os relatórios seguem funcionando.',
     overlayOffHint: 'Clique para mostrar o overlay no jogo.',
-    tabs: { general: 'Geral', appearance: 'Aparência', widgets: 'Widgets', updates: 'Atualizações' },
+    tabs: { general: 'Geral', appearance: 'Aparência', widgets: 'Widgets', updates: 'Atualizações', feedback: 'Sugestões e bugs' },
     folder: { title: 'Pasta do World of Warcraft', none: 'Nenhuma pasta selecionada', choose: 'Escolher…' },
     tips: {
       title: 'Como preparar o jogo',
@@ -670,7 +670,10 @@ export const pt = {
       kicks: 'Kicks',
       avoidableHits: 'Acertos evitáveis',
       avoidableDamage: 'Dano evitável',
-      topMechanics: 'Principais mecânicas'
+      topMechanics: 'O que mais acertou',
+      topMechanicsHint: 'As mecânicas evitáveis que mais acertaram o jogador e quantas vezes',
+      firstDeath: '1ª morte',
+      noDefensive: 'Sem defensivo'
     }
   },
   sequence: {

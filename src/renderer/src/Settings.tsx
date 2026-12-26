@@ -22,13 +22,13 @@ import { UpdatesTab } from './UpdatesTab'
 import { Tabs } from './report/Report'
 import { Rich } from './Rich'
 
-type SettingsTab = 'general' | 'appearance' | 'widgets' | 'updates'
+type SettingsTab = 'general' | 'appearance' | 'widgets' | 'updates' | 'feedback'
 const TAB_KEY = 'wowverlay.settingsTab'
 
 function loadTab(): SettingsTab {
   try {
     const v = localStorage.getItem(TAB_KEY)
-    if (v === 'general' || v === 'appearance' || v === 'widgets' || v === 'updates') return v
+    if (v === 'general' || v === 'appearance' || v === 'widgets' || v === 'updates' || v === 'feedback') return v
   } catch {
     // armazenamento indisponível: usa a aba padrão
   }
@@ -156,7 +156,8 @@ export function Settings() {
           { id: 'general', label: t('settings.tabs.general') + (generalAlert ? ' ●' : '') },
           { id: 'appearance', label: t('settings.tabs.appearance') },
           { id: 'widgets', label: t('settings.tabs.widgets'), count: enabledCount },
-          { id: 'updates', label: t('settings.tabs.updates') + (appUpdate?.state === 'ready' ? ' ●' : '') }
+          { id: 'updates', label: t('settings.tabs.updates') + (appUpdate?.state === 'ready' ? ' ●' : '') },
+          { id: 'feedback', label: t('settings.tabs.feedback') }
         ]}
       />
 
@@ -205,8 +206,6 @@ export function Settings() {
       <DiscordCard cfg={config} update={(p) => void update(p)} />
 
       <ProCard />
-
-      <FeedbackCard />
 
       {running && <Diagnostics status={status} />}
         </>
@@ -283,6 +282,8 @@ export function Settings() {
       )}
 
       {activeTab === 'updates' && <UpdatesTab status={appUpdate} />}
+
+      {activeTab === 'feedback' && <FeedbackCard />}
     </main>
   )
 }

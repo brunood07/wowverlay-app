@@ -196,7 +196,7 @@ export const es: Dict = {
     overlayOff: 'Overlay oculto',
     overlayOnHint: 'Haz clic para ocultar el overlay. El log se sigue leyendo y los informes siguen funcionando.',
     overlayOffHint: 'Haz clic para mostrar el overlay en el juego.',
-    tabs: { general: 'General', appearance: 'Apariencia', widgets: 'Widgets', updates: 'Actualizaciones' },
+    tabs: { general: 'General', appearance: 'Apariencia', widgets: 'Widgets', updates: 'Actualizaciones', feedback: 'Sugerencias y errores' },
     folder: { title: 'Carpeta de World of Warcraft', none: 'Ninguna carpeta seleccionada', choose: 'Elegir…' },
     tips: {
       title: 'Cómo preparar el juego',
@@ -668,7 +668,10 @@ export const es: Dict = {
       kicks: 'Kicks',
       avoidableHits: 'Golpes evitables',
       avoidableDamage: 'Daño evitable',
-      topMechanics: 'Mecánicas principales'
+      topMechanics: 'Lo que más le golpeó',
+      topMechanicsHint: 'Las mecánicas evitables que más golpearon al jugador y cuántas veces',
+      firstDeath: '1.ª muerte',
+      noDefensive: 'Sin defensivo'
     }
   },
   sequence: {

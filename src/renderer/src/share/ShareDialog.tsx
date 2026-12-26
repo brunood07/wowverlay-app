@@ -106,8 +106,8 @@ function ShareDialog({ target, onClose }: { target: ShareTarget; onClose: () => 
       <div className="modal share-modal" role="dialog" aria-label={t('share.button')}>
         <header className="modal-header">
           <h2>{t('share.button')}</h2>
-          <button className="link" onClick={onClose} aria-label={t('share.close')}>
-            {t('share.close')}
+          <button className="icon-close" onClick={onClose} aria-label={t('share.close')} title={t('share.close')}>
+            ✕
           </button>
         </header>
 
