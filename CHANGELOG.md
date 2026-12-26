@@ -6,6 +6,23 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.1.1 - 2026-12-26
+
+### Novidades
+- **Comparar tentativas** (aba Comparar no chefe): coloca duas tentativas lado a lado na linha do tempo e mostra **a partir de quando a vida do chefe começou a se separar**, e o que mudou entre elas: mortes, kicks, CDs, mecânicas e jogadores.
+- **Em que fase wipou**: as intermissões são deduzidas da vida do chefe. Cada wipe diz a fase em que parou, as Tentativas ganham um resumo por fase e a linha do tempo mostra as intermissões sombreadas.
+- **Notas no pull**: escreva o que combinaram para a próxima ("trocar o soak", "bloodlust na P2"). A nota fica salva no pull e pode ir junto no **Compartilhar** e no resumo do **Discord** (opção "Incluir a nota").
+- **Poção e pedra de vida antes da morte** (aba Mortes): mostra quem morreu sem usar poção de cura nem pedra de vida, em qualquer idioma do jogo.
+- **Dispells** (aba Mecânicas): quantos debuffs dispelláveis foram tirados, o tempo médio até o dispell e quem dispellou.
+- **Ritmo da Mítica+** (primeira aba da dungeon): o tempo até cada chefe comparado com a **sua melhor run da mesma dungeon**, o trecho em que mais se perdeu tempo e o porquê (wipes e mortes nesse trecho).
+
+### Melhorias
+- Aba Jogadores: a coluna **"O que mais acertou"** lista uma mecânica por linha, mais fácil de ler.
+- **Sugestões e bugs** ganhou uma aba própria nas Configurações.
+- Listas de opção e o botão de fechar do Compartilhar com visual mais limpo.
+
+As análises novas aparecem nos pulls gravados a partir desta versão.
+
 ## 0.1.0 - 2026-12-25
 
 ### Novidades

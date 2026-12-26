@@ -2,6 +2,23 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.1.1 - 2026-12-26
+
+### Novedades
+- **Comparar intentos** (pestaña Comparar en el jefe): pone dos intentos lado a lado en la línea de tiempo y muestra **desde cuándo la vida del jefe empezó a separarse**, y qué cambió entre ellos: muertes, kicks, CDs, mecánicas y jugadores.
+- **En qué fase se wipeó**: las intermisiones se deducen de la vida del jefe. Cada wipe indica la fase en que terminó, Intentos tiene un resumen por fase y la línea de tiempo sombrea las intermisiones.
+- **Notas en el pull**: anota lo acordado para el siguiente ("cambiar el soak", "ansia en la F2"). La nota queda guardada en el pull y puede ir en **Compartir** y en el resumen de **Discord** ("Incluir la nota").
+- **Poción y piedra de salud antes de morir** (pestaña Muertes): muestra quién murió sin usar poción de curación ni piedra de salud, en cualquier idioma del juego.
+- **Disipaciones** (pestaña Mecánicas): cuántos debuffs disipables se quitaron, el tiempo medio hasta la disipación y quién disipó.
+- **Ritmo de Míticas+** (primera pestaña de la mazmorra): el tiempo hasta cada jefe comparado con **tu mejor run de la misma mazmorra**, el tramo donde más tiempo se perdió y por qué (wipes y muertes en ese tramo).
+
+### Mejoras
+- Pestaña Jugadores: la columna **"Lo que más le golpeó"** muestra una mecánica por línea, más fácil de leer.
+- **Sugerencias y errores** tiene ahora su propia pestaña en Configuración.
+- Listas de opciones y botón de cerrar de Compartir con un aspecto más limpio.
+
+Los análisis nuevos aparecen en los pulls grabados a partir de esta versión.
+
 ## 0.1.0 - 2026-12-25
 
 ### Novedades

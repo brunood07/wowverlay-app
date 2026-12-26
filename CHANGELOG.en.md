@@ -2,6 +2,23 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.1.1 - 2026-12-26
+
+### New
+- **Compare attempts** (Compare tab on a boss): puts two attempts side by side on the timeline and shows **when the boss's health started to diverge**, and what changed between them: deaths, kicks, cooldowns, mechanics and players.
+- **Which phase you wiped in**: intermissions are inferred from the boss's health. Each wipe shows the phase it ended in, Attempts gets a per-phase summary and the timeline shades the intermissions.
+- **Pull notes**: write down what you agreed on for the next pull ("swap the soak", "lust on P2"). The note is saved with the pull and can go along in **Share** and in the **Discord** summary ("Include the note").
+- **Potion and healthstone before death** (Deaths tab): shows who died without using a healing potion or a healthstone, in any game language.
+- **Dispels** (Mechanics tab): how many dispellable debuffs were removed, the average time to dispel and who dispelled.
+- **Mythic+ pace** (first tab of a dungeon): time to each boss compared with **your best run of the same dungeon**, the stretch where the most time was lost and why (wipes and deaths in that stretch).
+
+### Improvements
+- Players tab: the **"Hit most by"** column lists one mechanic per line, easier to read.
+- **Feedback & bugs** now has its own tab in Settings.
+- Cleaner dropdowns and Share close button.
+
+The new analyses show up on pulls recorded from this version on.
+
 ## 0.1.0 - 2026-12-25
 
 ### New
