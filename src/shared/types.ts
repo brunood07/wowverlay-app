@@ -145,6 +145,8 @@ export interface AccountUser {
   plan: string
   /** Plano vem de cortesia até esta data (ISO) */
   compUntil?: string | null
+  /** A cortesia é o teste grátis automático do primeiro login */
+  trial?: boolean
   /** Já assinou pelo Stripe: o portal do cliente está disponível */
   hasBilling?: boolean
   /** Assinatura em vigor: renova (ou termina, se cancelada) em renewsAt (ISO) */
@@ -199,6 +201,8 @@ export interface AccountState {
   enabled: boolean
   /** Preços disponíveis para assinar (vazio = só o botão genérico) */
   plans?: PlanPrice[]
+  /** Dias de Pro grátis para quem entra pela primeira vez (0 = sem teste) */
+  trialDays?: number
   status: 'signed-out' | 'signing-in' | 'signed-in'
   user?: AccountUser
   /** Código do último erro (cancelled, denied, timeout, network, server, session_expired) */

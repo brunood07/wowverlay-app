@@ -2,6 +2,11 @@
 
 Traducción de `CHANGELOG.md`. Cada versión empieza con `## <versión> - <fecha>`; una versión que falte aquí aparece en portugués.
 
+## 0.1.2 - 2026-12-26
+
+### Novedades
+- **7 días de Pro gratis** la primera vez que entras con Discord, sin tarjeta. La tarjeta de la cuenta muestra hasta cuándo dura la prueba, y puedes suscribirte durante ella: el primer cobro llega cuando termine la prueba.
+
 ## 0.1.1 - 2026-12-26
 
 ### Novedades

@@ -2,6 +2,11 @@
 
 Translation of `CHANGELOG.md`. Each version starts with `## <version> - <date>`; a version missing here shows in Portuguese.
 
+## 0.1.2 - 2026-12-26
+
+### New
+- **7 days of Pro for free** the first time you sign in with Discord, no card needed. The account card shows when the trial ends, and you can subscribe during it: the first charge only comes when the trial ends.
+
 ## 0.1.1 - 2026-12-26
 
 ### New

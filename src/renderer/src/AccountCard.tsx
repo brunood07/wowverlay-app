@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatDate, formatMoney, t, tMaybe } from '../../shared/i18n'
+import { formatDate, formatMoney, t, tMaybe, tn } from '../../shared/i18n'
 import { apiError } from './DiscordCard'
 import type { AccountState, AccountUser } from '../../shared/types'
 
@@ -15,6 +15,16 @@ function planLine(user: AccountUser): string {
     if (sub.renewsAt) return t(sub.cancelAtPeriodEnd ? 'account.ends' : 'account.renews', { plan, date: formatDate(sub.renewsAt) })
   }
   return user.compUntil ? t('account.compUntil', { date: formatDate(user.compUntil) }) : t('account.thanks')
+}
+
+/** Folga para o Stripe adiar a 1ª cobrança ao fim do teste (a API exige pouco mais de 48 h) */
+const TRIAL_DEFER_MS = 49 * 60 * 60 * 1000
+
+/** Linha do teste grátis: até quando vai e o que acontece ao assinar agora */
+function trialLine(user: AccountUser): string {
+  const until = user.compUntil ? new Date(user.compUntil).getTime() : 0
+  const date = formatDate(user.compUntil ?? '')
+  return t(until - Date.now() > TRIAL_DEFER_MS ? 'account.trialUntil' : 'account.trialEnding', { date })
 }
 
 /** Conta WoWverlay (login com Discord). Só aparece quando as contas estão ativas. */
@@ -98,9 +108,9 @@ export function AccountCard() {
             </div>
           </div>
           <div className="account-plan">
-            {user.plan === 'free' ? (
+            {user.plan === 'free' || (user.trial && !user.subscription) ? (
               <>
-                <span className="muted small">{t('account.freeHint')}</span>
+                <span className={user.trial ? 'small trial-line' : 'muted small'}>{user.trial ? trialLine(user) : t('account.freeHint')}</span>
                 <div className="account-actions">
                   <button className="primary" disabled={busy} onClick={() => void billing('checkout', 'pro', 'month')}>
                     {monthly ? t('account.subscribeMonthly', { price: formatMoney(monthly.amount, monthly.currency) }) : t('account.subscribePro')}
@@ -160,6 +170,12 @@ export function AccountCard() {
         <div className="addon-row">
           <p className="muted small" style={{ margin: 0 }}>
             {t('account.signedOutText')}
+            {(account.trialDays ?? 0) > 0 && (
+              <>
+                {' '}
+                <b className="trial-line">{tn('account.trialOffer', account.trialDays!)}</b>
+              </>
+            )}
           </p>
           <button className="primary discord" disabled={busy} onClick={() => void run(() => window.api.signIn())}>
             {t('account.signIn')}

@@ -3065,3 +3065,8 @@ button.link.danger {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
+
+/* Teste grátis do Pro (cartão da conta) */
+.trial-line {
+  color: var(--accent);
+}

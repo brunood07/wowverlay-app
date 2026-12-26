@@ -112,8 +112,13 @@ describe('preços da API', () => {
     const reply = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch
     expect(await fetchFeatures(API, reply({ accounts: true, plans: [{ plan: 'pro', interval: 'month', amount: 990, currency: 'brl' }] }))).toEqual({
       accounts: true,
-      plans: [{ plan: 'pro', interval: 'month', amount: 990, currency: 'brl' }]
+      plans: [{ plan: 'pro', interval: 'month', amount: 990, currency: 'brl' }],
+      trialDays: 0
     })
+    // Dias de teste: só inteiros de 1 a 90 (o resto vira 0)
+    expect((await fetchFeatures(API, reply({ accounts: true, trialDays: 7 })))?.trialDays).toBe(7)
+    expect((await fetchFeatures(API, reply({ accounts: true, trialDays: '7' })))?.trialDays).toBe(0)
+    expect((await fetchFeatures(API, reply({ accounts: true, trialDays: 999 })))?.trialDays).toBe(0)
     expect(await fetchFeatures(API, reply({}, 500))).toBeNull()
   })
 })

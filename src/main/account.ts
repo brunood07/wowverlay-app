@@ -60,13 +60,16 @@ main{max-width:420px;padding:32px;text-align:center}h1{font-size:22px;margin:0 0
 let client: AccountClient | null = null
 /** Preços oferecidos pela API (atualizados ao ligar as contas e a cada atualização do perfil) */
 let plans: PlanPrice[] = []
+/** Dias de Pro grátis para conta nova (0 = sem teste) */
+let trialDays = 0
 let notify: ((state: AccountState) => void) | null = null
 
 async function loadPlans(): Promise<void> {
   const f = await fetchFeatures(apiUrl)
   if (!f) return
-  const changed = JSON.stringify(f.plans) !== JSON.stringify(plans)
+  const changed = JSON.stringify(f.plans) !== JSON.stringify(plans) || f.trialDays !== trialDays
   plans = f.plans
+  trialDays = f.trialDays
   if (changed && client) notify?.(accountState())
 }
 
@@ -84,6 +87,7 @@ export function initAccount(onChange: (state: AccountState) => void): void {
     const f = await fetchFeatures(apiUrl)
     if (f?.accounts) {
       plans = f.plans
+      trialDays = f.trialDays
       enable(onChange)
       onChange(accountState())
     } else setTimeout(() => void check(), RECHECK_MS).unref()
@@ -102,7 +106,7 @@ function enable(onChange: (state: AccountState) => void): void {
     deviceName: hostname().slice(0, 80)
   })
   notify = onChange
-  client.onChange = (s) => onChange({ ...s, plans })
+  client.onChange = (s) => onChange({ ...s, plans, trialDays })
   void loadPlans()
   // Atualiza nome/avatar/plano em segundo plano
   void client.refreshProfile()
@@ -112,8 +116,8 @@ const DISABLED: AccountState = { enabled: false, status: 'signed-out' }
 
 /** Endereço da API (produção, ou o de teste em WOWVERLAY_API_URL) */
 export const accountApiUrl = (): string => apiUrl
-export const accountState = (): AccountState => (client ? { ...client.state(), plans } : DISABLED)
-const withPlans = (s: AccountState): AccountState => ({ ...s, plans })
+export const accountState = (): AccountState => (client ? { ...client.state(), plans, trialDays } : DISABLED)
+const withPlans = (s: AccountState): AccountState => ({ ...s, plans, trialDays })
 export const accountSignIn = (): Promise<AccountState> => client?.signIn().then(withPlans) ?? Promise.resolve(DISABLED)
 export const accountCancel = (): void => client?.cancel()
 export const accountSignOut = (): Promise<AccountState> => client?.signOut().then(withPlans) ?? Promise.resolve(DISABLED)

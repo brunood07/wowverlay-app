@@ -6,6 +6,11 @@ exibe quando encontra uma atualização). Use `###` para grupos e `-` para itens
 
 Traduções: `CHANGELOG.en.md` e `CHANGELOG.es.md` (mesmas versões; uma versão sem tradução aparece em português).
 
+## 0.1.2 - 2026-12-26
+
+### Novidades
+- **7 dias de Pro grátis** ao entrar com o Discord pela primeira vez, sem cartão. O cartão da conta mostra até quando vai o teste, e dá para assinar durante ele: a primeira cobrança só vem quando o teste acabar.
+
 ## 0.1.1 - 2026-12-26
 
 ### Novidades

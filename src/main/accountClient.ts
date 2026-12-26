@@ -46,12 +46,13 @@ export class AccountError extends Error {
 
 /** A API abriu as contas ao público? Qualquer falha (offline, resposta estranha) conta como não. */
 /** O que a API oferece agora (GET /features); null se não respondeu */
-export async function fetchFeatures(apiUrl: string, fetchImpl: typeof fetch = globalThis.fetch): Promise<{ accounts: boolean; plans: PlanPrice[] } | null> {
+export async function fetchFeatures(apiUrl: string, fetchImpl: typeof fetch = globalThis.fetch): Promise<{ accounts: boolean; plans: PlanPrice[]; trialDays: number } | null> {
   try {
     const res = await fetchImpl(`${apiUrl}/features`, { signal: AbortSignal.timeout(8000) })
     if (!res.ok) return null
-    const body = (await res.json()) as { accounts?: unknown; plans?: unknown }
-    return { accounts: body.accounts === true, plans: parsePlans(body.plans) }
+    const body = (await res.json()) as { accounts?: unknown; plans?: unknown; trialDays?: unknown }
+    const trialDays = Number.isInteger(body.trialDays) && (body.trialDays as number) > 0 && (body.trialDays as number) <= 90 ? (body.trialDays as number) : 0
+    return { accounts: body.accounts === true, plans: parsePlans(body.plans), trialDays }
   } catch {
     return null
   }
@@ -310,6 +311,7 @@ export class AccountClient {
       avatarUrl: typeof me.avatarUrl === 'string' && me.avatarUrl.startsWith('https://cdn.discordapp.com/') ? me.avatarUrl : null,
       plan: String(me.plan),
       compUntil: typeof me.compUntil === 'string' ? me.compUntil : null,
+      trial: me.trial === true,
       hasBilling: me.hasBilling === true,
       subscription: parseSubscription(me.subscription)
     }
